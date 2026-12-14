@@ -1,0 +1,334 @@
+{
+  "technical_checks": 19,
+  "technical_passed": 19,
+  "scenario_checks": 28,
+  "scenario_passed": 28,
+  "covered_rules": 20,
+  "total_rules": 20,
+  "technical_results": [
+    {
+      "name": "Cấu trúc gốc hợp lệ",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện mã trùng",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện nguồn thiếu",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện thuộc tính luật chưa khai báo",
+      "passed": true
+    },
+    {
+      "name": "Chặn trộn luật 2013 vào profile 2024",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện chu trình phân cấp",
+      "passed": true
+    },
+    {
+      "name": "Chặn tham chiếu ngoài ca",
+      "passed": true
+    },
+    {
+      "name": "Chặn tham chiếu sai kiểu",
+      "passed": true
+    },
+    {
+      "name": "Không nhận chuỗi thay boolean",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện diện tích không hợp lệ",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện ngày không hợp lệ",
+      "passed": true
+    },
+    {
+      "name": "AND sai và chưa biết vẫn sai",
+      "passed": true
+    },
+    {
+      "name": "OR đúng và chưa biết vẫn đúng",
+      "passed": true
+    },
+    {
+      "name": "AND đúng và chưa biết giữ chưa biết",
+      "passed": true
+    },
+    {
+      "name": "Không trùng cấu trúc và không chu trình phụ thuộc luật trong bộ gốc",
+      "passed": true
+    },
+    {
+      "name": "Giữ các nhánh khác điều kiện cùng kết luận",
+      "passed": true
+    },
+    {
+      "name": "Phát hiện hai giá trị trái nhau của cùng kết luận",
+      "passed": true
+    },
+    {
+      "name": "Chu trình phụ thuộc thử nghiệm vẫn dừng nhờ đánh dấu kích hoạt",
+      "passed": true
+    },
+    {
+      "name": "Mỗi luật có ít nhất một ca kích hoạt",
+      "passed": true
+    }
+  ],
+  "scenario_results": [
+    {
+      "case_id": "C01",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "case_id": "C02",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C03",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R07",
+        "R20"
+      ]
+    },
+    {
+      "case_id": "C04",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R03"
+      ]
+    },
+    {
+      "case_id": "C05",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R04"
+      ]
+    },
+    {
+      "case_id": "C06",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R05"
+      ]
+    },
+    {
+      "case_id": "C07",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R06"
+      ]
+    },
+    {
+      "case_id": "C08",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R08"
+      ]
+    },
+    {
+      "case_id": "C09",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R09",
+        "R18"
+      ]
+    },
+    {
+      "case_id": "C10",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R10"
+      ]
+    },
+    {
+      "case_id": "C11",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R11",
+        "R20"
+      ]
+    },
+    {
+      "case_id": "C12",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R12"
+      ]
+    },
+    {
+      "case_id": "C13",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R13"
+      ]
+    },
+    {
+      "case_id": "C14",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R14"
+      ]
+    },
+    {
+      "case_id": "C15",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R15"
+      ]
+    },
+    {
+      "case_id": "C16",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R16"
+      ]
+    },
+    {
+      "case_id": "C17",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R17"
+      ]
+    },
+    {
+      "case_id": "C18",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R18"
+      ]
+    },
+    {
+      "case_id": "C19",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R19"
+      ]
+    },
+    {
+      "case_id": "C20",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C21",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C22",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R10"
+      ]
+    },
+    {
+      "case_id": "C23",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01",
+        "R10"
+      ]
+    },
+    {
+      "case_id": "C24",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C25",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C26",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C27",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    },
+    {
+      "case_id": "C28",
+      "passed": true,
+      "errors": [],
+      "fired_rules": [
+        "R01"
+      ]
+    }
+  ],
+  "interpretation": "Kết quả kiểm tra phần mềm trên ca giả định; không phải chứng nhận tính đúng pháp lý toàn miền."
+}

@@ -1,0 +1,850 @@
+[
+  {
+    "id": "K01",
+    "name": "Người sử dụng đất",
+    "definition": "Vai trò người sử dụng đất; nghĩa vụ đăng ký gắn với thửa đất được xét.",
+    "kind": "legal",
+    "aliases": [
+      "Người sử dụng đất"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "slots": [
+      {
+        "name": "name",
+        "type": "string",
+        "nullable": true,
+        "description": "Tên dùng trong tình huống giả định"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại chủ thể ảnh hưởng đến nhánh xem xét",
+        "enum": [
+          "individual",
+          "household_existing",
+          "organization",
+          "community",
+          "other"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K02",
+    "name": "Người được giao quản lý đất",
+    "definition": "Vai trò quản lý đất; nghĩa vụ đăng ký không tự tạo quyền được cấp GCN.",
+    "kind": "legal",
+    "aliases": [
+      "Người được giao quản lý đất"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 130
+      }
+    ],
+    "slots": [
+      {
+        "name": "name",
+        "type": "string",
+        "nullable": true,
+        "description": "Tên dùng trong tình huống giả định"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại chủ thể ảnh hưởng đến nhánh xem xét",
+        "enum": [
+          "individual",
+          "household_existing",
+          "organization",
+          "community",
+          "other"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K03",
+    "name": "Thửa đất",
+    "definition": "Đối tượng đất có thông tin và tình trạng pháp lý được quản lý theo thửa.",
+    "kind": "legal",
+    "aliases": [
+      "Thửa đất"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 128,
+        "paragraph": 1,
+        "pdf_page": 104
+      },
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 1,
+        "pdf_page": 104
+      }
+    ],
+    "slots": [
+      {
+        "name": "currently_used",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thửa đang được sử dụng"
+      },
+      {
+        "name": "registered",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Đã đăng ký"
+      },
+      {
+        "name": "disputed",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Đang có tranh chấp đã xác minh theo nghĩa pháp lý"
+      },
+      {
+        "name": "stable_use",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Sử dụng đất ổn định đã được xác nhận trong giả định"
+      },
+      {
+        "name": "use_start",
+        "type": "date",
+        "nullable": true,
+        "description": "Ngày bắt đầu sử dụng có căn cứ"
+      },
+      {
+        "name": "formed_on",
+        "type": "date",
+        "nullable": true,
+        "description": "Ngày hình thành thửa"
+      },
+      {
+        "name": "area_m2",
+        "type": "number",
+        "nullable": true,
+        "description": "Diện tích giả định",
+        "unit": "m²",
+        "minimum_exclusive": 0
+      },
+      {
+        "name": "land_type",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại đất đã được xác định",
+        "enum": [
+          "rice",
+          "residential",
+          "other_agricultural",
+          "other"
+        ]
+      },
+      {
+        "name": "admin_units",
+        "type": "string_list",
+        "nullable": true,
+        "description": "Các đơn vị hành chính cấp xã của thửa"
+      },
+      {
+        "name": "same_issuing_authority",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Các phần thửa cùng thuộc một cơ quan cấp"
+      },
+      {
+        "name": "commune_no_dispute_confirmed",
+        "type": "boolean",
+        "nullable": true,
+        "description": "UBND cấp xã xác nhận không tranh chấp trong nhánh Điều 138"
+      },
+      {
+        "name": "managed_land",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Đất được giao để quản lý"
+      },
+      {
+        "name": "below_recognition_limit",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Đã xác định diện tích nhỏ hơn hạn mức công nhận; hệ thống không tự đặt hạn mức địa phương"
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K04",
+    "name": "Tài sản gắn liền với đất",
+    "definition": "Trong phạm vi đăng ký của bộ tri thức: nhà ở và công trình xây dựng.",
+    "kind": "legal",
+    "aliases": [
+      "Tài sản gắn liền với đất"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 148,
+        "pdf_page": 127
+      },
+      {
+        "source_id": "L24",
+        "article": 149,
+        "pdf_page": 129
+      }
+    ],
+    "slots": [
+      {
+        "name": "owner_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Chủ sở hữu được xét",
+        "target_concepts": [
+          "K13",
+          "K01"
+        ]
+      },
+      {
+        "name": "parcel_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Thửa chứa tài sản",
+        "target_concepts": [
+          "K03"
+        ]
+      },
+      {
+        "name": "building_permit",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Có giấy phép xây dựng được xác định"
+      },
+      {
+        "name": "permit_required",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thuộc trường hợp phải xin phép xây dựng"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại tài sản",
+        "enum": [
+          "house",
+          "construction_other"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K05",
+    "name": "Đăng ký đất đai và tài sản",
+    "definition": "Nhóm hoạt động gồm đăng ký lần đầu và đăng ký biến động.",
+    "kind": "legal",
+    "aliases": [
+      "Đăng ký đất đai và tài sản"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 3,
+        "pdf_page": 106
+      }
+    ],
+    "slots": [
+      {
+        "name": "form",
+        "type": "string",
+        "nullable": true,
+        "description": "Hình thức đăng ký",
+        "enum": [
+          "paper",
+          "electronic"
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại đăng ký",
+        "enum": [
+          "initial",
+          "change"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K06",
+    "name": "Đăng ký lần đầu",
+    "definition": "Loại đăng ký đối với những trường hợp được Điều 132 liệt kê.",
+    "kind": "legal",
+    "aliases": [
+      "Đăng ký lần đầu"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 132,
+        "paragraph": 1,
+        "pdf_page": 106
+      }
+    ],
+    "slots": [],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K07",
+    "name": "Đăng ký biến động",
+    "definition": "Loại đăng ký khi giấy đã cấp thuộc danh mục và có thay đổi luật liệt kê.",
+    "kind": "legal",
+    "aliases": [
+      "Đăng ký biến động"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 1,
+        "pdf_page": 106
+      }
+    ],
+    "slots": [],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K08",
+    "name": "Giấy chứng nhận",
+    "definition": "Chứng thư xác nhận quyền hợp pháp; không đồng nhất với quyền hoặc hồ sơ đầu vào.",
+    "kind": "legal",
+    "aliases": [
+      "Giấy chứng nhận",
+      "GCN",
+      "sổ đỏ",
+      "sổ hồng"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 134,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "slots": [
+      {
+        "name": "issued",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Đã được cấp giấy thuộc trường hợp đang xét"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại giấy theo danh mục Điều 133 khoản 1",
+        "enum": [
+          "land",
+          "house_land",
+          "house",
+          "construction",
+          "land_house_other",
+          "land_assets"
+        ]
+      },
+      {
+        "name": "holder_error_verified",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Sai sót thông tin người được cấp so với thời điểm đính chính đã được xác định"
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K09",
+    "name": "Hồ sơ địa chính",
+    "definition": "Tài liệu dạng số về thửa đất, chủ thể và tình trạng pháp lý; khác hồ sơ tình huống.",
+    "kind": "legal",
+    "aliases": [
+      "Hồ sơ địa chính"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 1,
+        "pdf_page": 104
+      },
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 2,
+        "pdf_page": 104
+      }
+    ],
+    "slots": [
+      {
+        "name": "parcel_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Thửa được quản lý",
+        "target_concepts": [
+          "K03"
+        ]
+      },
+      {
+        "name": "document_types",
+        "type": "string_list",
+        "nullable": true,
+        "description": "Các loại tài liệu trong hồ sơ"
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K10",
+    "name": "Hồ sơ tình huống",
+    "definition": "Bản ghi kỹ thuật tập hợp dữ kiện tư vấn và tham chiếu đúng chủ thể, thửa, giấy, tài sản. Không đặc tả bộ hồ sơ hành chính.",
+    "kind": "technical",
+    "aliases": [
+      "Hồ sơ tình huống",
+      "hồ sơ tư vấn"
+    ],
+    "source_refs": [],
+    "slots": [
+      {
+        "name": "subject_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Chủ thể của tình huống",
+        "target_concepts": [
+          "K01",
+          "K02",
+          "K13"
+        ]
+      },
+      {
+        "name": "parcel_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Thửa đang xét",
+        "target_concepts": [
+          "K03"
+        ]
+      },
+      {
+        "name": "certificate_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Giấy đang xét",
+        "target_concepts": [
+          "K08"
+        ]
+      },
+      {
+        "name": "asset_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Tài sản đang xét",
+        "target_concepts": [
+          "K04"
+        ]
+      },
+      {
+        "name": "role_for_parcel",
+        "type": "string",
+        "nullable": true,
+        "description": "Vai trò của chủ thể đối với đúng thửa đang xét",
+        "enum": [
+          "user",
+          "manager",
+          "asset_owner"
+        ]
+      },
+      {
+        "name": "change_kind",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại biến động",
+        "enum": [
+          "rename",
+          "mortgage",
+          "other"
+        ]
+      },
+      {
+        "name": "name_change_authorized",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Chủ thể được phép đổi tên"
+      },
+      {
+        "name": "change_date",
+        "type": "date",
+        "nullable": true,
+        "description": "Mốc phát sinh biến động đã được xác định"
+      },
+      {
+        "name": "multiple_agricultural_parcels",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Cùng chủ thể đang dùng nhiều thửa đất nông nghiệp"
+      },
+      {
+        "name": "same_commune",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Các thửa nông nghiệp cùng một đơn vị cấp xã"
+      },
+      {
+        "name": "request_common_certificate",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Có yêu cầu cấp GCN chung"
+      },
+      {
+        "name": "marital_common_right",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Quyền được chứng nhận là tài sản chung vợ chồng"
+      },
+      {
+        "name": "agreement_one_representative",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Có thỏa thuận ghi một người làm đại diện"
+      },
+      {
+        "name": "request_asset_registration",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Chủ sở hữu yêu cầu đăng ký tài sản"
+      },
+      {
+        "name": "financial_status",
+        "type": "string",
+        "nullable": true,
+        "description": "Tình trạng nghĩa vụ tài chính",
+        "enum": [
+          "paid",
+          "not_required",
+          "exempt",
+          "deferred",
+          "outstanding"
+        ]
+      },
+      {
+        "name": "financial_verified",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Tình trạng tài chính đã được cơ quan có thẩm quyền xác định"
+      },
+      {
+        "name": "annual_rent",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thuê đất trả tiền hằng năm"
+      },
+      {
+        "name": "rental_decision",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Có quyết định cho thuê đất"
+      },
+      {
+        "name": "rental_contract",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Hợp đồng thuê đất đã ký"
+      },
+      {
+        "name": "shared_use_exception",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thuộc ngoại lệ phần diện tích sử dụng chung với đất giao quản lý tại Điều 151 khoản 1 điểm b"
+      },
+      {
+        "name": "paper_kind",
+        "type": "string",
+        "nullable": true,
+        "description": "Nhánh giấy tờ đang xét",
+        "enum": [
+          "policy_before_1993",
+          "other",
+          "none"
+        ]
+      },
+      {
+        "name": "paper_issued_on",
+        "type": "date",
+        "nullable": true,
+        "description": "Ngày lập giấy tờ"
+      },
+      {
+        "name": "land_violation",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thuộc nhánh vi phạm Điều 139"
+      },
+      {
+        "name": "wrong_allocation",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Thuộc nhánh giao đất không đúng thẩm quyền Điều 140"
+      },
+      {
+        "name": "paper_137_1_7",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Có giấy tờ thuộc khoản 1–7 Điều 137"
+      },
+      {
+        "name": "paper_residential_purpose",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Giấy tờ thể hiện mục đích nhà ở, đất ở hoặc thổ cư"
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K11",
+    "name": "Tổ chức đăng ký đất đai",
+    "definition": "Tổ chức có trách nhiệm lập, chỉnh lý và cập nhật hồ sơ; thẩm quyền cấp hoặc xác nhận xét riêng theo phiên bản.",
+    "kind": "legal",
+    "aliases": [
+      "Tổ chức đăng ký đất đai"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 130,
+        "paragraph": 3,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 136,
+        "paragraph": 2,
+        "pdf_page": 111
+      }
+    ],
+    "slots": [
+      {
+        "name": "name",
+        "type": "string",
+        "nullable": true,
+        "description": "Tên tổ chức"
+      },
+      {
+        "name": "branch",
+        "type": "boolean",
+        "nullable": true,
+        "description": "Là chi nhánh"
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K12",
+    "name": "Quyền sử dụng đất",
+    "definition": "Quyền được ghi nhận và chứng nhận theo căn cứ; tách khỏi giấy chứng nhận.",
+    "kind": "legal",
+    "aliases": [
+      "Quyền sử dụng đất"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 1,
+        "pdf_page": 104
+      },
+      {
+        "source_id": "L24",
+        "article": 134,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "slots": [
+      {
+        "name": "subject_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Chủ thể có quyền",
+        "target_concepts": [
+          "K01"
+        ]
+      },
+      {
+        "name": "parcel_ref",
+        "type": "reference",
+        "nullable": true,
+        "description": "Thửa là đối tượng quyền",
+        "target_concepts": [
+          "K03"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K13",
+    "name": "Chủ sở hữu tài sản",
+    "definition": "Vai trò sở hữu tài sản gắn liền với đất, có thể khác người sử dụng đất.",
+    "kind": "legal",
+    "aliases": [
+      "Chủ sở hữu tài sản"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 148,
+        "paragraph": 5,
+        "pdf_page": 128
+      },
+      {
+        "source_id": "L24",
+        "article": 149,
+        "paragraph": 5,
+        "pdf_page": 130
+      }
+    ],
+    "slots": [
+      {
+        "name": "name",
+        "type": "string",
+        "nullable": true,
+        "description": "Tên dùng trong tình huống giả định"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "nullable": true,
+        "description": "Loại chủ thể ảnh hưởng đến nhánh xem xét",
+        "enum": [
+          "individual",
+          "household_existing",
+          "organization",
+          "community",
+          "other"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K14",
+    "name": "Cơ quan có thẩm quyền cấp GCN",
+    "definition": "Vai trò xác định theo chủ thể, loại đăng ký và phiên bản văn bản.",
+    "kind": "legal",
+    "aliases": [
+      "Cơ quan có thẩm quyền cấp GCN"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 136,
+        "pdf_page": 111
+      }
+    ],
+    "slots": [
+      {
+        "name": "name",
+        "type": "string",
+        "nullable": true,
+        "description": "Tên cơ quan"
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "nullable": true,
+        "description": "Cấp theo bản luật gốc",
+        "enum": [
+          "province",
+          "district",
+          "registration_organization",
+          "branch"
+        ]
+      }
+    ],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K15",
+    "name": "Nhà ở",
+    "definition": "Tài sản là nhà ở, dùng để chọn các nhánh giấy tờ tại Điều 148.",
+    "kind": "legal",
+    "aliases": [
+      "Nhà ở"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 148,
+        "pdf_page": 127
+      }
+    ],
+    "slots": [],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  },
+  {
+    "id": "K16",
+    "name": "Công trình xây dựng không phải nhà ở",
+    "definition": "Tài sản là công trình không phải nhà ở, xét theo Điều 149.",
+    "kind": "legal",
+    "aliases": [
+      "Công trình xây dựng không phải nhà ở"
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 149,
+        "pdf_page": 129
+      }
+    ],
+    "slots": [],
+    "unknown_policy": "Thiếu trường hoặc null đều là chưa biết; không tự điền giá trị pháp lý mặc định."
+  }
+]

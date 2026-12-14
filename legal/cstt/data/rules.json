@@ -1,0 +1,1069 @@
+[
+  {
+    "id": "R01",
+    "title": "Nghĩa vụ đăng ký",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "path": "h.role_for_parcel",
+      "operator": "in",
+      "value": [
+        "user",
+        "manager"
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "registration_obligation",
+        "value": true
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "regulation_refs": [
+      "QD03"
+    ],
+    "interpretation": "Nghĩa vụ trong tình huống, không kết luận đủ điều kiện cấp."
+  },
+  {
+    "id": "R02",
+    "title": "Lần đầu với thửa đang dùng",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.parcel_ref.currently_used",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.parcel_ref.registered",
+          "operator": "eq",
+          "value": false
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "registration_route",
+        "value": "initial"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 132,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 106
+      }
+    ],
+    "regulation_refs": [
+      "QD04"
+    ],
+    "interpretation": "Một nhánh lần đầu; không suy ra được cấp GCN."
+  },
+  {
+    "id": "R03",
+    "title": "Biến động đổi tên",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "all": [
+            {
+              "path": "h.certificate_ref.issued",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "h.certificate_ref.category",
+              "operator": "in",
+              "value": [
+                "land",
+                "house_land",
+                "house",
+                "construction",
+                "land_house_other",
+                "land_assets"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "user"
+        },
+        {
+          "path": "h.change_kind",
+          "operator": "eq",
+          "value": "rename"
+        },
+        {
+          "path": "h.name_change_authorized",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.change_date",
+          "operator": "known",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "registration_route",
+        "value": "change"
+      },
+      {
+        "target_variable": "h",
+        "predicate": "registration_period_days",
+        "value": 30
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 3,
+        "pdf_page": 108
+      }
+    ],
+    "regulation_refs": [
+      "QD04",
+      "QD05"
+    ],
+    "interpretation": "Thời hạn theo nguyên tắc; chưa tính ngày hết hạn."
+  },
+  {
+    "id": "R04",
+    "title": "Biến động thế chấp",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "all": [
+            {
+              "path": "h.certificate_ref.issued",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "h.certificate_ref.category",
+              "operator": "in",
+              "value": [
+                "land",
+                "house_land",
+                "house",
+                "construction",
+                "land_house_other",
+                "land_assets"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "h.role_for_parcel",
+          "operator": "in",
+          "value": [
+            "user",
+            "asset_owner"
+          ]
+        },
+        {
+          "path": "h.change_kind",
+          "operator": "eq",
+          "value": "mortgage"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "registration_route",
+        "value": "change"
+      },
+      {
+        "target_variable": "h",
+        "predicate": "change_record_mode",
+        "value": "confirm_existing_certificate"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 1,
+        "point": "p",
+        "pdf_page": 107
+      },
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 2,
+        "pdf_page": 108
+      }
+    ],
+    "regulation_refs": [
+      "QD04"
+    ],
+    "interpretation": "Giữ riêng kết quả thế chấp, không dùng thời hạn R03."
+  },
+  {
+    "id": "R05",
+    "title": "Yêu cầu cấp giấy chung",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "user"
+        },
+        {
+          "path": "h.multiple_agricultural_parcels",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.same_commune",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.request_common_certificate",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "common_certificate_option",
+        "value": true
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "regulation_refs": [],
+    "interpretation": "Nhận diện hình thức cấp khi xét cấp; còn các điều kiện cấp khác."
+  },
+  {
+    "id": "R06",
+    "title": "Ghi tên vợ chồng",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.marital_common_right",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.agreement_one_representative",
+          "operator": "eq",
+          "value": false
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 4,
+        "pdf_page": 109
+      }
+    ],
+    "regulation_refs": [],
+    "interpretation": "Chỉ về cách ghi tên khi cấp."
+  },
+  {
+    "id": "R07",
+    "title": "Đất đang tranh chấp",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "path": "h.parcel_ref.disputed",
+      "operator": "eq",
+      "value": true
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "certificate_excluded",
+        "value": true
+      },
+      {
+        "target_variable": "h",
+        "predicate": "exclusion_ground",
+        "value": "dispute"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "e",
+        "pdf_page": 131
+      }
+    ],
+    "regulation_refs": [
+      "QD11"
+    ],
+    "interpretation": "Kết luận loại trừ tại trạng thái đang tranh chấp đã xác minh."
+  },
+  {
+    "id": "R08",
+    "title": "Sai thông tin người được cấp",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.certificate_ref.issued",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.certificate_ref.holder_error_verified",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "certificate_action",
+        "value": "correction"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 152,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 132
+      }
+    ],
+    "regulation_refs": [
+      "QD12"
+    ],
+    "interpretation": "Đính chính, không tự suy thu hồi."
+  },
+  {
+    "id": "R09",
+    "title": "Đăng ký tài sản theo yêu cầu",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "asset_owner"
+        },
+        {
+          "path": "h.asset_ref",
+          "operator": "known",
+          "value": true
+        },
+        {
+          "path": "h.request_asset_registration",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "asset_registration_requested",
+        "value": true
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      }
+    ],
+    "regulation_refs": [
+      "QD03"
+    ],
+    "interpretation": "Ghi nhận yêu cầu, không biến thành nghĩa vụ bắt buộc cho mọi tài sản."
+  },
+  {
+    "id": "R10",
+    "title": "Điều kiện tài chính riêng",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "any": [
+        {
+          "all": [
+            {
+              "path": "h.annual_rent",
+              "operator": "eq",
+              "value": false
+            },
+            {
+              "path": "h.financial_status",
+              "operator": "in",
+              "value": [
+                "paid",
+                "not_required",
+                "exempt",
+                "deferred"
+              ]
+            },
+            {
+              "path": "h.financial_verified",
+              "operator": "eq",
+              "value": true
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "path": "h.annual_rent",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "h.rental_decision",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "path": "h.rental_contract",
+              "operator": "eq",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "financial_condition_satisfied",
+        "value": true
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 3,
+        "pdf_page": 109
+      }
+    ],
+    "regulation_refs": [
+      "QD06"
+    ],
+    "interpretation": "Chỉ điều kiện tài chính; không đủ để khẳng định cấp GCN."
+  },
+  {
+    "id": "R11",
+    "title": "Đất chỉ giao quản lý",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "manager"
+        },
+        {
+          "path": "h.parcel_ref.managed_land",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.shared_use_exception",
+          "operator": "eq",
+          "value": false
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "certificate_excluded",
+        "value": true
+      },
+      {
+        "target_variable": "h",
+        "predicate": "exclusion_ground",
+        "value": "managed_land"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 130
+      }
+    ],
+    "regulation_refs": [
+      "QD18"
+    ],
+    "interpretation": "Ngoại lệ phải được xác nhận là không áp dụng."
+  },
+  {
+    "id": "R12",
+    "title": "Nhánh giấy tờ trước 1993",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.subject_ref.category",
+          "operator": "in",
+          "value": [
+            "individual",
+            "household_existing"
+          ]
+        },
+        {
+          "path": "h.parcel_ref.currently_used",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.parcel_ref.stable_use",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.paper_kind",
+          "operator": "eq",
+          "value": "policy_before_1993"
+        },
+        {
+          "path": "h.paper_issued_on",
+          "operator": "lt",
+          "value": "1993-10-15"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "review_branch",
+        "value": "article137_1a"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 137,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 112
+      }
+    ],
+    "regulation_refs": [
+      "QD08"
+    ],
+    "interpretation": "Định tuyến nhánh giấy tờ, tiếp tục kiểm tra các nguyên tắc và loại trừ."
+  },
+  {
+    "id": "R13",
+    "title": "Nhánh không giấy tờ 1993 đến 2014",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.subject_ref.category",
+          "operator": "in",
+          "value": [
+            "individual",
+            "household_existing"
+          ]
+        },
+        {
+          "path": "h.parcel_ref.currently_used",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.paper_kind",
+          "operator": "eq",
+          "value": "none"
+        },
+        {
+          "path": "h.parcel_ref.stable_use",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.parcel_ref.use_start",
+          "operator": "ge",
+          "value": "1993-10-15"
+        },
+        {
+          "path": "h.parcel_ref.use_start",
+          "operator": "lt",
+          "value": "2014-07-01"
+        },
+        {
+          "path": "h.land_violation",
+          "operator": "eq",
+          "value": false
+        },
+        {
+          "path": "h.wrong_allocation",
+          "operator": "eq",
+          "value": false
+        },
+        {
+          "path": "h.parcel_ref.commune_no_dispute_confirmed",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "review_branch",
+        "value": "article138_3"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 138,
+        "paragraph": 3,
+        "pdf_page": 116
+      },
+      {
+        "source_id": "L24",
+        "article": 138,
+        "pdf_page": 114
+      }
+    ],
+    "regulation_refs": [
+      "QD09"
+    ],
+    "interpretation": "Nhận diện nhánh; diện tích, mục đích và nghĩa vụ tài chính chưa được giải quyết toàn bộ."
+  },
+  {
+    "id": "R14",
+    "title": "Nhiều xã cùng cơ quan",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.parcel_ref.admin_units",
+          "operator": "length_ge",
+          "value": 2
+        },
+        {
+          "path": "h.parcel_ref.same_issuing_authority",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "certificate_extent_mode",
+        "value": "one_with_area_parts"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 1,
+        "pdf_page": 127
+      }
+    ],
+    "regulation_refs": [
+      "QD14"
+    ],
+    "interpretation": "Cách cấp theo phạm vi, không tự xác định cơ quan thực tế."
+  },
+  {
+    "id": "R15",
+    "title": "Nhiều xã khác cơ quan",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.parcel_ref.admin_units",
+          "operator": "length_ge",
+          "value": 2
+        },
+        {
+          "path": "h.parcel_ref.same_issuing_authority",
+          "operator": "eq",
+          "value": false
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "certificate_extent_mode",
+        "value": "by_authority_parcels"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 2,
+        "pdf_page": 127
+      }
+    ],
+    "regulation_refs": [
+      "QD15"
+    ],
+    "interpretation": "Giữ phân nhánh theo cơ quan, không theo số xã đơn thuần."
+  },
+  {
+    "id": "R16",
+    "title": "Loại đất trồng lúa",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "path": "h.parcel_ref.land_type",
+      "operator": "eq",
+      "value": "rice"
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "land_group",
+        "value": "agricultural"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "ND102",
+        "article": 4,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 2
+      }
+    ],
+    "regulation_refs": [
+      "QD17"
+    ],
+    "interpretation": "Phân loại đất hỗ trợ mô tả và chọn nhánh; chưa xác định quyền cấp giấy."
+  },
+  {
+    "id": "R17",
+    "title": "Diện tích đất ở trước 1980",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.subject_ref.category",
+          "operator": "in",
+          "value": [
+            "individual",
+            "household_existing"
+          ]
+        },
+        {
+          "path": "h.parcel_ref.currently_used",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.paper_137_1_7",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.paper_residential_purpose",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.parcel_ref.formed_on",
+          "operator": "lt",
+          "value": "1980-12-18"
+        },
+        {
+          "path": "h.parcel_ref.below_recognition_limit",
+          "operator": "eq",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "residential_area_mode",
+        "value": "whole_parcel"
+      },
+      {
+        "target_variable": "h",
+        "predicate": "land_use_payment_for_recognized_area",
+        "value": "not_required"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 141,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 121
+      },
+      {
+        "source_id": "L24",
+        "article": 141,
+        "pdf_page": 121
+      }
+    ],
+    "regulation_refs": [
+      "QD13"
+    ],
+    "interpretation": "Giữ đầy đủ điều kiện đầu Điều 141; không tự đặt hạn mức và không miễn mọi nghĩa vụ tài chính."
+  },
+  {
+    "id": "R18",
+    "title": "Căn cứ giấy phép nhà ở",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.subject_ref.category",
+          "operator": "in",
+          "value": [
+            "individual",
+            "household_existing"
+          ]
+        },
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "asset_owner"
+        },
+        {
+          "path": "h.asset_ref.permit_required",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.asset_ref.building_permit",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.asset_ref.kind",
+          "operator": "eq",
+          "value": "house"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "asset_paper_branch",
+        "value": "article148_1a"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 148,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 127
+      }
+    ],
+    "regulation_refs": [
+      "QD16"
+    ],
+    "interpretation": "Căn cứ giấy tờ của một nhánh; chưa kết luận chắc chắn được chứng nhận."
+  },
+  {
+    "id": "R19",
+    "title": "Lần đầu với đất giao quản lý",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "path": "h.role_for_parcel",
+          "operator": "eq",
+          "value": "manager"
+        },
+        {
+          "path": "h.parcel_ref.managed_land",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "path": "h.parcel_ref.registered",
+          "operator": "eq",
+          "value": false
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "registration_route",
+        "value": "initial"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 132,
+        "paragraph": 1,
+        "point": "c",
+        "pdf_page": 106
+      }
+    ],
+    "regulation_refs": [
+      "QD04"
+    ],
+    "interpretation": "Bổ sung nhánh giao quản lý chưa đăng ký."
+  },
+  {
+    "id": "R20",
+    "title": "Giải thích hai kết luận cùng tồn tại",
+    "profile": "L24_ORIGINAL",
+    "bindings": {
+      "h": "K10"
+    },
+    "condition": {
+      "all": [
+        {
+          "fact": "registration_obligation",
+          "value": true
+        },
+        {
+          "fact": "certificate_excluded",
+          "value": true
+        }
+      ]
+    },
+    "effects": [
+      {
+        "target_variable": "h",
+        "predicate": "combined_advice",
+        "value": "register_despite_certificate_exclusion"
+      }
+    ],
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "pdf_page": 130
+      }
+    ],
+    "regulation_refs": [
+      "QD03",
+      "QD11",
+      "QD18"
+    ],
+    "interpretation": "Kết luận giải thích được thiết kế từ hai mệnh đề; giữ nguyên cả nghĩa vụ và căn cứ loại trừ."
+  }
+]

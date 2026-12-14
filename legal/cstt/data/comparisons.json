@@ -1,0 +1,71 @@
+[
+  {
+    "id": "CP01",
+    "topic": "Đăng ký bắt buộc và tài sản theo yêu cầu",
+    "old_refs": [
+      {
+        "source_id": "L13",
+        "article": 95,
+        "paragraph": 1,
+        "pdf_page": 53
+      }
+    ],
+    "new_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      }
+    ],
+    "finding": "Tiếp tục nguyên tắc; không gọi đây là nội dung mới hoàn toàn."
+  },
+  {
+    "id": "CP02",
+    "topic": "Giá trị giấy và điện tử",
+    "old_refs": [
+      {
+        "source_id": "L13",
+        "article": 95,
+        "paragraph": 2,
+        "pdf_page": 53
+      }
+    ],
+    "new_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 3,
+        "pdf_page": 106
+      }
+    ],
+    "finding": "Cả hai bản luật đều quy định giá trị pháp lý như nhau."
+  },
+  {
+    "id": "CP03",
+    "topic": "Hồ sơ địa chính",
+    "old_refs": [
+      {
+        "source_id": "L13",
+        "article": 96,
+        "paragraph": 1,
+        "pdf_page": 55
+      }
+    ],
+    "new_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 2,
+        "pdf_page": 104
+      }
+    ],
+    "finding": "Bản 2013 nêu giấy hoặc số; bản 2024 quy định dạng số và danh mục tài liệu."
+  }
+]

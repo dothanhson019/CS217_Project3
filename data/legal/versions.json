@@ -1,0 +1,111 @@
+{
+  "versions": [
+    {
+      "version_id": "V-L13-2014-07-01",
+      "source_id": "L13",
+      "issued_on": "2013-11-29",
+      "general_effective_from": "2014-07-01",
+      "effective_date_url": "https://vanban.chinhphu.vn/?docid=171639&pageid=27160",
+      "transition_application": {
+        "purpose": "procedure",
+        "evidence_id": "L24-D256-K2",
+        "requests_law_2024": false,
+        "scope": "Với hồ sơ thuộc khoản 2 Điều 256 Luật 31/2024/QH15, tiếp tục giải quyết thủ tục theo Luật 45/2013/QH13 và các văn bản quy định chi tiết, hướng dẫn thi hành khi người sử dụng đất không đề nghị áp dụng Luật 2024. Áp dụng theo quy định chuyển tiếp, dù Luật 2013 đã hết hiệu lực chung. ID chỉ định luật điều chỉnh thủ tục. Việc xác định điều khoản thủ tục cụ thể có thể cần đối chiếu phần sửa đổi và văn bản hướng dẫn tương ứng."
+      }
+    },
+    {
+      "version_id": "V-L24-2024-08-01",
+      "source_id": "L24",
+      "issued_on": "2024-01-18",
+      "general_effective_from": "2024-08-01",
+      "general_effective_from_original_wording": "2025-01-01",
+      "effective_date_evidence_id": "L43_2024-D1-K2",
+      "effectivity_exceptions": {
+        "article": 252,
+        "clauses": [
+          2,
+          3
+        ]
+      },
+      "transition_evidence_id": "L24-D256-K2",
+      "scope": "Ngày 2025-01-01 là mốc trong câu chữ khoản 1 Điều 252 trước khi sửa. Dùng mốc hiệu lực chung 2024-08-01 kèm điều kiện chuyển tiếp để xác định luật điều chỉnh thủ tục và thẩm quyền. Khoản 2 và khoản 3 Điều 252 có quy định riêng."
+    },
+    {
+      "version_id": "V-L43-2024-08-01",
+      "source_id": "L43_2024",
+      "issued_on": "2024-06-29",
+      "general_effective_from": "2024-08-01",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/43-2024-qh15.pdf#page=2",
+      "scope": "Văn bản sửa đổi. Khoản 2 Điều 1 quy định mốc hiệu lực chung của Luật 31/2024/QH15."
+    },
+    {
+      "version_id": "V-ND123-2024-10-04",
+      "source_id": "ND123_2024",
+      "issued_on": "2024-10-04",
+      "general_effective_from": "2024-10-04",
+      "effective_date_evidence_id": "ND123_2024-D34-K1",
+      "scope": "Bản gốc. Khoản 2 Điều 16 dùng tại mốc xử lý 17/04/2026 của PILOT-11, trước ngày Điều 4 Nghị định 281/2026/NĐ-CP có hiệu lực."
+    },
+    {
+      "version_id": "V-ND281-2026-08-31",
+      "source_id": "ND281_2026",
+      "issued_on": "2026-07-13",
+      "general_effective_from": "2026-08-31",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf#page=5",
+      "scope": "Văn bản sửa đổi dùng để đối chiếu thời kỳ. Điều 4 sửa khoản 2 Điều 16 của Nghị định 123/2024/NĐ-CP, có điều khoản chuyển tiếp tại Điều 11."
+    }
+  ],
+  "amendments": [
+    {
+      "amending_version_id": "V-L43-2024-08-01",
+      "amending_clause_id": "L43_2024-D1-K2",
+      "target_source_id": "L24",
+      "target_provision": {
+        "article": 252,
+        "clause": 1,
+        "pdf_page": 203,
+        "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_3.pdf#page=57"
+      },
+      "resulting_version_id": "V-L24-2024-08-01",
+      "operation": "amend_and_supplement",
+      "new_general_effective_from": "2024-08-01",
+      "preserved_exceptions": {
+        "article": 252,
+        "clauses": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "amending_version_id": "V-ND281-2026-08-31",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 4,
+        "pdf_page": 2,
+        "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf#page=2"
+      },
+      "target_source_id": "ND123_2024",
+      "target_version_id": "V-ND123-2024-10-04",
+      "target_provision": {
+        "article": 16,
+        "clause": 2,
+        "clause_id": "ND123_2024-D16-K2",
+        "pdf_page": 20,
+        "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/123-cp.signed.pdf#page=20"
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2026-08-31",
+      "transition_provision": {
+        "article": 11,
+        "pdf_page": 5,
+        "pdf_pages": [
+          5,
+          6
+        ],
+        "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf#page=5"
+      },
+      "scope": "Điều 4 bổ sung ngoại lệ nhận chuyển nhượng để thực hiện dự án đầu tư theo Điều 127 Luật Đất đai. PILOT-11 hỏi hành vi tặng cho đã được xử lý trong tháng 4/2026."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "exact_structure_duplicates": [],
+  "same_effect_groups": [
+    [
+      "R02",
+      "R19"
+    ]
+  ],
+  "rule_dependency_edges": [
+    {
+      "from": "R01",
+      "to": "R20"
+    },
+    {
+      "from": "R07",
+      "to": "R20"
+    },
+    {
+      "from": "R11",
+      "to": "R20"
+    }
+  ],
+  "has_rule_dependency_cycle": false,
+  "interpretation": "Nhóm cùng kết luận chưa phải luật thừa. So sánh cấu trúc chưa bao quát mọi tương đương logic; giữ nguồn và điều kiện của từng luật."
+}

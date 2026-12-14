@@ -1,0 +1,124 @@
+{
+  "rule_id": "R-TRANSITION-L24-D256-K2",
+  "scope": "Hồ sơ đăng ký đất đai, tài sản gắn liền với đất hoặc cấp Giấy chứng nhận thuộc khoản 2 Điều 256 Luật 31/2024/QH15. Kết quả xác định luật điều chỉnh thủ tục và thẩm quyền cấp Giấy chứng nhận tại mốc chuyển tiếp.",
+  "routing_note": "Xác nhận loại hồ sơ theo câu hỏi và ngữ cảnh trước khi áp dụng quy tắc. Hợp đồng S01 biểu diễn yêu cầu chuyển tiếp bằng intent và bốn trường facts.",
+  "effective_date_ref": {
+    "version_id": "V-L24-2024-08-01",
+    "field": "general_effective_from",
+    "evidence_id": "L43_2024-D1-K2"
+  },
+  "activation": {
+    "all": [
+      {
+        "condition_id": "transition_intent",
+        "field": "intent",
+        "operator": "equals",
+        "value": "transition"
+      },
+      {
+        "condition_id": "matching_transition_date",
+        "field": "facts.transition_date",
+        "operator": "date_equals",
+        "value_ref": "effective_date"
+      },
+      {
+        "condition_id": "accepted_before_transition",
+        "field": "facts.accepted_by_competent_authority_on",
+        "operator": "date_before",
+        "value_ref": "effective_date"
+      },
+      {
+        "condition_id": "unissued_at_transition",
+        "field": "facts.issued_at_transition",
+        "operator": "equals",
+        "value": false
+      }
+    ]
+  },
+  "evidence_ids": [
+    "L43_2024-D1-K2",
+    "L24-D256-K2"
+  ],
+  "authority": {
+    "version_id": "V-L24-2024-08-01",
+    "conclusion": "Thẩm quyền cấp Giấy chứng nhận được xác định theo Luật Đất đai số 31/2024/QH15."
+  },
+  "branch_field": "facts.requests_law_2024",
+  "branches": [
+    {
+      "value": false,
+      "state": "answer",
+      "procedure_version_id": "V-L13-2014-07-01",
+      "procedure_conclusion": "Tiếp tục giải quyết thủ tục theo Luật Đất đai số 45/2013/QH13 và các văn bản quy định chi tiết, hướng dẫn thi hành.",
+      "reason": "Người sử dụng đất không đề nghị áp dụng Luật 2024 nên dùng nhánh thủ tục chuyển tiếp mặc định.",
+      "missing_facts": [],
+      "clarifying_question": null
+    },
+    {
+      "value": true,
+      "state": "answer",
+      "procedure_version_id": "V-L24-2024-08-01",
+      "procedure_conclusion": "Giải quyết thủ tục theo Luật Đất đai số 31/2024/QH15.",
+      "reason": "Người sử dụng đất đề nghị áp dụng Luật 2024 nên cơ quan có thẩm quyền giải quyết theo Luật này.",
+      "missing_facts": [],
+      "clarifying_question": null
+    },
+    {
+      "value": null,
+      "state": "need_clarification",
+      "procedure_version_id": null,
+      "procedure_conclusion": null,
+      "reason": "Hai nhánh có cùng luật điều chỉnh thẩm quyền. Cần biết người sử dụng đất có đề nghị áp dụng Luật 2024 để xác định luật điều chỉnh thủ tục.",
+      "missing_facts": [
+        "requests_law_2024"
+      ],
+      "clarifying_question": "Người sử dụng đất có đề nghị giải quyết hồ sơ theo Luật Đất đai 2024 hay không?"
+    }
+  ],
+  "trace_steps": [
+    {
+      "step_id": "check_effective_date",
+      "fact_fields": [
+        "transition_date"
+      ],
+      "evidence_ids": [
+        "L43_2024-D1-K2"
+      ],
+      "result_template": "Mốc {effective_date} khớp hiệu lực chung của Luật 31/2024/QH15 theo khoản 1 Điều 252 đã sửa đổi. Các ngoại lệ ở khoản 2 và 3 Điều 252 thuộc nội dung khác với ca này."
+    },
+    {
+      "step_id": "check_transition_conditions",
+      "fact_fields": [
+        "accepted_by_competent_authority_on",
+        "transition_date",
+        "issued_at_transition"
+      ],
+      "evidence_ids": [
+        "L24-D256-K2"
+      ],
+      "result_template": "Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày {accepted_on}, trước mốc {effective_date}. Tại mốc đó hồ sơ chưa được cấp Giấy chứng nhận nên đủ điều kiện chuyển tiếp."
+    },
+    {
+      "step_id": "select_authority",
+      "fact_fields": [
+        "requests_law_2024"
+      ],
+      "evidence_ids": [
+        "L24-D256-K2"
+      ],
+      "purpose": "authority",
+      "result_template": "Nhánh tiếp tục thủ tục theo Luật 2013 và nhánh giải quyết theo đề nghị áp dụng Luật 2024 đều xác định thẩm quyền theo Luật 2024."
+    },
+    {
+      "step_id": "select_procedure",
+      "fact_fields": [
+        "requests_law_2024"
+      ],
+      "evidence_ids": [
+        "L24-D256-K2"
+      ],
+      "purpose": "procedure",
+      "result_template": "{branch_reason}"
+    }
+  ]
+}

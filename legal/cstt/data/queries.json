@@ -1,0 +1,678 @@
+[
+  {
+    "id": "QA01",
+    "kind": "concept",
+    "question": "Đăng ký đất đai gồm những loại nào?",
+    "answer": "Gồm đăng ký lần đầu và đăng ký biến động; được thực hiện trên giấy hoặc điện tử có giá trị pháp lý như nhau.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 3,
+        "pdf_page": 106
+      }
+    ],
+    "record_refs": [
+      "K05",
+      "K06",
+      "K07"
+    ],
+    "keywords": [
+      "Đăng",
+      "ký",
+      "đất",
+      "đai",
+      "gồm",
+      "những",
+      "loại",
+      "nào"
+    ]
+  },
+  {
+    "id": "QA02",
+    "kind": "concept",
+    "question": "GCN xác nhận điều gì?",
+    "answer": "GCN chứng nhận quyền sử dụng đất và quyền sở hữu tài sản đủ căn cứ; khác bản thân quyền và hồ sơ đầu vào.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 134,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "record_refs": [
+      "K08",
+      "K12"
+    ],
+    "keywords": [
+      "GCN",
+      "xác",
+      "nhận",
+      "điều",
+      "gì"
+    ]
+  },
+  {
+    "id": "QA03",
+    "kind": "concept",
+    "question": "Hồ sơ địa chính dạng số gồm những tài liệu nào?",
+    "answer": "Bản đồ địa chính, sổ mục kê, sổ địa chính, bản sao các loại giấy chứng nhận theo Điều 129 khoản 2.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 2,
+        "pdf_page": 104
+      }
+    ],
+    "record_refs": [
+      "K09",
+      "QD02"
+    ],
+    "keywords": [
+      "Hồ",
+      "sơ",
+      "địa",
+      "chính",
+      "dạng",
+      "số",
+      "gồm",
+      "những",
+      "tài",
+      "liệu",
+      "nào"
+    ]
+  },
+  {
+    "id": "QA04",
+    "kind": "norm",
+    "question": "Người được giao đất quản lý có phải đăng ký không?",
+    "answer": "Có nghĩa vụ đăng ký. Nghĩa vụ này không tự chứng minh đủ điều kiện cấp GCN.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "record_refs": [
+      "R01"
+    ],
+    "keywords": [
+      "Người",
+      "được",
+      "giao",
+      "đất",
+      "quản",
+      "lý",
+      "có",
+      "phải",
+      "đăng",
+      "ký",
+      "không"
+    ],
+    "case_id": "C02"
+  },
+  {
+    "id": "QA05",
+    "kind": "norm",
+    "question": "Đăng ký nhà ở có bắt buộc như đăng ký đất không?",
+    "answer": "Đăng ký đất bắt buộc với các chủ thể được nêu; đăng ký nhà ở, công trình theo yêu cầu chủ sở hữu.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      }
+    ],
+    "record_refs": [
+      "QD03",
+      "R09"
+    ],
+    "keywords": [
+      "Đăng",
+      "ký",
+      "nhà",
+      "ở",
+      "có",
+      "bắt",
+      "buộc",
+      "như",
+      "đăng",
+      "ký",
+      "đất",
+      "không"
+    ]
+  },
+  {
+    "id": "QA06",
+    "kind": "norm",
+    "question": "Đăng ký điện tử có giá trị pháp lý như đăng ký giấy không?",
+    "answer": "Hai hình thức có giá trị pháp lý như nhau theo Điều 131 khoản 3.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 3,
+        "pdf_page": 106
+      }
+    ],
+    "record_refs": [
+      "QD03"
+    ],
+    "keywords": [
+      "Đăng",
+      "ký",
+      "điện",
+      "tử",
+      "có",
+      "giá",
+      "trị",
+      "pháp",
+      "lý",
+      "như",
+      "đăng",
+      "ký",
+      "giấy",
+      "không"
+    ]
+  },
+  {
+    "id": "QA07",
+    "kind": "norm",
+    "question": "Cứ đăng ký là được cấp GCN phải không?",
+    "answer": "Không. Việc xem xét cấp GCN còn phụ thuộc điều kiện; chưa được kết luận cấp chỉ từ kê khai đăng ký.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 4,
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "record_refs": [
+      "K05",
+      "K08"
+    ],
+    "keywords": [
+      "Cứ",
+      "đăng",
+      "ký",
+      "là",
+      "được",
+      "cấp",
+      "GCN",
+      "phải",
+      "không"
+    ]
+  },
+  {
+    "id": "QA08",
+    "kind": "norm",
+    "question": "Mọi biến động đều có thời hạn 30 ngày không?",
+    "answer": "Không. Khoản 3 Điều 133 nêu các điểm a, b, i, k, l, m, q khoản 1; còn có mốc riêng cho thi hành án, thừa kế.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 3,
+        "pdf_page": 108
+      }
+    ],
+    "record_refs": [
+      "QD05"
+    ],
+    "keywords": [
+      "Mọi",
+      "biến",
+      "động",
+      "đều",
+      "có",
+      "thời",
+      "hạn",
+      "30",
+      "ngày",
+      "không"
+    ]
+  },
+  {
+    "id": "QA09",
+    "kind": "situation",
+    "question": "Giấy tờ chính sách lập trước 15/10/1993 được xem xét theo nhánh nào?",
+    "answer": "Nhận diện nhánh Điều 137 khoản 1 điểm a khi đúng chủ thể và dùng ổn định; tiếp tục kiểm tra điều kiện khác.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 137,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 112
+      }
+    ],
+    "record_refs": [
+      "R12"
+    ],
+    "keywords": [
+      "Giấy",
+      "tờ",
+      "chính",
+      "sách",
+      "lập",
+      "trước",
+      "15/10/1993",
+      "được",
+      "xem",
+      "xét",
+      "theo",
+      "nhánh",
+      "nào"
+    ],
+    "case_id": "C12"
+  },
+  {
+    "id": "QA10",
+    "kind": "situation",
+    "question": "Đất giao quản lý không thuộc ngoại lệ có được cấp GCN không?",
+    "answer": "Thuộc trường hợp không cấp tại Điều 151 khoản 1 điểm b; nghĩa vụ đăng ký vẫn được giữ.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 130
+      },
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "record_refs": [
+      "R01",
+      "R11"
+    ],
+    "keywords": [
+      "Đất",
+      "giao",
+      "quản",
+      "lý",
+      "không",
+      "thuộc",
+      "ngoại",
+      "lệ",
+      "có",
+      "được",
+      "cấp",
+      "GCN",
+      "không"
+    ],
+    "case_id": "C11"
+  },
+  {
+    "id": "QA11",
+    "kind": "situation",
+    "question": "Đất trồng lúa thuộc nhóm đất nào?",
+    "answer": "Thuộc nhóm đất nông nghiệp theo quy định về đất trồng lúa.",
+    "source_refs": [
+      {
+        "source_id": "ND102",
+        "article": 4,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 2
+      }
+    ],
+    "record_refs": [
+      "QD17",
+      "R16"
+    ],
+    "keywords": [
+      "Đất",
+      "trồng",
+      "lúa",
+      "thuộc",
+      "nhóm",
+      "đất",
+      "nào"
+    ],
+    "case_id": "C16"
+  },
+  {
+    "id": "QA12",
+    "kind": "situation",
+    "question": "Thửa đang sử dụng chưa đăng ký chọn loại đăng ký nào?",
+    "answer": "Đăng ký lần đầu theo Điều 132 khoản 1 điểm a; chưa suy ra đủ điều kiện cấp GCN.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 132,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 106
+      }
+    ],
+    "record_refs": [
+      "R02"
+    ],
+    "keywords": [
+      "Thửa",
+      "đang",
+      "sử",
+      "dụng",
+      "chưa",
+      "đăng",
+      "ký",
+      "chọn",
+      "loại",
+      "đăng",
+      "ký",
+      "nào"
+    ],
+    "case_id": "C01"
+  },
+  {
+    "id": "QA13",
+    "kind": "situation",
+    "question": "Đã có GCN, được phép đổi tên và có ngày biến động thì thời hạn là gì?",
+    "answer": "Đăng ký biến động trong 30 ngày kể từ mốc biến động; bộ minh họa xuất số ngày, không tự tính ngày hết hạn.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 3,
+        "pdf_page": 108
+      }
+    ],
+    "record_refs": [
+      "R03"
+    ],
+    "keywords": [
+      "Đã",
+      "có",
+      "GCN,",
+      "được",
+      "phép",
+      "đổi",
+      "tên",
+      "và",
+      "có",
+      "ngày",
+      "biến",
+      "động",
+      "thì",
+      "thời",
+      "hạn",
+      "là",
+      "gì"
+    ],
+    "case_id": "C04"
+  },
+  {
+    "id": "QA14",
+    "kind": "situation",
+    "question": "Quyền chung vợ chồng và xác nhận không thỏa thuận đại diện thì ghi tên ai?",
+    "answer": "Khi cấp phải ghi cả họ tên vợ và chồng. Đây là kết luận về cách ghi tên.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 4,
+        "pdf_page": 109
+      }
+    ],
+    "record_refs": [
+      "R06"
+    ],
+    "keywords": [
+      "Quyền",
+      "chung",
+      "vợ",
+      "chồng",
+      "và",
+      "xác",
+      "nhận",
+      "không",
+      "thỏa",
+      "thuận",
+      "đại",
+      "diện",
+      "thì",
+      "ghi",
+      "tên",
+      "ai"
+    ],
+    "case_id": "C07"
+  },
+  {
+    "id": "QA15",
+    "kind": "situation",
+    "question": "Người sử dụng đất đang tranh chấp có nghĩa vụ đăng ký và được cấp GCN không?",
+    "answer": "Nghĩa vụ đăng ký vẫn có; đất đang tranh chấp thuộc trường hợp không cấp GCN tại trạng thái đang xét. Hai kết luận không mâu thuẫn.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "e",
+        "pdf_page": 131
+      }
+    ],
+    "record_refs": [
+      "R01",
+      "R07",
+      "R20"
+    ],
+    "keywords": [
+      "Người",
+      "sử",
+      "dụng",
+      "đất",
+      "đang",
+      "tranh",
+      "chấp",
+      "có",
+      "nghĩa",
+      "vụ",
+      "đăng",
+      "ký",
+      "và",
+      "được",
+      "cấp",
+      "GCN",
+      "không"
+    ],
+    "case_id": "C03"
+  },
+  {
+    "id": "QA16",
+    "kind": "situation",
+    "question": "Có giấy tờ đất ở phù hợp, thửa trước 18/12/1980 nhỏ hơn hạn mức thì diện tích thế nào?",
+    "answer": "Theo nhánh Điều 141 khoản 1 điểm b, toàn bộ diện tích là đất ở, không phải nộp tiền sử dụng đất đối với phần này. Không suy thành miễn mọi khoản tiền.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 141,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 121
+      },
+      {
+        "source_id": "L24",
+        "article": 141,
+        "pdf_page": 121
+      }
+    ],
+    "record_refs": [
+      "QD13",
+      "R17"
+    ],
+    "keywords": [
+      "Có",
+      "giấy",
+      "tờ",
+      "đất",
+      "ở",
+      "phù",
+      "hợp,",
+      "thửa",
+      "trước",
+      "18/12/1980",
+      "nhỏ",
+      "hơn",
+      "hạn",
+      "mức",
+      "thì",
+      "diện",
+      "tích",
+      "thế",
+      "nào"
+    ],
+    "case_id": "C17"
+  },
+  {
+    "id": "QA17",
+    "kind": "situation",
+    "question": "Thửa nhiều xã cùng một cơ quan cấp thì cấp giấy theo phạm vi thế nào?",
+    "answer": "Một GCN và xác định từng phần diện tích thuộc mỗi đơn vị hành chính cấp xã.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 1,
+        "pdf_page": 127
+      }
+    ],
+    "record_refs": [
+      "R14"
+    ],
+    "keywords": [
+      "Thửa",
+      "nhiều",
+      "xã",
+      "cùng",
+      "một",
+      "cơ",
+      "quan",
+      "cấp",
+      "thì",
+      "cấp",
+      "giấy",
+      "theo",
+      "phạm",
+      "vi",
+      "thế",
+      "nào"
+    ],
+    "case_id": "C14"
+  },
+  {
+    "id": "QA18",
+    "kind": "situation",
+    "question": "Thửa nhiều xã khác cơ quan cấp thì cấp giấy thế nào?",
+    "answer": "Theo từng thửa thuộc thẩm quyền từng cơ quan; không mặc định mỗi xã một giấy.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 2,
+        "pdf_page": 127
+      }
+    ],
+    "record_refs": [
+      "R15"
+    ],
+    "keywords": [
+      "Thửa",
+      "nhiều",
+      "xã",
+      "khác",
+      "cơ",
+      "quan",
+      "cấp",
+      "thì",
+      "cấp",
+      "giấy",
+      "thế",
+      "nào"
+    ],
+    "case_id": "C15"
+  },
+  {
+    "id": "QA19",
+    "kind": "situation",
+    "question": "Có giấy phép xây dựng nhà ở có chắc chắn được chứng nhận không?",
+    "answer": "Giấy phép là căn cứ giấy tờ một nhánh; còn phải xét điều kiện liên quan và các trường hợp không chứng nhận.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 148,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 127
+      },
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 1,
+        "pdf_page": 108
+      },
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 2,
+        "pdf_page": 131
+      }
+    ],
+    "record_refs": [
+      "R18",
+      "QD16"
+    ],
+    "keywords": [
+      "Có",
+      "giấy",
+      "phép",
+      "xây",
+      "dựng",
+      "nhà",
+      "ở",
+      "có",
+      "chắc",
+      "chắn",
+      "được",
+      "chứng",
+      "nhận",
+      "không"
+    ],
+    "case_id": "C18"
+  }
+]

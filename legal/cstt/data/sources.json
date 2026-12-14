@@ -1,0 +1,38 @@
+[
+  {
+    "id": "L24",
+    "reference_number": 1,
+    "number": "31/2024/QH15",
+    "issued_on": "2024-01-18",
+    "title": "Luật Đất đai",
+    "file_name": "Luật Đất đai 2024.pdf",
+    "page_count": 213,
+    "sha256": "91ba30c9769697691a14df1b085e7a5a610f02168c185f7bbbd3cf740a1c6cbc",
+    "edition": "Bản văn bản gốc được lưu trong PDF",
+    "role": "tri thức chính"
+  },
+  {
+    "id": "L13",
+    "reference_number": 2,
+    "number": "45/2013/QH13",
+    "issued_on": "2013-11-29",
+    "title": "Luật Đất đai",
+    "file_name": "Luật Đất đai 2013.pdf",
+    "page_count": 123,
+    "sha256": "924b0ce2dfb4ffebfdcc40bfd69901fdde501aafc871e4fe429685c3ce37f5b3",
+    "edition": "Bản văn bản gốc được lưu trong PDF",
+    "role": "đối chiếu lịch sử"
+  },
+  {
+    "id": "ND102",
+    "reference_number": 3,
+    "number": "102/2024/NĐ-CP",
+    "issued_on": "2024-07-30",
+    "title": "Quy định chi tiết thi hành một số điều của Luật Đất đai",
+    "file_name": "Nghị định hướng dẫn Luật Đất đai 2024.pdf",
+    "page_count": 140,
+    "sha256": "664987299fe49b7641cd5c1bc62f0803ce4f346535008e83f26ba1e0bd4deaaa",
+    "edition": "Bản văn bản gốc được lưu trong PDF",
+    "role": "hướng dẫn bổ sung"
+  }
+]

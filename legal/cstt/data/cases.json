@@ -1,0 +1,1567 @@
+[
+  {
+    "id": "C01",
+    "title": "Đang sử dụng chưa đăng ký",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R01",
+      "R02"
+    ],
+    "objects": [
+      {
+        "id": "S_C01",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C01",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C01",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "currently_used": true,
+          "registered": false
+        }
+      },
+      {
+        "id": "H_C01",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C01",
+          "parcel_ref": "T_C01",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C01",
+        "predicate": "registration_obligation",
+        "value": true
+      },
+      {
+        "context": "H_C01",
+        "predicate": "registration_route",
+        "value": "initial"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C02",
+    "title": "Người được giao quản lý",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R01"
+    ],
+    "objects": [
+      {
+        "id": "S_C02",
+        "concepts": [
+          "K02"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C02",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C02",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C02",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C02",
+          "parcel_ref": "T_C02",
+          "role_for_parcel": "manager"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C02",
+        "predicate": "registration_obligation",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C03",
+    "title": "Nghĩa vụ và tranh chấp",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R01",
+      "R07",
+      "R20"
+    ],
+    "objects": [
+      {
+        "id": "S_C03",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C03",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C03",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "disputed": true
+        }
+      },
+      {
+        "id": "H_C03",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C03",
+          "parcel_ref": "T_C03",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C03",
+        "predicate": "registration_obligation",
+        "value": true
+      },
+      {
+        "context": "H_C03",
+        "predicate": "certificate_excluded",
+        "value": true
+      },
+      {
+        "context": "H_C03",
+        "predicate": "combined_advice",
+        "value": "register_despite_certificate_exclusion"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C04",
+    "title": "Đổi tên có mốc",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R03"
+    ],
+    "objects": [
+      {
+        "id": "S_C04",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C04",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C04",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C04",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C04",
+          "parcel_ref": "T_C04",
+          "role_for_parcel": "user",
+          "change_kind": "rename",
+          "name_change_authorized": true,
+          "change_date": "2024-09-10",
+          "certificate_ref": "G_C04"
+        }
+      },
+      {
+        "id": "G_C04",
+        "concepts": [
+          "K08"
+        ],
+        "attributes": {
+          "issued": true,
+          "category": "land_assets",
+          "holder_error_verified": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C04",
+        "predicate": "registration_route",
+        "value": "change"
+      },
+      {
+        "context": "H_C04",
+        "predicate": "registration_period_days",
+        "value": 30
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C05",
+    "title": "Thế chấp",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R04"
+    ],
+    "objects": [
+      {
+        "id": "S_C05",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C05",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C05",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C05",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C05",
+          "parcel_ref": "T_C05",
+          "role_for_parcel": "user",
+          "change_kind": "mortgage",
+          "certificate_ref": "G_C05"
+        }
+      },
+      {
+        "id": "G_C05",
+        "concepts": [
+          "K08"
+        ],
+        "attributes": {
+          "issued": true,
+          "category": "land_assets",
+          "holder_error_verified": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C05",
+        "predicate": "registration_route",
+        "value": "change"
+      },
+      {
+        "context": "H_C05",
+        "predicate": "change_record_mode",
+        "value": "confirm_existing_certificate"
+      }
+    ],
+    "forbidden": [
+      {
+        "context": "H_C05",
+        "predicate": "registration_period_days",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "id": "C06",
+    "title": "Nhiều thửa nông nghiệp yêu cầu chung",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R05"
+    ],
+    "objects": [
+      {
+        "id": "S_C06",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C06",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C06",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C06",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C06",
+          "parcel_ref": "T_C06",
+          "role_for_parcel": "user",
+          "multiple_agricultural_parcels": true,
+          "same_commune": true,
+          "request_common_certificate": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C06",
+        "predicate": "common_certificate_option",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C07",
+    "title": "Tài sản chung không thỏa thuận đại diện",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R06"
+    ],
+    "objects": [
+      {
+        "id": "S_C07",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C07",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C07",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C07",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C07",
+          "parcel_ref": "T_C07",
+          "role_for_parcel": "user",
+          "marital_common_right": true,
+          "agreement_one_representative": false
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C07",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C08",
+    "title": "Sai thông tin người được cấp",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R08"
+    ],
+    "objects": [
+      {
+        "id": "S_C08",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C08",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C08",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C08",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C08",
+          "parcel_ref": "T_C08",
+          "role_for_parcel": "user",
+          "certificate_ref": "G_C08"
+        }
+      },
+      {
+        "id": "G_C08",
+        "concepts": [
+          "K08"
+        ],
+        "attributes": {
+          "issued": true,
+          "category": "land_assets",
+          "holder_error_verified": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C08",
+        "predicate": "certificate_action",
+        "value": "correction"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C09",
+    "title": "Chủ sở hữu yêu cầu đăng ký",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R09"
+    ],
+    "objects": [
+      {
+        "id": "S_C09",
+        "concepts": [
+          "K01",
+          "K13"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C09",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C09",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C09",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C09",
+          "parcel_ref": "T_C09",
+          "role_for_parcel": "asset_owner",
+          "request_asset_registration": true,
+          "asset_ref": "A_C09"
+        }
+      },
+      {
+        "id": "A_C09",
+        "concepts": [
+          "K15"
+        ],
+        "attributes": {
+          "owner_ref": "S_C09",
+          "parcel_ref": "T_C09",
+          "kind": "house",
+          "permit_required": true,
+          "building_permit": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C09",
+        "predicate": "asset_registration_requested",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C10",
+    "title": "Đã hoàn thành tài chính",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R10"
+    ],
+    "objects": [
+      {
+        "id": "S_C10",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C10",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C10",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C10",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C10",
+          "parcel_ref": "T_C10",
+          "role_for_parcel": "user",
+          "annual_rent": false,
+          "financial_status": "paid",
+          "financial_verified": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C10",
+        "predicate": "financial_condition_satisfied",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C11",
+    "title": "Đất giao quản lý không ngoại lệ",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R11"
+    ],
+    "objects": [
+      {
+        "id": "S_C11",
+        "concepts": [
+          "K02"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C11",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C11",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "managed_land": true
+        }
+      },
+      {
+        "id": "H_C11",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C11",
+          "parcel_ref": "T_C11",
+          "role_for_parcel": "manager",
+          "shared_use_exception": false
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C11",
+        "predicate": "certificate_excluded",
+        "value": true
+      },
+      {
+        "context": "H_C11",
+        "predicate": "exclusion_ground",
+        "value": "managed_land"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C12",
+    "title": "Giấy tờ chính sách trước 1993",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R12"
+    ],
+    "objects": [
+      {
+        "id": "S_C12",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C12",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C12",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "stable_use": true,
+          "currently_used": true
+        }
+      },
+      {
+        "id": "H_C12",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C12",
+          "parcel_ref": "T_C12",
+          "role_for_parcel": "user",
+          "paper_kind": "policy_before_1993",
+          "paper_issued_on": "1993-10-14"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C12",
+        "predicate": "review_branch",
+        "value": "article137_1a"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C13",
+    "title": "Không giấy tờ dùng từ 2000",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R13"
+    ],
+    "objects": [
+      {
+        "id": "S_C13",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C13",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C13",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "stable_use": true,
+          "use_start": "2000-01-01",
+          "commune_no_dispute_confirmed": true,
+          "currently_used": true
+        }
+      },
+      {
+        "id": "H_C13",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C13",
+          "parcel_ref": "T_C13",
+          "role_for_parcel": "user",
+          "paper_kind": "none",
+          "land_violation": false,
+          "wrong_allocation": false
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C13",
+        "predicate": "review_branch",
+        "value": "article138_3"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C14",
+    "title": "Thửa nhiều xã cùng cơ quan",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R14"
+    ],
+    "objects": [
+      {
+        "id": "S_C14",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C14",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C14",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "admin_units": [
+            "Xã A",
+            "Xã B"
+          ],
+          "same_issuing_authority": true
+        }
+      },
+      {
+        "id": "H_C14",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C14",
+          "parcel_ref": "T_C14",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C14",
+        "predicate": "certificate_extent_mode",
+        "value": "one_with_area_parts"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C15",
+    "title": "Thửa nhiều xã khác cơ quan",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R15"
+    ],
+    "objects": [
+      {
+        "id": "S_C15",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C15",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C15",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "admin_units": [
+            "Xã A",
+            "Xã B"
+          ],
+          "same_issuing_authority": false
+        }
+      },
+      {
+        "id": "H_C15",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C15",
+          "parcel_ref": "T_C15",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C15",
+        "predicate": "certificate_extent_mode",
+        "value": "by_authority_parcels"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C16",
+    "title": "Đất trồng lúa",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R16"
+    ],
+    "objects": [
+      {
+        "id": "S_C16",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C16",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C16",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "land_type": "rice"
+        }
+      },
+      {
+        "id": "H_C16",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C16",
+          "parcel_ref": "T_C16",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C16",
+        "predicate": "land_group",
+        "value": "agricultural"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C17",
+    "title": "Thửa trước 1980 nhỏ hơn hạn mức",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R17"
+    ],
+    "objects": [
+      {
+        "id": "S_C17",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C17",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C17",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "formed_on": "1980-12-17",
+          "below_recognition_limit": true,
+          "currently_used": true
+        }
+      },
+      {
+        "id": "H_C17",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C17",
+          "parcel_ref": "T_C17",
+          "role_for_parcel": "user",
+          "paper_137_1_7": true,
+          "paper_residential_purpose": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C17",
+        "predicate": "residential_area_mode",
+        "value": "whole_parcel"
+      },
+      {
+        "context": "H_C17",
+        "predicate": "land_use_payment_for_recognized_area",
+        "value": "not_required"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C18",
+    "title": "Có giấy phép nhà ở",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R18"
+    ],
+    "objects": [
+      {
+        "id": "S_C18",
+        "concepts": [
+          "K01",
+          "K13"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C18",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C18",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C18",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C18",
+          "parcel_ref": "T_C18",
+          "role_for_parcel": "asset_owner",
+          "asset_ref": "A_C18"
+        }
+      },
+      {
+        "id": "A_C18",
+        "concepts": [
+          "K15"
+        ],
+        "attributes": {
+          "owner_ref": "S_C18",
+          "parcel_ref": "T_C18",
+          "kind": "house",
+          "permit_required": true,
+          "building_permit": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C18",
+        "predicate": "asset_paper_branch",
+        "value": "article148_1a"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C19",
+    "title": "Đất giao quản lý chưa đăng ký",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R19"
+    ],
+    "objects": [
+      {
+        "id": "S_C19",
+        "concepts": [
+          "K02"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C19",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C19",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "managed_land": true,
+          "registered": false
+        }
+      },
+      {
+        "id": "H_C19",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C19",
+          "parcel_ref": "T_C19",
+          "role_for_parcel": "manager"
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C19",
+        "predicate": "registration_route",
+        "value": "initial"
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C20",
+    "title": "Chưa biết thỏa thuận đại diện",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R06"
+    ],
+    "objects": [
+      {
+        "id": "S_C20",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C20",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C20",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C20",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C20",
+          "parcel_ref": "T_C20",
+          "role_for_parcel": "user",
+          "marital_common_right": true,
+          "agreement_one_representative": null
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C20",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      }
+    ],
+    "expected_unknown_rules": [
+      "R06"
+    ]
+  },
+  {
+    "id": "C21",
+    "title": "Có thỏa thuận đại diện",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R06"
+    ],
+    "objects": [
+      {
+        "id": "S_C21",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C21",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C21",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C21",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C21",
+          "parcel_ref": "T_C21",
+          "role_for_parcel": "user",
+          "marital_common_right": true,
+          "agreement_one_representative": true
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C21",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      }
+    ]
+  },
+  {
+    "id": "C22",
+    "title": "Miễn được xác định",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R10"
+    ],
+    "objects": [
+      {
+        "id": "S_C22",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C22",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C22",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C22",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C22",
+          "parcel_ref": "T_C22",
+          "role_for_parcel": "user",
+          "annual_rent": false,
+          "financial_status": "exempt",
+          "financial_verified": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C22",
+        "predicate": "financial_condition_satisfied",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C23",
+    "title": "Thuê hằng năm có quyết định và hợp đồng",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R10"
+    ],
+    "objects": [
+      {
+        "id": "S_C23",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C23",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C23",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C23",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C23",
+          "parcel_ref": "T_C23",
+          "role_for_parcel": "user",
+          "annual_rent": true,
+          "rental_decision": true,
+          "rental_contract": true
+        }
+      }
+    ],
+    "expected": [
+      {
+        "context": "H_C23",
+        "predicate": "financial_condition_satisfied",
+        "value": true
+      }
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "C24",
+    "title": "Đổi tên chưa được phép",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R03"
+    ],
+    "objects": [
+      {
+        "id": "S_C24",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C24",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C24",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C24",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C24",
+          "parcel_ref": "T_C24",
+          "role_for_parcel": "user",
+          "change_kind": "rename",
+          "name_change_authorized": false,
+          "change_date": "2024-09-10",
+          "certificate_ref": "G_C24"
+        }
+      },
+      {
+        "id": "G_C24",
+        "concepts": [
+          "K08"
+        ],
+        "attributes": {
+          "issued": true,
+          "category": "land_assets",
+          "holder_error_verified": null
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C24",
+        "predicate": "registration_period_days",
+        "value": 30
+      }
+    ]
+  },
+  {
+    "id": "C25",
+    "title": "Biên ngày 18 tháng 12 năm 1980",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R17"
+    ],
+    "objects": [
+      {
+        "id": "S_C25",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C25",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C25",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "formed_on": "1980-12-18",
+          "below_recognition_limit": true,
+          "currently_used": true
+        }
+      },
+      {
+        "id": "H_C25",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C25",
+          "parcel_ref": "T_C25",
+          "role_for_parcel": "user",
+          "paper_137_1_7": true,
+          "paper_residential_purpose": true
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C25",
+        "predicate": "residential_area_mode",
+        "value": "whole_parcel"
+      }
+    ]
+  },
+  {
+    "id": "C26",
+    "title": "Biên ngày 01 tháng 7 năm 2014",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R13"
+    ],
+    "objects": [
+      {
+        "id": "S_C26",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C26",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C26",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "stable_use": true,
+          "use_start": "2014-07-01",
+          "commune_no_dispute_confirmed": true,
+          "currently_used": true
+        }
+      },
+      {
+        "id": "H_C26",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C26",
+          "parcel_ref": "T_C26",
+          "role_for_parcel": "user",
+          "paper_kind": "none",
+          "land_violation": false,
+          "wrong_allocation": false
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C26",
+        "predicate": "review_branch",
+        "value": "article138_3"
+      }
+    ]
+  },
+  {
+    "id": "C27",
+    "title": "Thửa đã đăng ký",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R02"
+    ],
+    "objects": [
+      {
+        "id": "S_C27",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C27",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C27",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {
+          "currently_used": true,
+          "registered": true
+        }
+      },
+      {
+        "id": "H_C27",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C27",
+          "parcel_ref": "T_C27",
+          "role_for_parcel": "user"
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C27",
+        "predicate": "registration_route",
+        "value": "initial"
+      }
+    ]
+  },
+  {
+    "id": "C28",
+    "title": "Hai hồ sơ không trộn điều kiện",
+    "profile": "L24_ORIGINAL",
+    "synthetic": true,
+    "focus_rules": [
+      "R06"
+    ],
+    "objects": [
+      {
+        "id": "S_C28",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể giả định C28",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C28",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C28",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C28",
+          "parcel_ref": "T_C28",
+          "role_for_parcel": "user",
+          "marital_common_right": true,
+          "agreement_one_representative": true
+        }
+      },
+      {
+        "id": "S_C28B",
+        "concepts": [
+          "K01"
+        ],
+        "attributes": {
+          "name": "Chủ thể B",
+          "category": "individual"
+        }
+      },
+      {
+        "id": "T_C28B",
+        "concepts": [
+          "K03"
+        ],
+        "attributes": {}
+      },
+      {
+        "id": "H_C28B",
+        "concepts": [
+          "K10"
+        ],
+        "attributes": {
+          "subject_ref": "S_C28B",
+          "parcel_ref": "T_C28B",
+          "role_for_parcel": "user",
+          "marital_common_right": false,
+          "agreement_one_representative": false
+        }
+      }
+    ],
+    "expected": [],
+    "forbidden": [
+      {
+        "context": "H_C28",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      },
+      {
+        "context": "H_C28B",
+        "predicate": "names_on_certificate",
+        "value": "both_spouses"
+      }
+    ]
+  }
+]

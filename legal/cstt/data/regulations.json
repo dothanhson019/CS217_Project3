@@ -1,0 +1,332 @@
+[
+  {
+    "id": "QD01",
+    "name": "Lập và cập nhật hồ sơ",
+    "content": "Lập đến từng thửa và cập nhật biến động đầy đủ, kịp thời theo căn cứ quản lý.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 128,
+        "paragraph": 1,
+        "pdf_page": 104
+      },
+      {
+        "source_id": "L24",
+        "article": 128,
+        "paragraph": 2,
+        "pdf_page": 104
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD02",
+    "name": "Hồ sơ dạng số",
+    "content": "Hồ sơ dạng số gồm bản đồ địa chính, sổ mục kê, sổ địa chính và bản sao các loại GCN.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 2,
+        "pdf_page": 104
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD03",
+    "name": "Nghĩa vụ và hình thức",
+    "content": "Đăng ký đất là bắt buộc với người sử dụng và người được giao quản lý; nhà ở, công trình theo yêu cầu. Giấy và điện tử có giá trị pháp lý như nhau.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      },
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 3,
+        "pdf_page": 106
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD04",
+    "name": "Loại đăng ký",
+    "content": "Lần đầu theo Điều 132; biến động theo danh mục giấy đã cấp và sự thay đổi của Điều 133.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 132,
+        "paragraph": 1,
+        "pdf_page": 106
+      },
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 1,
+        "pdf_page": 106
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD05",
+    "name": "Thời hạn biến động",
+    "content": "30 ngày áp dụng các điểm a, b, i, k, l, m, q khoản 1 Điều 133. Mốc thi hành án và thừa kế được xét riêng; không tự tính ngày hết hạn.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 133,
+        "paragraph": 3,
+        "pdf_page": 108
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD06",
+    "name": "Tài chính",
+    "content": "Cấp sau hoàn thành nghĩa vụ; các diện không phải thực hiện, miễn, ghi nợ phải được cơ quan có thẩm quyền xác định. Thuê đất trả hằng năm xét quyết định và hợp đồng thuê.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 3,
+        "pdf_page": 109
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD07",
+    "name": "Thẩm quyền bản gốc",
+    "content": "Phân biệt cấp lần đầu theo nhóm chủ thể và cấp/xác nhận biến động bởi tổ chức đăng ký, chi nhánh. Không dùng như hướng dẫn thẩm quyền hiện hành.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 136,
+        "paragraph": 1,
+        "pdf_page": 111
+      },
+      {
+        "source_id": "L24",
+        "article": 136,
+        "paragraph": 2,
+        "pdf_page": 111
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD08",
+    "name": "Giấy tờ trước 1993",
+    "content": "Nhánh hộ gia đình, cá nhân sử dụng ổn định có giấy tờ theo chính sách đất đai, lập trước 15/10/1993. Bộ suy diễn nhận diện nhánh để tiếp tục kiểm tra.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 137,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 112
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD09",
+    "name": "Không giấy tờ",
+    "content": "Nhánh sử dụng ổn định từ 15/10/1993 đến trước 01/7/2014, không thuộc Điều 139–140, xã xác nhận không tranh chấp; mục đích, diện tích, tài chính xét riêng.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 138,
+        "paragraph": 3,
+        "pdf_page": 116
+      },
+      {
+        "source_id": "L24",
+        "article": 138,
+        "pdf_page": 114
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD10",
+    "name": "Thửa nhỏ hơn tối thiểu",
+    "content": "Phân biệt thửa hình thành trước quy định địa phương, tự chia tách dưới mức và tách/hợp đáp ứng Điều 220. Căn cứ đầy đủ khoản 1, 2, 3 Điều 146.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 146,
+        "paragraph": 1,
+        "pdf_page": 126
+      },
+      {
+        "source_id": "L24",
+        "article": 146,
+        "paragraph": 2,
+        "pdf_page": 126
+      },
+      {
+        "source_id": "L24",
+        "article": 146,
+        "paragraph": 3,
+        "pdf_page": 127
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD11",
+    "name": "Không cấp GCN",
+    "content": "Đất đang tranh chấp, bị kê biên hoặc chịu các biện pháp nêu tại Điều 151 khoản 1 điểm e thuộc trường hợp không cấp.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "e",
+        "pdf_page": 131
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD12",
+    "name": "Đính chính",
+    "content": "Phân biệt sai thông tin người được cấp và sai thông tin thửa/tài sản theo căn cứ đã xác nhận.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 152,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 132
+      },
+      {
+        "source_id": "L24",
+        "article": 152,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 132
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD13",
+    "name": "Diện tích đất ở trước 1980",
+    "content": "Hộ gia đình, cá nhân có giấy tờ khoản 1–7 Điều 137 thể hiện mục đích nhà ở/đất ở/thổ cư, thửa hình thành trước 18/12/1980 và nhỏ hơn hạn mức công nhận: toàn bộ diện tích là đất ở, không phải nộp tiền sử dụng đất đối với phần này.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 141,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 121
+      },
+      {
+        "source_id": "L24",
+        "article": 141,
+        "pdf_page": 121
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD14",
+    "name": "Thửa nhiều xã cùng cơ quan",
+    "content": "Cấp một GCN và xác định phần diện tích ở từng đơn vị nếu các phần cùng thuộc một cơ quan cấp.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 1,
+        "pdf_page": 127
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD15",
+    "name": "Thửa nhiều xã khác cơ quan",
+    "content": "Cấp GCN theo từng thửa thuộc thẩm quyền của từng cơ quan, không đồng nhất số giấy với số xã.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 147,
+        "paragraph": 2,
+        "pdf_page": 127
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD16",
+    "name": "Giấy tờ về nhà ở",
+    "content": "Giấy phép xây dựng hoặc giấy phép có thời hạn là một căn cứ giấy tờ ở nhánh phải xin phép. Tiếp tục xét điều kiện liên quan.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 148,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 127
+      },
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 1,
+        "pdf_page": 108
+      },
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 2,
+        "pdf_page": 131
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD17",
+    "name": "Đất trồng lúa",
+    "content": "Đất trồng từ một vụ lúa trở lên hoặc trồng lúa kết hợp mục đích được phép với trồng lúa là chính; thuộc nhóm đất nông nghiệp.",
+    "source_refs": [
+      {
+        "source_id": "ND102",
+        "article": 4,
+        "paragraph": 1,
+        "point": "a",
+        "pdf_page": 2
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  },
+  {
+    "id": "QD18",
+    "name": "Đất giao quản lý",
+    "content": "Không cấp đối với đất giao quản lý, giữ ngoại lệ phần đất sử dụng chung theo quyết định có thẩm quyền.",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 151,
+        "paragraph": 1,
+        "point": "b",
+        "pdf_page": 130
+      }
+    ],
+    "profile": "L24_ORIGINAL"
+  }
+]

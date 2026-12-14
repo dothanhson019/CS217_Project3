@@ -1,0 +1,79 @@
+{
+  "checked_on": "2026-12-03",
+  "pdf_lookup_roots": [
+    ".",
+    "../../../../CS217-Các hệ cơ sơ tri thức/Đồ án CS217/CS217_Project3"
+  ],
+  "sources": [
+    {
+      "source_id": "L13",
+      "number": "45/2013/QH13",
+      "title": "Luật Đất đai",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2013-11-29",
+      "edition": "Bản gốc, PDF scan",
+      "pdf_path": "data/legal/raw/LUAT_45-2013-QH13_BAN-GOC.pdf",
+      "page_count": 123,
+      "sha256": "924b0ce2dfb4ffebfdcc40bfd69901fdde501aafc871e4fe429685c3ce37f5b3",
+      "official_url": "https://vanban.chinhphu.vn/?docid=171639&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/01/45.pdf",
+      "comparison_result": "Khớp hồ sơ văn bản, ảnh trang bìa, 123 trang và SHA-256 với PDF đính kèm của Cổng Thông tin điện tử Chính phủ. Mã và SHA-256 khớp dữ liệu TH2."
+    },
+    {
+      "source_id": "L24",
+      "number": "31/2024/QH15",
+      "title": "Luật Đất đai",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2024-01-18",
+      "edition": "Bản gốc trước sửa đổi, PDF scan",
+      "pdf_path": "data/legal/raw/LUAT_31-2024-QH15_BAN-GOC.pdf",
+      "page_count": 213,
+      "sha256": "91ba30c9769697691a14df1b085e7a5a610f02168c185f7bbbd3cf740a1c6cbc",
+      "official_url": "https://vanban.chinhphu.vn/?docid=211189&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_3.pdf",
+      "comparison_result": "Khớp hồ sơ văn bản và ảnh trang bìa. Mã, 213 trang và SHA-256 khớp dữ liệu TH2. Ảnh khoản 2 Điều 256 tại trang 207 khớp câu chữ Công báo phần 3 trang PDF 61 (trang in 63). Đối chiếu thêm câu chữ gốc của khoản 1 Điều 252 ở trang 203 với Công báo phần 3 trang PDF 57 (trang in 59)."
+    },
+    {
+      "source_id": "L43_2024",
+      "number": "43/2024/QH15",
+      "title": "Luật sửa đổi, bổ sung một số điều của Luật Đất đai số 31/2024/QH15, Luật Nhà ở số 27/2023/QH15, Luật Kinh doanh bất động sản số 29/2023/QH15 và Luật Các tổ chức tín dụng số 32/2024/QH15",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2024-06-29",
+      "edition": "Bản Công báo gốc, số 987 + 988 ngày 25-8-2024",
+      "pdf_path": "data/legal/raw/LUAT_43-2024-QH15.pdf",
+      "page_count": 2,
+      "sha256": "859d1f08a3a9fd5555ffc4396226cb2c86a4c48c6f577331cdd476071d2e00f4",
+      "official_url": "https://vanban.chinhphu.vn/?docid=211201&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/43-2024-qh15.pdf",
+      "comparison_result": "Khớp hồ sơ văn bản, hai trang và SHA-256 với PDF Công báo chính thức. Khoản 2 Điều 1 ở trang PDF 1 (trang in 92). Điều 5 và ngày thông qua ở trang PDF 2."
+    },
+    {
+      "source_id": "ND123_2024",
+      "number": "123/2024/NĐ-CP",
+      "title": "Quy định về xử phạt vi phạm hành chính trong lĩnh vực đất đai",
+      "issuing_authority": "Chính phủ",
+      "issued_on": "2024-10-04",
+      "edition": "Bản gốc, PDF ký số dạng scan",
+      "pdf_path": "data/legal/raw/ND_123-2024-ND-CP.pdf",
+      "page_count": 38,
+      "sha256": "9ea21ac96c37fa31c1f0be3dd7b893f82adf8e63236c87e432c2c1f6e18e48d0",
+      "official_url": "https://chinhphu.vn/default.aspx?classid=1&docid=211356&orggroupid=2&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/123-cp.signed.pdf",
+      "comparison_result": "SHA-256 khớp PDF Chính phủ. Khoản 2 Điều 16 tại trang PDF 20, khoản 1 Điều 34 tại trang 36. Điểm a khoản 2 Điều 8 tại trang 9 dùng để đối chứng PILOT-12."
+    },
+    {
+      "source_id": "ND281_2026",
+      "number": "281/2026/NĐ-CP",
+      "title": "Sửa đổi, bổ sung một số điều của Nghị định số 123/2024/NĐ-CP ngày 04 tháng 10 năm 2024 của Chính phủ quy định về xử phạt vi phạm hành chính trong lĩnh vực đất đai",
+      "issuing_authority": "Chính phủ",
+      "issued_on": "2026-07-13",
+      "edition": "Bản gốc, PDF ký số dạng scan",
+      "pdf_path": "data/legal/raw/ND_281-2026-ND-CP.pdf",
+      "page_count": 7,
+      "sha256": "4c38d8d94d2d9781d53216c8697bc2c35f09af021f8df38ae1f48e63f5cfc5a5",
+      "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=218863&orggroupid=2&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf",
+      "comparison_result": "SHA-256 khớp PDF Chính phủ. Điều 4 sửa khoản 2 Điều 16 ở trang PDF 2. Điều 10 quy định mốc hiệu lực ở trang 5. Điều 11 về chuyển tiếp ở trang 5–6. Nguồn dùng cho đối chiếu phiên bản."
+    }
+  ]
+}

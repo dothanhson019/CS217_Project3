@@ -1,0 +1,19 @@
+{
+  "profile": "L24_ORIGINAL",
+  "version": "1.0",
+  "model": "KB = (C, H, Rel, Rules); quy định, quy trình kỹ thuật, nguồn và ca được tổ chức kèm theo",
+  "counts": {
+    "concepts": 16,
+    "hierarchy": 4,
+    "relations": 16,
+    "regulations": 18,
+    "rules": 20,
+    "procedures": 1,
+    "cases": 28,
+    "queries": 19,
+    "sources": 3
+  },
+  "unknown_representation": "null hoặc trường chưa xuất hiện",
+  "scope": "Đăng ký và một số nhánh nguyên tắc, giấy tờ, loại trừ, đính chính; không phải hệ quyết định cấp GCN đầy đủ",
+  "date_policy": "ISO YYYY-MM-DD cho so sánh mốc; không tính ngày hết hạn hành chính."
+}

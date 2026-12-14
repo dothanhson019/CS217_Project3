@@ -1,0 +1,8 @@
+/data/cases/holdout_private/
+/legacy/th2/
+/CS217_Project3*.zip
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example

@@ -1,0 +1,47 @@
+[
+  {
+    "item": "K10",
+    "action": "Đổi thành Hồ sơ tình huống",
+    "reason": "Bản ghi kỹ thuật; bỏ mô tả bộ hồ sơ hành chính dựa vào nguồn ngoài phạm vi."
+  },
+  {
+    "item": "S04 S05",
+    "action": "Chuyển sang hierarchy.json",
+    "reason": "Quan hệ is-a, khác quan hệ nghiệp vụ."
+  },
+  {
+    "item": "S14",
+    "action": "Sửa thành quan hệ kỹ thuật đầu vào xem xét",
+    "reason": "Không giữ căn cứ về nộp hồ sơ hành chính."
+  },
+  {
+    "item": "E01 E02 E05 E06",
+    "action": "Thay bằng dữ kiện đơn trong cases.json",
+    "reason": "Không dùng biến cố tiếp nhận, chuyển thuế hoặc trao giấy ngoài nguồn cho phép."
+  },
+  {
+    "item": "W01",
+    "action": "Thay bằng P01",
+    "reason": "Quy trình xử lý tư vấn của hệ thống; không gán thành thủ tục hành chính."
+  },
+  {
+    "item": "QA01",
+    "action": "Sửa câu hỏi về loại đăng ký",
+    "reason": "Căn cứ trực tiếp Điều 131 khoản 3."
+  },
+  {
+    "item": "QA09 QA10 QA11",
+    "action": "Thay bằng câu hỏi nhận diện nhánh, đất quản lý và loại đất",
+    "reason": "Giữ bộ 19 câu hỏi trong phạm vi ba nguồn."
+  },
+  {
+    "item": "QD10",
+    "action": "Dẫn Điều 146 khoản 1–3",
+    "reason": "Bổ sung khoản 3 cho nội dung tách/hợp thửa."
+  },
+  {
+    "item": "K15 K16 H03 H04 R09–R20 QD17 QD18 S16–S18",
+    "action": "Bổ sung cấu trúc và nhánh",
+    "reason": "Đặc tả kiểu, liên kết hồ sơ và nhánh có căn cứ."
+  }
+]

@@ -1,0 +1,332 @@
+[
+  {
+    "id": "S01",
+    "name": "có nghĩa vụ thực hiện",
+    "domain": [
+      "K01"
+    ],
+    "range": [
+      "K05"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "condition_note": "Nghĩa vụ đăng ký, chưa phải đủ điều kiện cấp."
+  },
+  {
+    "id": "S02",
+    "name": "có nghĩa vụ thực hiện",
+    "domain": [
+      "K02"
+    ],
+    "range": [
+      "K05"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 1,
+        "pdf_page": 105
+      }
+    ],
+    "condition_note": "Giữ nghĩa vụ của người được giao quản lý."
+  },
+  {
+    "id": "S03",
+    "name": "yêu cầu đăng ký",
+    "domain": [
+      "K13"
+    ],
+    "range": [
+      "K04"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 2,
+        "pdf_page": 106
+      }
+    ],
+    "condition_note": "Theo yêu cầu chủ sở hữu."
+  },
+  {
+    "id": "S06",
+    "name": "được ghi nhận trong",
+    "domain": [
+      "K05"
+    ],
+    "range": [
+      "K09"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 131,
+        "paragraph": 4,
+        "pdf_page": 106
+      }
+    ],
+    "condition_note": "Kê khai được ghi vào hồ sơ; cấp giấy có điều kiện."
+  },
+  {
+    "id": "S07",
+    "name": "chứa thông tin về",
+    "domain": [
+      "K09"
+    ],
+    "range": [
+      "K03"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 1,
+        "pdf_page": 104
+      }
+    ],
+    "condition_note": "Thông tin và tình trạng pháp lý theo thửa."
+  },
+  {
+    "id": "S08",
+    "name": "bao gồm bản sao",
+    "domain": [
+      "K09"
+    ],
+    "range": [
+      "K08"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 129,
+        "paragraph": 2,
+        "point": "d",
+        "pdf_page": 104
+      }
+    ],
+    "condition_note": "Bản sao giấy thuộc thành phần hồ sơ dạng số."
+  },
+  {
+    "id": "S09",
+    "name": "lập và cập nhật",
+    "domain": [
+      "K11"
+    ],
+    "range": [
+      "K09"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 130,
+        "paragraph": 3,
+        "pdf_page": 105
+      }
+    ],
+    "condition_note": "Trách nhiệm tổ chức đăng ký."
+  },
+  {
+    "id": "S10",
+    "name": "xác nhận",
+    "domain": [
+      "K08"
+    ],
+    "range": [
+      "K12"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 134,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "condition_note": "Quyền hợp pháp được chứng nhận."
+  },
+  {
+    "id": "S11",
+    "name": "chứng nhận quyền sở hữu",
+    "domain": [
+      "K08"
+    ],
+    "range": [
+      "K04"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 134,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "condition_note": "Chỉ đối với tài sản đáp ứng căn cứ chứng nhận."
+  },
+  {
+    "id": "S12",
+    "name": "cấp lần đầu",
+    "domain": [
+      "K14"
+    ],
+    "range": [
+      "K08"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 136,
+        "paragraph": 1,
+        "pdf_page": 111
+      }
+    ],
+    "condition_note": "Chọn cơ quan theo loại chủ thể trong bản gốc."
+  },
+  {
+    "id": "S13",
+    "name": "cấp hoặc xác nhận biến động",
+    "domain": [
+      "K11"
+    ],
+    "range": [
+      "K08"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 136,
+        "paragraph": 2,
+        "pdf_page": 111
+      }
+    ],
+    "condition_note": "Có phân biệt tổ chức và chi nhánh."
+  },
+  {
+    "id": "S14",
+    "name": "là đầu vào xem xét",
+    "domain": [
+      "K10"
+    ],
+    "range": [
+      "K05"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "technical",
+    "source_refs": [],
+    "condition_note": "Quan hệ thiết kế xử lý thông tin; không mô tả nơi nộp hồ sơ hành chính."
+  },
+  {
+    "id": "S15",
+    "name": "cấp theo",
+    "domain": [
+      "K08"
+    ],
+    "range": [
+      "K03"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "legal",
+    "source_refs": [
+      {
+        "source_id": "L24",
+        "article": 135,
+        "paragraph": 1,
+        "pdf_page": 108
+      }
+    ],
+    "condition_note": "Có ngoại lệ cấp chung nhiều thửa nông nghiệp."
+  },
+  {
+    "id": "S16",
+    "name": "tham chiếu chủ thể",
+    "domain": [
+      "K10"
+    ],
+    "range": [
+      "K01",
+      "K02",
+      "K13"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "technical",
+    "source_refs": [],
+    "condition_note": "Liên kết dữ liệu của cùng hồ sơ.",
+    "slot_name": "subject_ref"
+  },
+  {
+    "id": "S17",
+    "name": "tham chiếu thửa",
+    "domain": [
+      "K10"
+    ],
+    "range": [
+      "K03"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "technical",
+    "source_refs": [],
+    "condition_note": "Thửa được đánh giá trong cùng hồ sơ.",
+    "slot_name": "parcel_ref"
+  },
+  {
+    "id": "S18",
+    "name": "tham chiếu giấy",
+    "domain": [
+      "K10"
+    ],
+    "range": [
+      "K08"
+    ],
+    "arity": 2,
+    "properties": [],
+    "kind": "technical",
+    "source_refs": [],
+    "condition_note": "Giấy được đánh giá; có thể chưa biết.",
+    "slot_name": "certificate_ref"
+  }
+]

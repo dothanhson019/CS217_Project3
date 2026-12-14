@@ -1,0 +1,302 @@
+[
+  {
+    "article": 128,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [
+      "QD01"
+    ],
+    "concept_refs": [
+      "K03"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 129,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [
+      "QD02"
+    ],
+    "concept_refs": [
+      "K03",
+      "K09",
+      "K12"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 130,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [
+      "K11"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 131,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R01",
+      "R09",
+      "R20"
+    ],
+    "regulation_refs": [
+      "QD03"
+    ],
+    "concept_refs": [
+      "K01",
+      "K02",
+      "K04",
+      "K05",
+      "K13"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 132,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R02",
+      "R19"
+    ],
+    "regulation_refs": [
+      "QD04"
+    ],
+    "concept_refs": [
+      "K06"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 133,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R03",
+      "R04"
+    ],
+    "regulation_refs": [
+      "QD04",
+      "QD05"
+    ],
+    "concept_refs": [
+      "K07"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 134,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [
+      "K08",
+      "K12"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 135,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R05",
+      "R06",
+      "R10"
+    ],
+    "regulation_refs": [
+      "QD06",
+      "QD16"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 136,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [
+      "QD07"
+    ],
+    "concept_refs": [
+      "K11",
+      "K14"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 137,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R12"
+    ],
+    "regulation_refs": [
+      "QD08"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 138,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R13"
+    ],
+    "regulation_refs": [
+      "QD09"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 139,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 140,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 141,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R17"
+    ],
+    "regulation_refs": [
+      "QD13"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 142,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 143,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 144,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 145,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 146,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [
+      "QD10"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 147,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R14",
+      "R15"
+    ],
+    "regulation_refs": [
+      "QD14",
+      "QD15"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 148,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R18"
+    ],
+    "regulation_refs": [
+      "QD16"
+    ],
+    "concept_refs": [
+      "K04",
+      "K13",
+      "K15"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 149,
+    "status": "structured_lookup",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [
+      "K04",
+      "K13",
+      "K16"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 150,
+    "status": "indexed_only",
+    "rule_refs": [],
+    "regulation_refs": [],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 151,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R07",
+      "R11",
+      "R20"
+    ],
+    "regulation_refs": [
+      "QD11",
+      "QD16",
+      "QD18"
+    ],
+    "concept_refs": [
+      "K02"
+    ],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  },
+  {
+    "article": 152,
+    "status": "partial_executable",
+    "rule_refs": [
+      "R08"
+    ],
+    "regulation_refs": [
+      "QD12"
+    ],
+    "concept_refs": [],
+    "note": "Chỉ nhánh đã đặc tả; không tự động giải quyết toàn bộ điều."
+  }
+]

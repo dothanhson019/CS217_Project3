@@ -1,0 +1,68 @@
+[
+  {
+    "id": "P01",
+    "name": "Quy trình xử lý tình huống của hệ thống",
+    "kind": "technical",
+    "replaces": "W01",
+    "steps": [
+      {
+        "id": "P01_1",
+        "name": "Tiếp nhận",
+        "input": "Mã ca và các đối tượng tham chiếu",
+        "output": "Bản ghi tình huống"
+      },
+      {
+        "id": "P01_2",
+        "name": "Kiểm tra dữ liệu",
+        "input": "Bản ghi tình huống",
+        "output": "Dữ liệu hợp lệ hoặc lỗi cần sửa"
+      },
+      {
+        "id": "P01_3",
+        "name": "Chọn tri thức",
+        "input": "Profile và câu hỏi",
+        "output": "Luật và quy định trong profile"
+      },
+      {
+        "id": "P01_4",
+        "name": "Đánh giá và suy diễn",
+        "input": "Dữ kiện đúng, sai, chưa biết",
+        "output": "Kết luận, luật áp dụng và điều kiện còn thiếu"
+      },
+      {
+        "id": "P01_5",
+        "name": "Giải thích",
+        "input": "Kết luận và các nguồn",
+        "output": "Câu trả lời có căn cứ, không vượt mức suy ra"
+      }
+    ],
+    "transitions": [
+      {
+        "from": "P01_1",
+        "to": "P01_2",
+        "guard": "Có mã ca"
+      },
+      {
+        "from": "P01_2",
+        "to": "P01_3",
+        "guard": "Không có lỗi dữ liệu"
+      },
+      {
+        "from": "P01_3",
+        "to": "P01_4",
+        "guard": "Profile L24_ORIGINAL"
+      },
+      {
+        "from": "P01_4",
+        "to": "P01_5",
+        "guard": "Đã đánh giá đến khi không có kết luận mới"
+      }
+    ],
+    "branch_notes": [
+      "Dữ liệu sai: dừng và sửa, không suy diễn.",
+      "Điều kiện chưa biết: thông báo trường cần bổ sung cho luật liên quan.",
+      "Đủ dữ kiện để áp dụng: sinh kết luận có mã luật và căn cứ."
+    ],
+    "note": "Quy trình tư vấn kỹ thuật; không phải quy trình giải quyết thủ tục hành chính."
+  }
+]

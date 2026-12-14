@@ -1,0 +1,275 @@
+{
+  "case_id": "SIM-CHUYEN-TIEP-01",
+  "origin": "mo_phong_ky_thuat",
+  "variants": [
+    {
+      "variant_id": "A",
+      "input": {
+        "case_id": "SIM-CHUYEN-TIEP-01",
+        "question": "Tại mốc chuyển tiếp, hồ sơ này được giải quyết theo quy định nào về thủ tục và thẩm quyền cấp Giấy chứng nhận?",
+        "intent": "transition",
+        "facts": {
+          "accepted_by_competent_authority_on": "2024-07-31",
+          "transition_date": "2024-08-01",
+          "issued_at_transition": false,
+          "requests_law_2024": false
+        }
+      },
+      "expected": {
+        "state": "answer",
+        "conclusion": "Tiếp tục giải quyết thủ tục theo Luật Đất đai số 45/2013/QH13 và các văn bản quy định chi tiết, hướng dẫn thi hành. Thẩm quyền cấp Giấy chứng nhận được xác định theo Luật Đất đai số 31/2024/QH15.",
+        "reason": "Người sử dụng đất không đề nghị áp dụng Luật 2024 nên dùng nhánh thủ tục chuyển tiếp mặc định.",
+        "applicable_versions": {
+          "procedure": "V-L13-2014-07-01",
+          "authority": "V-L24-2024-08-01"
+        },
+        "evidence_ids": [
+          "L43_2024-D1-K2",
+          "L24-D256-K2"
+        ],
+        "missing_facts": [],
+        "clarifying_question": null,
+        "trace": [
+          {
+            "step_id": "check_effective_date",
+            "fact_fields": [
+              "transition_date"
+            ],
+            "evidence_ids": [
+              "L43_2024-D1-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Mốc 2024-08-01 khớp hiệu lực chung của Luật 31/2024/QH15 theo khoản 1 Điều 252 đã sửa đổi. Các ngoại lệ ở khoản 2 và 3 Điều 252 thuộc nội dung khác với ca này."
+          },
+          {
+            "step_id": "check_transition_conditions",
+            "fact_fields": [
+              "accepted_by_competent_authority_on",
+              "transition_date",
+              "issued_at_transition"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 2024-07-31, trước mốc 2024-08-01. Tại mốc đó hồ sơ chưa được cấp Giấy chứng nhận nên đủ điều kiện chuyển tiếp."
+          },
+          {
+            "step_id": "select_authority",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": "V-L24-2024-08-01"
+            },
+            "result": "Nhánh tiếp tục thủ tục theo Luật 2013 và nhánh giải quyết theo đề nghị áp dụng Luật 2024 đều xác định thẩm quyền theo Luật 2024."
+          },
+          {
+            "step_id": "select_procedure",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": "V-L13-2014-07-01",
+              "authority": null
+            },
+            "result": "Người sử dụng đất không đề nghị áp dụng Luật 2024 nên dùng nhánh thủ tục chuyển tiếp mặc định."
+          }
+        ]
+      }
+    },
+    {
+      "variant_id": "B",
+      "input": {
+        "case_id": "SIM-CHUYEN-TIEP-01",
+        "question": "Tại mốc chuyển tiếp, hồ sơ này được giải quyết theo quy định nào về thủ tục và thẩm quyền cấp Giấy chứng nhận?",
+        "intent": "transition",
+        "facts": {
+          "accepted_by_competent_authority_on": "2024-07-31",
+          "transition_date": "2024-08-01",
+          "issued_at_transition": false,
+          "requests_law_2024": true
+        }
+      },
+      "expected": {
+        "state": "answer",
+        "conclusion": "Giải quyết thủ tục theo Luật Đất đai số 31/2024/QH15. Thẩm quyền cấp Giấy chứng nhận được xác định theo Luật Đất đai số 31/2024/QH15.",
+        "reason": "Người sử dụng đất đề nghị áp dụng Luật 2024 nên cơ quan có thẩm quyền giải quyết theo Luật này.",
+        "applicable_versions": {
+          "procedure": "V-L24-2024-08-01",
+          "authority": "V-L24-2024-08-01"
+        },
+        "evidence_ids": [
+          "L43_2024-D1-K2",
+          "L24-D256-K2"
+        ],
+        "missing_facts": [],
+        "clarifying_question": null,
+        "trace": [
+          {
+            "step_id": "check_effective_date",
+            "fact_fields": [
+              "transition_date"
+            ],
+            "evidence_ids": [
+              "L43_2024-D1-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Mốc 2024-08-01 khớp hiệu lực chung của Luật 31/2024/QH15 theo khoản 1 Điều 252 đã sửa đổi. Các ngoại lệ ở khoản 2 và 3 Điều 252 thuộc nội dung khác với ca này."
+          },
+          {
+            "step_id": "check_transition_conditions",
+            "fact_fields": [
+              "accepted_by_competent_authority_on",
+              "transition_date",
+              "issued_at_transition"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 2024-07-31, trước mốc 2024-08-01. Tại mốc đó hồ sơ chưa được cấp Giấy chứng nhận nên đủ điều kiện chuyển tiếp."
+          },
+          {
+            "step_id": "select_authority",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": "V-L24-2024-08-01"
+            },
+            "result": "Nhánh tiếp tục thủ tục theo Luật 2013 và nhánh giải quyết theo đề nghị áp dụng Luật 2024 đều xác định thẩm quyền theo Luật 2024."
+          },
+          {
+            "step_id": "select_procedure",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": "V-L24-2024-08-01",
+              "authority": null
+            },
+            "result": "Người sử dụng đất đề nghị áp dụng Luật 2024 nên cơ quan có thẩm quyền giải quyết theo Luật này."
+          }
+        ]
+      }
+    },
+    {
+      "variant_id": "C",
+      "input": {
+        "case_id": "SIM-CHUYEN-TIEP-01",
+        "question": "Tại mốc chuyển tiếp, hồ sơ này được giải quyết theo quy định nào về thủ tục và thẩm quyền cấp Giấy chứng nhận?",
+        "intent": "transition",
+        "facts": {
+          "accepted_by_competent_authority_on": "2024-07-31",
+          "transition_date": "2024-08-01",
+          "issued_at_transition": false,
+          "requests_law_2024": null
+        }
+      },
+      "expected": {
+        "state": "need_clarification",
+        "conclusion": "Thẩm quyền cấp Giấy chứng nhận được xác định theo Luật Đất đai số 31/2024/QH15.",
+        "reason": "Hai nhánh có cùng luật điều chỉnh thẩm quyền. Cần biết người sử dụng đất có đề nghị áp dụng Luật 2024 để xác định luật điều chỉnh thủ tục.",
+        "applicable_versions": {
+          "procedure": null,
+          "authority": "V-L24-2024-08-01"
+        },
+        "evidence_ids": [
+          "L43_2024-D1-K2",
+          "L24-D256-K2"
+        ],
+        "missing_facts": [
+          "requests_law_2024"
+        ],
+        "clarifying_question": "Người sử dụng đất có đề nghị giải quyết hồ sơ theo Luật Đất đai 2024 hay không?",
+        "trace": [
+          {
+            "step_id": "check_effective_date",
+            "fact_fields": [
+              "transition_date"
+            ],
+            "evidence_ids": [
+              "L43_2024-D1-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Mốc 2024-08-01 khớp hiệu lực chung của Luật 31/2024/QH15 theo khoản 1 Điều 252 đã sửa đổi. Các ngoại lệ ở khoản 2 và 3 Điều 252 thuộc nội dung khác với ca này."
+          },
+          {
+            "step_id": "check_transition_conditions",
+            "fact_fields": [
+              "accepted_by_competent_authority_on",
+              "transition_date",
+              "issued_at_transition"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 2024-07-31, trước mốc 2024-08-01. Tại mốc đó hồ sơ chưa được cấp Giấy chứng nhận nên đủ điều kiện chuyển tiếp."
+          },
+          {
+            "step_id": "select_authority",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": "V-L24-2024-08-01"
+            },
+            "result": "Nhánh tiếp tục thủ tục theo Luật 2013 và nhánh giải quyết theo đề nghị áp dụng Luật 2024 đều xác định thẩm quyền theo Luật 2024."
+          },
+          {
+            "step_id": "select_procedure",
+            "fact_fields": [
+              "requests_law_2024"
+            ],
+            "evidence_ids": [
+              "L24-D256-K2"
+            ],
+            "applicable_versions": {
+              "procedure": null,
+              "authority": null
+            },
+            "result": "Hai nhánh có cùng luật điều chỉnh thẩm quyền. Cần biết người sử dụng đất có đề nghị áp dụng Luật 2024 để xác định luật điều chỉnh thủ tục."
+          }
+        ]
+      }
+    }
+  ]
+}
