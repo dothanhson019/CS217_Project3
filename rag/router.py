@@ -1,0 +1,560 @@
+"""T02: Question classifier and structured fact extractor aligned with contracts/io_schema.md."""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from typing import Any, Dict, List, Optional, Tuple
+
+from .index import strip_accents
+from .llm import BaseLLMClient, LLMServiceError
+
+
+VALID_INTENTS = (
+    "transition",
+    "registration",
+    "certificate",
+    "compare",
+    "limit",
+    "sanction",
+    "out_of_scope",
+)
+
+# Standard Vietnam provincial grouping for annual-crop land allocation limits (Article 176)
+SOUTHEAST_PROVINCES = {
+    "tp hồ chí minh", "thành phố hồ chí minh", "hồ chí minh", "bà rịa - vũng tàu",
+    "bà rịa vũng tàu", "bình dương", "bình phước", "đồng nai", "tây ninh",
+}
+MEKONG_DELTA_PROVINCES = {
+    "an giang", "bạc liêu", "bến tre", "cà mau", "cần thơ", "thành phố cần thơ",
+    "đồng tháp", "hậu giang", "kiên giang", "long an", "sóc trăng", "tiền giang",
+    "trà vinh", "vĩnh long",
+}
+
+PROVINCE_CANONICAL: Dict[str, Tuple[str, str]] = {
+    "cà mau": ("Cà Mau", "mekong_delta"),
+    "nghệ an": ("Nghệ An", "other"),
+    "an giang": ("An Giang", "mekong_delta"),
+    "bạc liêu": ("Bạc Liêu", "mekong_delta"),
+    "bến tre": ("Bến Tre", "mekong_delta"),
+    "cần thơ": ("Cần Thơ", "mekong_delta"),
+    "đồng tháp": ("Đồng Tháp", "mekong_delta"),
+    "hậu giang": ("Hậu Giang", "mekong_delta"),
+    "kiên giang": ("Kiên Giang", "mekong_delta"),
+    "long an": ("Long An", "mekong_delta"),
+    "sóc trăng": ("Sóc Trăng", "mekong_delta"),
+    "tiền giang": ("Tiền Giang", "mekong_delta"),
+    "trà vinh": ("Trà Vinh", "mekong_delta"),
+    "vĩnh long": ("Vĩnh Long", "mekong_delta"),
+    "bình dương": ("Bình Dương", "southeast"),
+    "bình phước": ("Bình Phước", "southeast"),
+    "đồng nai": ("Đồng Nai", "southeast"),
+    "tây ninh": ("Tây Ninh", "southeast"),
+    "bà rịa - vũng tàu": ("Bà Rịa - Vũng Tàu", "southeast"),
+    "bà rịa vũng tàu": ("Bà Rịa - Vũng Tàu", "southeast"),
+    "hồ chí minh": ("Thành phố Hồ Chí Minh", "southeast"),
+    "hà nội": ("Hà Nội", "other"),
+    "hải phòng": ("Hải Phòng", "other"),
+    "đà nẵng": ("Đà Nẵng", "other"),
+    "thanh hóa": ("Thanh Hóa", "other"),
+    "đắk lắk": ("Đắk Lắk", "other"),
+    "lạng sơn": ("Lạng Sơn", "other"),
+    "hà tĩnh": ("Hà Tĩnh", "other"),
+    "bắc giang": ("Bắc Giang", "other"),
+    "bắc ninh": ("Bắc Ninh", "other"),
+}
+
+ROUTER_JSON_SCHEMA: Dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "intent": {
+            "type": "string",
+            "enum": list(VALID_INTENTS),
+            "description": "Legal intent branch per contracts/io_schema.md.",
+        },
+        "legal_version_id": {
+            "type": ["string", "null"],
+            "description": "Explicitly named law version: V-L24-2024-08-01, V-L13-2014-07-01, or null.",
+        },
+        "legal_as_of": {
+            "type": ["string", "null"],
+            "description": "ISO date YYYY-MM-DD for applicable law date, or null.",
+        },
+        "requested_purposes": {
+            "type": ["array", "null"],
+            "items": {"type": "string", "enum": ["procedure", "authority"]},
+            "description": "For transition intent only: procedure, authority, or both.",
+        },
+        "facts": {
+            "type": "object",
+            "description": "Structured facts explicitly stated in the situation/question. Leave unmentioned fields as null.",
+            "properties": {
+                "accepted_by_competent_authority_on": {"type": ["string", "null"]},
+                "accepted_before_transition": {"type": ["boolean", "null"]},
+                "promised_result_on": {"type": ["string", "null"]},
+                "transition_date": {"type": ["string", "null"]},
+                "issued_at_transition": {"type": ["boolean", "null"]},
+                "requests_law_2024": {"type": ["boolean", "null"]},
+                "application_type": {
+                    "type": ["string", "null"],
+                    "enum": ["land_registration", "asset_registration", "certificate_issuance", None],
+                },
+                "has_certificate": {"type": ["boolean", "null"]},
+                "transaction": {
+                    "type": ["string", "null"],
+                    "enum": ["transfer", "gift", "inheritance", None],
+                },
+                "land_in_use": {"type": ["boolean", "null"]},
+                "land_registered": {"type": ["boolean", "null"]},
+                "certificate_topic": {
+                    "type": ["string", "null"],
+                    "enum": ["exchange_document_conditions", None],
+                },
+                "exchange_document_year": {"type": ["integer", "null"]},
+                "has_land_rights_documents": {"type": ["boolean", "null"]},
+                "stable_use_start_on": {"type": ["string", "null"]},
+                "stable_use_started_before_year": {"type": ["integer", "null"]},
+                "inheritance_procedure_on": {"type": ["string", "null"]},
+                "province": {"type": ["string", "null"]},
+                "region": {
+                    "type": ["string", "null"],
+                    "enum": ["southeast", "mekong_delta", "other", None],
+                },
+                "land_type": {
+                    "type": ["string", "null"],
+                    "enum": ["rice", "specialized_rice", "annual_crops", None],
+                },
+                "directly_produces_agriculture": {"type": ["boolean", "null"]},
+                "gift_on": {"type": ["string", "null"]},
+                "transfer_on": {"type": ["string", "null"]},
+                "unregistered_through_on": {"type": ["string", "null"]},
+                "sanction_decision_on": {"type": ["string", "null"]},
+            },
+        },
+        "missing_fact_hints": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "List of fact fields that appear unknown or need clarification.",
+        },
+        "reasoning": {
+            "type": "string",
+            "description": "Brief rationale for intent and extracted facts.",
+        },
+    },
+    "required": ["intent", "facts"],
+}
+
+ROUTER_SYSTEM_INSTRUCTION = """Bạn là bộ phân loại truy vấn và trích xuất dữ kiện pháp lý cho Trợ lý Luật Đất đai 2013 & 2024 (CS217).
+
+Nhiệm vụ: Đọc `situation` và `question`, trả về JSON đúng schema để đưa vào mô-đun pháp lý S04 (`legal/service.py`).
+
+Các nhánh `intent`:
+1. `transition`: Hồ sơ đăng ký đất đai / cấp GCN đã tiếp nhận trước mốc 01/08/2024 và chưa cấp GCN tại mốc, hỏi luật về thủ tục và/hoặc thẩm quyền.
+   - `facts` bắt buộc: `accepted_by_competent_authority_on` (YYYY-MM-DD hoặc null), `transition_date` ("2024-08-01"), `issued_at_transition` (boolean), `requests_law_2024` (boolean hoặc null).
+   - `facts` tùy chọn: `accepted_before_transition` (boolean hoặc null — chỉ đặt true nếu văn bản khẳng định đã tiếp nhận trước 01/08/2024 hoặc có phiếu hẹn trả kết quả trước 01/08/2024 của cùng hồ sơ), `promised_result_on` (YYYY-MM-DD hoặc null), `application_type` ("land_registration"|"asset_registration"|"certificate_issuance"|null).
+   - `requested_purposes`: ["authority"] nếu chỉ hỏi thẩm quyền; ["procedure"] nếu chỉ hỏi thủ tục; ["procedure", "authority"] nếu hỏi cả hai.
+2. `compare`: Câu hỏi đối chiếu cùng lúc Luật Đất đai 2013 và Luật Đất đai 2024.
+   - `facts`: `transaction` ("gift"|"inheritance"|"transfer"|null), `has_certificate` (boolean|null), `inheritance_procedure_on` (YYYY-MM-DD|null).
+3. `registration`: Hỏi loại đăng ký đất đai (lần đầu vs biến động) theo một luật.
+   - `facts`: `has_certificate` (boolean|null), `transaction` ("transfer"|"gift"|"inheritance"|null), `land_in_use` (boolean|null), `land_registered` (boolean|null).
+   - Bắt buộc trích xuất `legal_version_id` ("V-L24-2024-08-01" nếu câu hỏi nêu Luật 2024, "V-L13-2014-07-01" nếu nêu Luật 2013) hoặc `legal_as_of`.
+4. `certificate`: Hỏi điều kiện cấp Giấy chứng nhận lần đầu (giấy đổi đất theo Điều 137 hoặc đất không có giấy tờ theo Điều 138).
+   - `facts`: nếu hỏi giấy đổi đất -> `certificate_topic: "exchange_document_conditions"`, `exchange_document_year` (int|null); nếu đất không có giấy tờ -> `has_land_rights_documents: false`, `stable_use_start_on` (YYYY-MM-DD|null), `stable_use_started_before_year` (int|null).
+   - Trích xuất `legal_version_id` hoặc `legal_as_of`.
+5. `limit`: Hỏi hạn mức giao đất nông nghiệp / đất trồng cây hằng năm / đất trồng lúa.
+   - `facts`: `province` (tên tỉnh/TP), `region` ("southeast"|"mekong_delta"|"other"|null), `land_type` ("rice"|"specialized_rice"|"annual_crops"|null), `directly_produces_agriculture` (boolean|null).
+   - Trích xuất `legal_version_id` hoặc `legal_as_of`.
+6. `sanction`: Hỏi điều khoản xử phạt vi phạm hành chính trong lĩnh vực đất đai.
+   - Nếu là hành vi không đăng ký biến động sau tặng cho/chuyển nhượng: `transaction` ("gift"|"transfer"), `has_certificate` (true), `gift_on` hoặc `transfer_on` (YYYY-MM-DD|null), `unregistered_through_on` (YYYY-MM-DD|null), `sanction_decision_on` (YYYY-MM-DD|null).
+   - Nếu là hành vi vi phạm khác (ví dụ tự ý chuyển mục đích đất trồng lúa): vẫn chọn `sanction` nhưng KHÔNG gán `transaction` thành gift/transfer.
+7. `out_of_scope`: Câu hỏi hoàn toàn ngoài các lĩnh vực trên.
+
+NGUYÊN TẮC BẮT BUỘC:
+- KHÔNG tự bịa ngày tháng hoặc giá trị Boolean không có trong văn bản. Nếu không rõ, đặt `null`.
+- Giữ đúng định dạng ngày ISO `YYYY-MM-DD`.
+"""
+
+
+def _parse_vn_date(day: str, month: str, year: str) -> Optional[str]:
+    try:
+        return date(int(year), int(month), int(day)).isoformat()
+    except ValueError:
+        return None
+
+
+def _extract_all_dates(text: str) -> List[Tuple[str, int]]:
+    """Extract (iso_date, char_index) pairs from dd/mm/yyyy or yyyy-mm-dd in text."""
+    results: List[Tuple[str, int]] = []
+    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b", text):
+        iso = _parse_vn_date(m.group(1), m.group(2), m.group(3))
+        if iso:
+            results.append((iso, m.start()))
+    for m in re.finditer(r"\b(\d{4})-(\d{2})-(\d{2})\b", text):
+        iso = _parse_vn_date(m.group(3), m.group(2), m.group(1))
+        if iso:
+            results.append((iso, m.start()))
+    results.sort(key=lambda item: item[1])
+    return results
+
+
+def _find_date_near(text: str, pattern: str, window: int = 80, lookback: int = 50) -> Optional[str]:
+    for m in re.finditer(pattern, text, flags=re.IGNORECASE):
+        start = max(0, m.start() - lookback)
+        end = min(len(text), m.end() + window)
+        snippet = text[start:end]
+        dates = _extract_all_dates(snippet)
+        if dates:
+            return dates[0][0]
+    return None
+
+
+def _detect_law_version_in_question(question: str) -> Optional[str]:
+    q_low = question.lower()
+    has_2024 = bool(re.search(r"luật đất đai\s*(số\s*31/)?2024|luật\s*2024", q_low))
+    has_2013 = bool(re.search(r"luật đất đai\s*(số\s*45/)?2013|luật\s*2013", q_low))
+    if has_2024 and not has_2013:
+        return "V-L24-2024-08-01"
+    if has_2013 and not has_2024:
+        return "V-L13-2014-07-01"
+    return None
+
+
+def _detect_transaction(text_low: str) -> Optional[str]:
+    if "thừa kế" in text_low or "di sản" in text_low:
+        return "inheritance"
+    if "tặng cho" in text_low:
+        return "gift"
+    if "chuyển nhượng" in text_low:
+        return "transfer"
+    return None
+
+
+def _detect_has_certificate(text_low: str) -> Optional[bool]:
+    if re.search(r"chưa được cấp giấy chứng nhận|chưa có giấy chứng nhận|không có giấy tờ", text_low):
+        return False
+    if re.search(r"đã (được )?cấp giấy chứng nhận|đã có giấy chứng nhận|đã có sổ đỏ", text_low):
+        return True
+    return None
+
+
+def _detect_province_and_region(text_low: str) -> Tuple[Optional[str], Optional[str]]:
+    folded = strip_accents(text_low)
+    for key, (canonical, region) in PROVINCE_CANONICAL.items():
+        if key in text_low or strip_accents(key) in folded:
+            return canonical, region
+    if "đông nam bộ" in text_low:
+        return None, "southeast"
+    if "đồng bằng sông cửu long" in text_low:
+        return None, "mekong_delta"
+    return None, None
+
+
+def rule_based_route(
+    situation: str,
+    question: str,
+    *,
+    case_id: str = "AD-HOC",
+) -> Dict[str, Any]:
+    """Deterministic Vietnamese rule-based classifier & fact extractor aligned with S04."""
+    full_text = f"{situation.strip()}\n{question.strip()}".strip()
+    full_low = full_text.lower()
+    q_low = question.lower()
+    sit_low = situation.lower()
+
+    has_2013_q = bool(re.search(r"luật\s*(đất đai\s*)?2013", q_low))
+    has_2024_q = bool(re.search(r"luật\s*(đất đai\s*)?2024", q_low))
+
+    payload: Dict[str, Any] = {
+        "case_id": case_id,
+        "question": question,
+        "intent": "out_of_scope",
+        "facts": {},
+    }
+
+    # 1. Compare (explicitly asks about both 2013 and 2024 laws)
+    if (has_2013_q and has_2024_q) or "so sánh" in q_low:
+        payload["intent"] = "compare"
+        tx = _detect_transaction(full_low)
+        facts: Dict[str, Any] = {}
+        if tx is not None:
+            facts["transaction"] = tx
+        has_cert = _detect_has_certificate(full_low)
+        if has_cert is not None:
+            facts["has_certificate"] = has_cert
+        if tx == "inheritance":
+            inh_date = _find_date_near(full_text, r"phân chia di sản|thừa kế")
+            if inh_date:
+                facts["inheritance_procedure_on"] = inh_date
+        payload["facts"] = facts
+        return payload
+
+    # 2. Transition (chuyển tiếp / hồ sơ tiếp nhận trước 01/08/2024 và chưa cấp GCN)
+    if (
+        "chuyển tiếp" in full_low
+        or ("tiếp nhận" in full_low and ("thẩm quyền" in q_low or "thủ tục" in q_low) and "luật" in q_low)
+    ):
+        payload["intent"] = "transition"
+        purposes: List[str] = []
+        if "thủ tục" in q_low:
+            purposes.append("procedure")
+        if "thẩm quyền" in q_low:
+            purposes.append("authority")
+        if purposes:
+            payload["requested_purposes"] = purposes
+
+        accepted_on = _find_date_near(full_text, r"tiếp nhận\s*(?:hồ sơ\s*)?(?:ngày|vào ngày)?")
+        promised_on = _find_date_near(full_text, r"hẹn(?:\s*ghi)?\s*(?:ngày\s*)?trả kết quả|phiếu hẹn")
+        # Guard: if accepted_on matched promised_on because "tiếp nhận" is near "hẹn trả", clear accepted_on
+        if accepted_on and promised_on and accepted_on == promised_on and not re.search(
+            r"tiếp nhận\s*(?:vào\s*)?ngày\s*\d", full_low
+        ):
+            accepted_on = None
+
+        issued = False
+        if re.search(r"đã được cấp giấy chứng nhận|đã cấp giấy chứng nhận", sit_low):
+            issued = True
+        if re.search(r"chưa được cấp giấy|chưa cấp giấy|vẫn chưa được cấp", full_low):
+            issued = False
+
+        requests_2024: Optional[bool] = None
+        if re.search(r"không đề nghị.*2024|không yêu cầu.*2024", full_low):
+            requests_2024 = False
+        elif re.search(r"có đề nghị.*2024|đề nghị (áp dụng|thực hiện|giải quyết).*2024", full_low):
+            requests_2024 = True
+
+        facts = {
+            "accepted_by_competent_authority_on": accepted_on,
+            "transition_date": "2024-08-01",
+            "issued_at_transition": issued,
+            "requests_law_2024": requests_2024,
+        }
+        if promised_on:
+            facts["promised_result_on"] = promised_on
+            # Per contracts/io_schema.md & PILOT-08: an appointment for result before 2024-08-01
+            # on the same already-accepted application indicates intake before transition.
+            if accepted_on is None and promised_on < "2024-08-01" and "đã được" in sit_low and "tiếp nhận" in sit_low:
+                facts["accepted_before_transition"] = True
+        payload["facts"] = facts
+        return payload
+
+    # 3. Sanction (xử phạt vi phạm hành chính)
+    if "xử phạt" in full_low or "vi phạm hành chính" in full_low:
+        payload["intent"] = "sanction"
+        facts = {}
+        # Check if it's an unregistered land-change violation vs another violation (e.g., illegal conversion)
+        if "đăng ký biến động" in full_low and not ("chuyển" in sit_low and "mục đích" in sit_low):
+            tx = _detect_transaction(full_low)
+            has_cert = _detect_has_certificate(full_low)
+            if tx:
+                facts["transaction"] = tx
+            if has_cert is not None:
+                facts["has_certificate"] = has_cert
+            all_dates = _extract_all_dates(full_text)
+            start_field = "gift_on" if tx == "gift" else "transfer_on"
+            event_date = _find_date_near(full_text, r"tặng cho|chuyển nhượng")
+            unreg_date = _find_date_near(full_text, r"đến (?:hết )?ngày|vẫn chưa thực hiện đăng ký|chưa đăng ký")
+            decision_date = _find_date_near(full_text, r"quyết định xử phạt|xử lý vụ việc|ngày xử lý")
+            if event_date:
+                facts[start_field] = event_date
+            elif all_dates:
+                facts[start_field] = all_dates[0][0]
+            if unreg_date:
+                facts["unregistered_through_on"] = unreg_date
+            elif len(all_dates) >= 2:
+                facts["unregistered_through_on"] = all_dates[1][0]
+            if decision_date:
+                facts["sanction_decision_on"] = decision_date
+        else:
+            # Other administrative violation (e.g., illegal land-use conversion in PILOT-12)
+            facts["violation_type"] = "other_land_violation"
+        payload["facts"] = facts
+        return payload
+
+    # 4. Limit (hạn mức giao đất nông nghiệp)
+    if "hạn mức" in full_low:
+        payload["intent"] = "limit"
+        province, region = _detect_province_and_region(full_low)
+        land_type: Optional[str] = None
+        if "chuyên trồng lúa" in full_low:
+            land_type = "specialized_rice"
+        elif "trồng lúa" in full_low or "ruộng lúa" in full_low:
+            land_type = "rice"
+        elif "cây hằng năm" in full_low or "cây hàng năm" in full_low:
+            land_type = "annual_crops"
+
+        directly = bool(
+            re.search(r"trực tiếp sản xuất nông nghiệp|trực tiếp canh tác", full_low)
+        )
+        facts = {
+            "province": province,
+            "region": region,
+            "land_type": land_type,
+            "directly_produces_agriculture": directly,
+        }
+        payload["facts"] = facts
+        version_id = _detect_law_version_in_question(question)
+        if version_id:
+            payload["legal_version_id"] = version_id
+        return payload
+
+    # 5. Certificate (cấp Giấy chứng nhận lần đầu: giấy đổi đất / đất không giấy tờ)
+    if (
+        "cấp giấy chứng nhận" in q_low
+        or "giấy đổi đất" in full_low
+        or "không có giấy tờ" in full_low
+    ):
+        payload["intent"] = "certificate"
+        facts = {}
+        if "đổi đất" in full_low or "giấy tờ chuyển nhượng" in q_low:
+            facts["certificate_topic"] = "exchange_document_conditions"
+            year_match = re.search(r"năm\s*(\d{4})", sit_low)
+            if year_match:
+                facts["exchange_document_year"] = int(year_match.group(1))
+        elif "không có giấy tờ" in full_low:
+            facts["has_land_rights_documents"] = False
+            exact_start = _find_date_near(full_text, r"sử dụng (?:ổn định )?(?:từ )?ngày")
+            facts["stable_use_start_on"] = exact_start
+            before_match = re.search(r"trước năm\s*(\d{4})", full_low)
+            if before_match:
+                facts["stable_use_started_before_year"] = int(before_match.group(1))
+        payload["facts"] = facts
+        version_id = _detect_law_version_in_question(question)
+        if version_id:
+            payload["legal_version_id"] = version_id
+        return payload
+
+    # 6. Registration (loại đăng ký đất đai: lần đầu / biến động)
+    if "đăng ký đất đai" in full_low or "đăng ký biến động" in full_low or "đăng ký lần đầu" in full_low:
+        payload["intent"] = "registration"
+        facts = {}
+        has_cert = _detect_has_certificate(full_low)
+        tx = _detect_transaction(full_low)
+        if has_cert is not None:
+            facts["has_certificate"] = has_cert
+        if tx is not None:
+            facts["transaction"] = tx
+        if "đang sử dụng" in full_low:
+            facts["land_in_use"] = True
+        if "chưa đăng ký" in full_low:
+            facts["land_registered"] = False
+        elif "đã đăng ký" in full_low:
+            facts["land_registered"] = True
+        payload["facts"] = facts
+        version_id = _detect_law_version_in_question(question)
+        if version_id:
+            payload["legal_version_id"] = version_id
+        return payload
+
+    return payload
+
+
+def _normalize_routed_payload(
+    raw: Dict[str, Any],
+    *,
+    case_id: str,
+    question: str,
+) -> Dict[str, Any]:
+    """Ensure the routed payload strictly satisfies S04 envelope requirements."""
+    intent = raw.get("intent")
+    if intent not in VALID_INTENTS:
+        intent = "out_of_scope"
+    raw_facts = raw.get("facts")
+    if not isinstance(raw_facts, dict):
+        raw_facts = {}
+    # Keep only explicitly populated facts so absent fields don't trigger `"field" in facts` checks
+    facts: Dict[str, Any] = {k: v for k, v in raw_facts.items() if v is not None}
+
+    payload: Dict[str, Any] = {
+        "case_id": case_id,
+        "question": question,
+        "intent": intent,
+        "facts": facts,
+    }
+    if raw.get("legal_version_id") is not None:
+        payload["legal_version_id"] = raw["legal_version_id"]
+    if raw.get("legal_as_of") is not None:
+        payload["legal_as_of"] = raw["legal_as_of"]
+    if intent == "transition" and raw.get("requested_purposes"):
+        purposes = [p for p in raw["requested_purposes"] if p in ("procedure", "authority")]
+        if purposes:
+            payload["requested_purposes"] = list(dict.fromkeys(purposes))
+
+    # For transition, ensure required keys exist with null defaults so S04 returns
+    # need_clarification instead of invalid_input when a fact is unknown.
+    if intent == "transition":
+        facts.setdefault("accepted_by_competent_authority_on", None)
+        facts.setdefault("transition_date", "2024-08-01")
+        if not isinstance(facts.get("issued_at_transition"), bool):
+            facts["issued_at_transition"] = False
+        facts.setdefault("requests_law_2024", None)
+        # If exact intake date is missing but promised_result_on is before transition_date,
+        # keep accepted_before_transition if LLM set it.
+    elif intent == "certificate" and facts.get("has_land_rights_documents") is False:
+        facts.setdefault("stable_use_start_on", None)
+
+    return payload
+
+
+def classify_and_extract(
+    situation: str,
+    question: str,
+    *,
+    case_id: str = "AD-HOC",
+    llm_client: Optional[BaseLLMClient] = None,
+    use_llm: bool = True,
+    fallback_to_rules: bool = True,
+) -> Dict[str, Any]:
+    """T02 entry point: classify intent and extract S04-ready structured facts."""
+    user_prompt = (
+        f"case_id: {case_id}\n"
+        f"situation: {situation.strip()}\n"
+        f"question: {question.strip()}\n"
+        "Hãy phân loại intent và trích xuất facts theo đúng schema JSON."
+    )
+
+    if use_llm and llm_client is not None:
+        try:
+            raw = llm_client.generate_json(
+                system_instruction=ROUTER_SYSTEM_INSTRUCTION,
+                user_prompt=user_prompt,
+                schema=ROUTER_JSON_SCHEMA,
+                temperature=0.0,
+            )
+            payload = _normalize_routed_payload(raw, case_id=case_id, question=question)
+            return {
+                "payload": payload,
+                "router_source": "llm",
+                "model": getattr(llm_client, "model", None),
+                "missing_fact_hints": raw.get("missing_fact_hints", []),
+                "reasoning": raw.get("reasoning", ""),
+                "error": None,
+            }
+        except LLMServiceError as exc:
+            if not fallback_to_rules:
+                return {
+                    "payload": None,
+                    "router_source": "llm_error",
+                    "model": getattr(llm_client, "model", None),
+                    "missing_fact_hints": [],
+                    "reasoning": "",
+                    "error": str(exc),
+                }
+            fallback_payload = rule_based_route(situation, question, case_id=case_id)
+            return {
+                "payload": fallback_payload,
+                "router_source": "rule_fallback",
+                "model": getattr(llm_client, "model", None),
+                "missing_fact_hints": [],
+                "reasoning": f"LLM router fallback due to: {exc}",
+                "error": str(exc),
+            }
+
+    payload = rule_based_route(situation, question, case_id=case_id)
+    return {
+        "payload": payload,
+        "router_source": "rule_based",
+        "model": None,
+        "missing_fact_hints": [],
+        "reasoning": "Deterministic rule-based routing.",
+        "error": None,
+    }
