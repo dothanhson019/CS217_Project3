@@ -1,0 +1,41 @@
+{
+  "config_version": "rag-config-v1.0",
+  "index": {
+    "index_version": "idx-s05-v1.0",
+    "clauses_path": "data/legal/clauses.jsonl",
+    "sources_path": "data/legal/sources.json",
+    "versions_path": "data/legal/versions.json",
+    "comparison_path": "data/legal/comparison.jsonl",
+    "output_dir": "rag/index_store",
+    "backend": "hybrid",
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "query_prefix": "query: ",
+    "passage_prefix": "passage: ",
+    "max_length": 512,
+    "batch_size": 16,
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75
+    }
+  },
+  "retrieval": {
+    "top_k": 5,
+    "dense_weight": 0.65,
+    "lexical_weight": 0.35,
+    "min_score": 0.15
+  },
+  "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "temperature": 0.0,
+    "max_output_tokens": 2048,
+    "timeout_seconds": 120
+  },
+  "pipeline": {
+    "use_llm_router": true,
+    "use_llm_synthesizer": true,
+    "fallback_to_rule_router": true,
+    "fallback_to_template_synthesizer": true,
+    "no_evidence_conclusion": "Không biết / Không có dữ liệu"
+  }
+}
