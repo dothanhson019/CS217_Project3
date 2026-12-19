@@ -11,7 +11,16 @@
         "evidence_id": "L24-D256-K2",
         "requests_law_2024": false,
         "scope": "Với hồ sơ thuộc khoản 2 Điều 256 Luật 31/2024/QH15, tiếp tục giải quyết thủ tục theo Luật 45/2013/QH13 và các văn bản quy định chi tiết, hướng dẫn thi hành khi người sử dụng đất không đề nghị áp dụng Luật 2024. Áp dụng theo quy định chuyển tiếp, dù Luật 2013 đã hết hiệu lực chung. ID chỉ định luật điều chỉnh thủ tục. Việc xác định điều khoản thủ tục cụ thể có thể cần đối chiếu phần sửa đổi và văn bản hướng dẫn tương ứng."
-      }
+      },
+      "general_effective_until_exclusive": "2024-08-01",
+      "general_end_basis": {
+        "source_id": "L24",
+        "article": 252,
+        "clause": 4,
+        "pdf_page": 204,
+        "effective_date_evidence_id": "L43_2024-D1-K2"
+      },
+      "scope": "Đối chiếu lịch sử hoặc áp dụng theo điều khoản chuyển tiếp cụ thể. Điều 6 Luật 35/2018/QH14 không sửa các phần trích tại Điều 95, 98, 128 và 191."
     },
     {
       "version_id": "V-L24-2024-08-01",
@@ -44,7 +53,7 @@
       "issued_on": "2024-10-04",
       "general_effective_from": "2024-10-04",
       "effective_date_evidence_id": "ND123_2024-D34-K1",
-      "scope": "Bản gốc. Khoản 2 Điều 16 dùng tại mốc xử lý 17/04/2026 của PILOT-11, trước ngày Điều 4 Nghị định 281/2026/NĐ-CP có hiệu lực."
+      "scope": "Bản gốc từ 04/10/2024. Khi áp dụng khoản 2 Điều 16 từ 31/08/2026, đối chiếu Điều 4 và Điều 11 Nghị định 281/2026/NĐ-CP. Không dùng mốc sửa đổi khoản này làm ngày hết hiệu lực của các điều khác."
     },
     {
       "version_id": "V-ND281-2026-08-31",
@@ -53,6 +62,103 @@
       "general_effective_from": "2026-08-31",
       "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf#page=5",
       "scope": "Văn bản sửa đổi dùng để đối chiếu thời kỳ. Điều 4 sửa khoản 2 Điều 16 của Nghị định 123/2024/NĐ-CP, có điều khoản chuyển tiếp tại Điều 11."
+    },
+    {
+      "version_id": "V-BLTTDS92-2016-07-01",
+      "source_id": "BLTTDS92_2015",
+      "issued_on": "2015-11-25",
+      "general_effective_from": "2016-07-01",
+      "effective_date_url": "https://ipvietnam.gov.vn/documents/20182/1226838/5.4%2BB%25E1%25BB%2599%2BLu%25E1%25BA%25ADt%2Bt%25E1%25BB%2591%2Bt%25E1%25BB%25A5ng%2Bd%25C3%25A2n%2Bs%25E1%25BB%25B1.pdf/989ee470-7f17-45f0-9094-77b46361f1a0#page=207",
+      "scope": "Khoản 1 Điều 517 quy định hiệu lực chung, có ngoại lệ. Dùng khoản 1 Điều 213 để xác định hiệu lực quyết định công nhận sự thoả thuận, đối chiếu Điều 212 tại trang 87."
+    },
+    {
+      "version_id": "V-TT10-2024-08-01",
+      "source_id": "TT10_2024",
+      "issued_on": "2024-07-31",
+      "general_effective_from": "2024-08-01",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/8/10-btnmt.pdf#page=55",
+      "scope": "Điều 43. Khoản 2 Điều 42 xét tình trạng trước 01/08/2024. Khoản 23 Điều 13 và khoản 2 Điều 42 đã đối chiếu với Thông tư 23/2025/TT-BNNMT và bản hợp nhất 32/VBHN-BNNMT."
+    },
+    {
+      "version_id": "V-TT33-2017-12-05",
+      "source_id": "TT33_2017",
+      "issued_on": "2017-09-29",
+      "general_effective_from": "2017-12-05",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2017/12/33-btnmt.signed.pdf#page=38",
+      "scope": "Khoản 21 Điều 6 sửa khoản 4 Điều 24 Thông tư 23/2014/TT-BTNMT. Từ 01/08/2024 chỉ dùng phần này để hiểu thông báo được dẫn chiếu trong khoản 2 Điều 42 Thông tư 10/2024/TT-BTNMT.",
+      "provision_effectivity": [
+        {
+          "article": 6,
+          "clause": 21,
+          "effective_until_exclusive": "2024-08-01",
+          "historical_reference_by": "TT10_2024-D42-K2"
+        }
+      ]
+    },
+    {
+      "version_id": "V-ND151-2025-07-01",
+      "source_id": "ND151_2025",
+      "issued_on": "2025-06-12",
+      "general_effective_from": "2025-07-01",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/151-ndcp.signed.pdf#page=22",
+      "scope": "Khoản 2 Điều 21 bản gốc quy định thời gian thực hiện đến trước 01/03/2027 và ưu tiên quy định mới có liên quan. Kiểm riêng khoản 3 Điều 18 và khoản 2 Điều 22 khi áp dụng, có xét Nghị định 226/2025 và 49/2026."
+    },
+    {
+      "version_id": "V-NQ254-2026-01-01",
+      "source_id": "NQ254_2025",
+      "issued_on": "2025-12-11",
+      "general_effective_from": "2026-01-01",
+      "effective_date_url": "https://hoanlong.hungyen.gov.vn/uploads/files/Ngh%E1%BB%8B%20quy%E1%BA%BFt%20254_2025_QH15_01.01.2026.pdf#page=15",
+      "scope": "Điều 13 trang 15–16. Khoản 3 Điều 11 theo mốc hiệu lực chung. Riêng điểm b khoản 3 Điều 12 có hiệu lực từ 11/12/2025.",
+      "effectivity_exceptions": [
+        {
+          "article": 12,
+          "clause": 3,
+          "point": "b",
+          "effective_from": "2025-12-11",
+          "pdf_page": 16
+        }
+      ]
+    },
+    {
+      "version_id": "V-L35-2019-01-01",
+      "source_id": "L35_2018",
+      "issued_on": "2018-11-20",
+      "general_effective_from": "2019-01-01",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2022/07/35.2018.qh14.pdf#page=69",
+      "scope": "Điều 6 sửa Luật Đất đai 2013. Điều 31 quy định hiệu lực."
+    },
+    {
+      "version_id": "V-TT23-2014-07-05",
+      "source_id": "TT23_2014",
+      "issued_on": "2014-05-19",
+      "general_effective_from": "2014-07-05",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/07/tt-23.signed.pdf#page=32",
+      "scope": "Bản gốc khoản 4 Điều 24 được sửa bởi khoản 21 Điều 6 Thông tư 33/2017/TT-BTNMT. Đối chiếu điểm a khoản 2 Điều 43 Thông tư 10/2024/TT-BTNMT, có ngoại lệ cho Điều 3."
+    },
+    {
+      "version_id": "V-TT23-2025-07-01",
+      "source_id": "TT23_2025",
+      "issued_on": "2025-06-20",
+      "general_effective_from": "2025-07-01",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/23-bnnmt.pdf#page=31",
+      "scope": "Đối chiếu Điều 5 và khoản 4 Điều 10 đối với Thông tư 10/2024/TT-BTNMT."
+    },
+    {
+      "version_id": "V-ND226-2025-08-15",
+      "source_id": "ND226_2025",
+      "issued_on": "2025-08-15",
+      "general_effective_from": "2025-08-15",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/226nd.signed.pdf#page=40",
+      "scope": "Đối chiếu Điều 6, Điều 7 và quy định chuyển tiếp tại Điều 8 khi sử dụng Nghị định 151/2025/NĐ-CP."
+    },
+    {
+      "version_id": "V-ND49-2026-01-31",
+      "source_id": "ND49_2026",
+      "issued_on": "2026-01-31",
+      "general_effective_from": "2026-01-31",
+      "effective_date_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/49-2026ndcp.signed.pdf#page=24",
+      "scope": "Đối chiếu Điều 16 về hiệu lực từng quy định, Điều 18 về chuyển tiếp quy hoạch và kế hoạch sử dụng đất."
     }
   ],
   "amendments": [
@@ -105,7 +211,252 @@
         ],
         "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf#page=5"
       },
-      "scope": "Điều 4 bổ sung ngoại lệ nhận chuyển nhượng để thực hiện dự án đầu tư theo Điều 127 Luật Đất đai. PILOT-11 hỏi hành vi tặng cho đã được xử lý trong tháng 4/2026."
+      "scope": "Điều 4 bổ sung ngoại lệ đối với nhận quyền sử dụng đất để thực hiện dự án đầu tư thông qua thỏa thuận theo Điều 127 Luật Đất đai. Đối chiếu Điều 11 khi xử lý chuyển tiếp."
+    },
+    {
+      "amending_version_id": "V-L35-2019-01-01",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 6,
+        "pdf_pages": [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      "target_source_id": "L13",
+      "target_version_id": "V-L13-2014-07-01",
+      "target_provision": {
+        "chapter": "IV",
+        "articles": [
+          21,
+          151
+        ]
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2019-01-01",
+      "scope": "Sửa Chương IV, khoản 1 Điều 151 và thay cụm từ tại khoản 1 Điều 21."
+    },
+    {
+      "amending_version_id": "V-TT33-2017-12-05",
+      "amending_clause_id": "TT33_2017-D6-K21",
+      "amending_provision": {
+        "article": 6,
+        "clause": 21,
+        "pdf_pages": [
+          16,
+          17
+        ]
+      },
+      "target_source_id": "TT23_2014",
+      "target_version_id": "V-TT23-2014-07-05",
+      "target_provision": {
+        "article": 24,
+        "clause": 4,
+        "pdf_page": 32
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2017-12-05",
+      "scope": "Thay nội dung khoản 4, gồm cả quy định về giấy đã ký nhưng chưa trao."
+    },
+    {
+      "amending_version_id": "V-TT10-2024-08-01",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 43,
+        "clause": 2,
+        "point": "a",
+        "pdf_page": 55
+      },
+      "target_source_id": "TT23_2014",
+      "target_version_id": "V-TT23-2014-07-05",
+      "target_provision": {
+        "excluded_article": 3
+      },
+      "operation": "repeal_with_exceptions",
+      "effective_from": "2024-08-01",
+      "scope": "Trừ Điều 3 hết hiệu lực từ 01/01/2025."
+    },
+    {
+      "amending_version_id": "V-TT10-2024-08-01",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 43,
+        "clause": 2,
+        "point": "d",
+        "pdf_page": 55
+      },
+      "target_source_id": "TT33_2017",
+      "target_version_id": "V-TT33-2017-12-05",
+      "target_provision": {
+        "excluded_article": 8
+      },
+      "operation": "repeal_with_exceptions",
+      "effective_from": "2024-08-01",
+      "scope": "Trừ Điều 8. Khoản 21 Điều 6 vẫn là nguồn dẫn chiếu lịch sử tại khoản 2 Điều 42 Thông tư 10/2024/TT-BTNMT."
+    },
+    {
+      "amending_version_id": "V-TT23-2025-07-01",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 5,
+        "clause": null,
+        "pdf_pages": [
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "target_source_id": "TT10_2024",
+      "target_version_id": "V-TT10-2024-08-01",
+      "target_provision": {
+        "source_id": "TT10_2024"
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2025-07-01",
+      "scope": "Không thay nội dung khoản 23 Điều 13 và khoản 2 Điều 42 trong phạm vi đối chiếu."
+    },
+    {
+      "amending_version_id": "V-TT23-2025-07-01",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 10,
+        "clause": 4,
+        "pdf_pages": [
+          35,
+          36,
+          37
+        ]
+      },
+      "target_source_id": "TT10_2024",
+      "target_version_id": "V-TT10-2024-08-01",
+      "target_provision": {
+        "source_id": "TT10_2024"
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2025-07-01",
+      "scope": "Không thay nội dung khoản 23 Điều 13 và khoản 2 Điều 42 trong phạm vi đối chiếu."
+    },
+    {
+      "amending_version_id": "V-ND226-2025-08-15",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 6,
+        "clause": null,
+        "pdf_pages": [
+          27,
+          28,
+          29
+        ]
+      },
+      "target_source_id": "ND151_2025",
+      "target_version_id": "V-ND151-2025-07-01",
+      "target_provision": {
+        "source_id": "ND151_2025"
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2025-08-15",
+      "scope": "Đối chiếu phần sửa đổi liên quan. Không áp dụng thay thế toàn bộ Nghị định 151/2025/NĐ-CP."
+    },
+    {
+      "amending_version_id": "V-ND226-2025-08-15",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 7,
+        "clause": 6,
+        "pdf_pages": [
+          38,
+          39,
+          40
+        ]
+      },
+      "target_source_id": "ND151_2025",
+      "target_version_id": "V-ND151-2025-07-01",
+      "target_provision": {
+        "source_id": "ND151_2025"
+      },
+      "operation": "amend_and_supplement",
+      "effective_from": "2025-08-15",
+      "scope": "Đối chiếu phần sửa đổi liên quan. Không áp dụng thay thế toàn bộ Nghị định 151/2025/NĐ-CP."
+    },
+    {
+      "amending_version_id": "V-ND49-2026-01-31",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 16,
+        "clause": 3,
+        "pdf_pages": [
+          24,
+          25
+        ]
+      },
+      "target_source_id": "ND151_2025",
+      "target_version_id": "V-ND151-2025-07-01",
+      "target_provision": {
+        "source_id": "ND151_2025"
+      },
+      "operation": "partial_repeal",
+      "effective_from": "2026-01-31",
+      "scope": "Điểm đ và e quy định các phần hết hiệu lực. Khoản 3 Điều 18 và khoản 2 Điều 22 không nằm trong danh sách tại điểm đ."
+    },
+    {
+      "amending_version_id": "V-ND49-2026-01-31",
+      "amending_clause_id": null,
+      "amending_provision": {
+        "article": 16,
+        "clause": 3,
+        "point": "g",
+        "pdf_pages": [
+          25,
+          26
+        ]
+      },
+      "target_source_id": "ND226_2025",
+      "target_version_id": "V-ND226-2025-08-15",
+      "target_provision": {
+        "articles": [
+          6,
+          7
+        ]
+      },
+      "operation": "partial_repeal",
+      "effective_from": "2026-01-31",
+      "scope": "Phạm vi liên quan đến Nghị định 151/2025/NĐ-CP gồm các khoản 1, 2, 3, điểm a và b khoản 4, khoản 5 Điều 6 và khoản 6 Điều 7. Tra toàn bộ điểm g khi xét các quy định khác."
+    }
+  ],
+  "cross_references": [
+    {
+      "from_clause_id": "TT10_2024-D42-K2",
+      "to_clause_id": "TT33_2017-D6-K21",
+      "role": "historical_notice"
+    },
+    {
+      "from_clause_id": "L24-D29-K2",
+      "to_clause_id": "L24-D133-K1-l",
+      "role": "registration"
+    },
+    {
+      "from_clause_id": "L24-D45-K7",
+      "to_clause_id": "L24-D176-K1-a",
+      "role": "regional_threshold"
+    },
+    {
+      "from_clause_id": "L24-D45-K7",
+      "to_clause_id": "L24-D176-K1-b",
+      "role": "regional_threshold"
     }
   ]
 }

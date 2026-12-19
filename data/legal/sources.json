@@ -1,8 +1,8 @@
 {
-  "checked_on": "2026-12-03",
+  "checked_on": "2026-12-15",
   "pdf_lookup_roots": [
     ".",
-    "../../../../CS217-Các hệ cơ sơ tri thức/Đồ án CS217/CS217_Project3"
+    "../../../../CS217-Các hệ cơ sơ tri thức/Do an RAG CS217/CS217_Project3"
   ],
   "sources": [
     {
@@ -30,8 +30,28 @@
       "page_count": 213,
       "sha256": "91ba30c9769697691a14df1b085e7a5a610f02168c185f7bbbd3cf740a1c6cbc",
       "official_url": "https://vanban.chinhphu.vn/?docid=211189&pageid=27160",
-      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_3.pdf",
-      "comparison_result": "Khớp hồ sơ văn bản và ảnh trang bìa. Mã, 213 trang và SHA-256 khớp dữ liệu TH2. Ảnh khoản 2 Điều 256 tại trang 207 khớp câu chữ Công báo phần 3 trang PDF 61 (trang in 63). Đối chiếu thêm câu chữ gốc của khoản 1 Điều 252 ở trang 203 với Công báo phần 3 trang PDF 57 (trang in 59)."
+      "official_pdf_url": null,
+      "comparison_result": "SHA-256 và số trang thuộc bản scan lưu tại pdf_path, khớp nguồn TH2. Hồ sơ Chính phủ công bố ba phần Công báo, từng phần có SHA-256 và số trang riêng. Nguyên văn đối chiếu theo location.official_gazette. Chưa xác nhận URL tải bản scan 213 trang có cùng SHA-256.",
+      "official_gazette_parts": [
+        {
+          "part": 1,
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_1.pdf",
+          "page_count": 94,
+          "sha256": "2558044082ee768192a311aee548eb9fae4daada546013aa5181eb91c8842637"
+        },
+        {
+          "part": 2,
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_2.pdf",
+          "page_count": 95,
+          "sha256": "651797458d2399fd70cd5b4d3edb3845d223540fa34d82f826718c248aca619e"
+        },
+        {
+          "part": 3,
+          "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_3.pdf",
+          "page_count": 66,
+          "sha256": "6f679f5043ac94fec88ec6f565131faf7aacc819290191069f80799b60d294d0"
+        }
+      ]
     },
     {
       "source_id": "L43_2024",
@@ -59,7 +79,7 @@
       "sha256": "9ea21ac96c37fa31c1f0be3dd7b893f82adf8e63236c87e432c2c1f6e18e48d0",
       "official_url": "https://chinhphu.vn/default.aspx?classid=1&docid=211356&orggroupid=2&pageid=27160",
       "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/123-cp.signed.pdf",
-      "comparison_result": "SHA-256 khớp PDF Chính phủ. Khoản 2 Điều 16 tại trang PDF 20, khoản 1 Điều 34 tại trang 36. Điểm a khoản 2 Điều 8 tại trang 9 dùng để đối chứng PILOT-12."
+      "comparison_result": "SHA-256 khớp PDF ký số của Chính phủ. Khoản 2 Điều 14 ở trang 18–19, khoản 2 Điều 16 ở trang 20 và khoản 1 Điều 34 ở trang 36."
     },
     {
       "source_id": "ND281_2026",
@@ -74,6 +94,196 @@
       "official_url": "https://vanban.chinhphu.vn/?classid=1&docid=218863&orggroupid=2&pageid=27160",
       "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/281-ndcp.signed.pdf",
       "comparison_result": "SHA-256 khớp PDF Chính phủ. Điều 4 sửa khoản 2 Điều 16 ở trang PDF 2. Điều 10 quy định mốc hiệu lực ở trang 5. Điều 11 về chuyển tiếp ở trang 5–6. Nguồn dùng cho đối chiếu phiên bản."
+    },
+    {
+      "source_id": "BLTTDS92_2015",
+      "number": "92/2015/QH13",
+      "title": "Bộ luật Tố tụng dân sự",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2015-11-25",
+      "edition": "Bản gốc",
+      "source_role": "supporting",
+      "pdf_path": "data/legal/raw/BL_92-2015-QH13_BAN-GOC.pdf",
+      "page_count": 207,
+      "sha256": "62af0f2f7a36cc49de37ebaa031d5a8c09e42e2cf708613d22e740d8714549b7",
+      "official_url": "https://ipvietnam.gov.vn/documents/20182/1226838/5.4%2BB%25E1%25BB%2599%2BLu%25E1%25BA%25ADt%2Bt%25E1%25BB%2591%2Bt%25E1%25BB%25A5ng%2Bd%25C3%25A2n%2Bs%25E1%25BB%25B1.pdf/989ee470-7f17-45f0-9094-77b46361f1a0",
+      "official_pdf_url": "https://ipvietnam.gov.vn/documents/20182/1226838/5.4%2BB%25E1%25BB%2599%2BLu%25E1%25BA%25ADt%2Bt%25E1%25BB%2591%2Bt%25E1%25BB%25A5ng%2Bd%25C3%25A2n%2Bs%25E1%25BB%25B1.pdf/989ee470-7f17-45f0-9094-77b46361f1a0",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "TT10_2024",
+      "number": "10/2024/TT-BTNMT",
+      "title": "Quy định về hồ sơ địa chính, Giấy chứng nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất",
+      "issuing_authority": "Bộ Tài nguyên và Môi trường",
+      "issued_on": "2024-07-31",
+      "edition": "Bản gốc",
+      "source_role": "primary",
+      "pdf_path": "data/legal/raw/TT_10-2024-TT-BTNMT.pdf",
+      "page_count": 85,
+      "sha256": "9f3bded266326e9e8d27cf8b4ae66f7a5f454e2b03de771fe8dbd0b67b213b05",
+      "official_url": "https://vanban.chinhphu.vn/?docid=210905&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/8/10-btnmt.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "TT33_2017",
+      "number": "33/2017/TT-BTNMT",
+      "title": "Quy định chi tiết Nghị định số 01/2017/NĐ-CP ngày 06 tháng 01 năm 2017 của Chính phủ sửa đổi, bổ sung một số nghị định quy định chi tiết thi hành Luật đất đai và sửa đổi, bổ sung một số điều của các thông tư hướng dẫn thi hành Luật đất đai",
+      "issuing_authority": "Bộ Tài nguyên và Môi trường",
+      "issued_on": "2017-09-29",
+      "edition": "Bản gốc",
+      "source_role": "historical_reference",
+      "pdf_path": "data/legal/raw/TT_33-2017-TT-BTNMT.pdf",
+      "page_count": 62,
+      "sha256": "c9a1dde3893de5a5275294b3714f6a7cbe4a714043846af5633273794fcf0c15",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2017/12/33-btnmt.signed.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2017/12/33-btnmt.signed.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "ND151_2025",
+      "number": "151/2025/NĐ-CP",
+      "title": "Quy định về phân định thẩm quyền của chính quyền địa phương 02 cấp, phân quyền, phân cấp trong lĩnh vực đất đai",
+      "issuing_authority": "Chính phủ",
+      "issued_on": "2025-06-12",
+      "edition": "Bản gốc",
+      "source_role": "supporting",
+      "pdf_path": "data/legal/raw/ND_151-2025-ND-CP.pdf",
+      "page_count": 214,
+      "sha256": "fc534e89997b61b6c8c1538824063c1b2e42c1d2b1da1acdde5aa62eaf1fec52",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/151-ndcp.signed.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/151-ndcp.signed.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "NQ254_2025",
+      "number": "254/2025/QH15",
+      "title": "Quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2025-12-11",
+      "edition": "Bản gốc",
+      "source_role": "supporting",
+      "pdf_path": "data/legal/raw/NQ_254-2025-QH15.pdf",
+      "page_count": 16,
+      "sha256": "922fdaf38a5d15a6852265441b469e80009dcdfc52476934977103f1497fbf9c",
+      "official_url": "https://hoanlong.hungyen.gov.vn/uploads/files/Ngh%E1%BB%8B%20quy%E1%BA%BFt%20254_2025_QH15_01.01.2026.pdf",
+      "official_pdf_url": "https://hoanlong.hungyen.gov.vn/uploads/files/Ngh%E1%BB%8B%20quy%E1%BA%BFt%20254_2025_QH15_01.01.2026.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "L35_2018",
+      "number": "35/2018/QH14",
+      "title": "Luật sửa đổi, bổ sung một số điều của 37 luật có liên quan đến quy hoạch",
+      "issuing_authority": "Quốc hội",
+      "issued_on": "2018-11-20",
+      "edition": "Bản gốc",
+      "source_role": "amending",
+      "pdf_path": "data/legal/raw/LUAT_35-2018-QH14.pdf",
+      "page_count": 69,
+      "sha256": "2802d3978f4005ba6bba019bed67b3ad166b356d21b6e386113da35b81d6d0cf",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2022/07/35.2018.qh14.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2022/07/35.2018.qh14.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "TT23_2014",
+      "number": "23/2014/TT-BTNMT",
+      "title": "Quy định về Giấy chứng nhận quyền sử dụng đất, quyền sở hữu nhà ở và tài sản khác gắn liền với đất",
+      "issuing_authority": "Bộ Tài nguyên và Môi trường",
+      "issued_on": "2014-05-19",
+      "edition": "Bản gốc",
+      "source_role": "historical_reference",
+      "pdf_path": "data/legal/raw/TT_23-2014-TT-BTNMT.pdf",
+      "page_count": 47,
+      "sha256": "ee19e588491b1413ca14ef99a2230a5e262e525a7cb85e31b7f029e9ea6af29e",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/07/tt-23.signed.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/07/tt-23.signed.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "TT23_2025",
+      "number": "23/2025/TT-BNNMT",
+      "title": "Quy định phân cấp, phân định thẩm quyền quản lý nhà nước trong lĩnh vực đất đai",
+      "issuing_authority": "Bộ Nông nghiệp và Môi trường",
+      "issued_on": "2025-06-20",
+      "edition": "Bản gốc",
+      "source_role": "amending",
+      "pdf_path": "data/legal/raw/TT_23-2025-TT-BNNMT.pdf",
+      "page_count": 42,
+      "sha256": "49625498be16d26dbc84bcd48bbd8bd5e30177e73af77e753401796c2a86f4ea",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/23-bnnmt.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/23-bnnmt.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "ND226_2025",
+      "number": "226/2025/NĐ-CP",
+      "title": "Sửa đổi, bổ sung một số điều của các nghị định quy định chi tiết thi hành Luật Đất đai",
+      "issuing_authority": "Chính phủ",
+      "issued_on": "2025-08-15",
+      "edition": "Bản gốc",
+      "source_role": "amending",
+      "pdf_path": "data/legal/raw/ND_226-2025-ND-CP.pdf",
+      "page_count": 41,
+      "sha256": "95b338841599826589af709811e8987ddd8e8daab0f7edf20b4893e01ed16bd4",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/226nd.signed.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/226nd.signed.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "ND49_2026",
+      "number": "49/2026/NĐ-CP",
+      "title": "Quy định chi tiết và hướng dẫn một số điều của Nghị quyết số 254/2025/QH15 của Quốc hội quy định một số cơ chế, chính sách tháo gỡ khó khăn, vướng mắc trong tổ chức thi hành Luật Đất đai",
+      "issuing_authority": "Chính phủ",
+      "issued_on": "2026-01-31",
+      "edition": "Bản gốc",
+      "source_role": "amending",
+      "pdf_path": "data/legal/raw/ND_49-2026-ND-CP.pdf",
+      "page_count": 37,
+      "sha256": "5cc593a9a9861a83784d4b88bec1528b61f6244f2fd2db06c706b3131bf1b332",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/49-2026ndcp.signed.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/49-2026ndcp.signed.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố."
+    },
+    {
+      "source_id": "VBHN15_2024",
+      "number": "15/VBHN-BTNMT",
+      "title": "Quy định chi tiết thi hành một số điều của Luật Đất đai",
+      "issuing_authority": "Bộ Tài nguyên và Môi trường",
+      "issued_on": "2024-05-24",
+      "edition": "Văn bản hợp nhất",
+      "source_role": "consolidated_reference",
+      "pdf_path": "data/legal/raw/VBHN_15-VBHN-BTNMT_2024-05-24.pdf",
+      "page_count": 146,
+      "sha256": "94a159c616697b775d3fe311fe5de987f6b8552f84158a44aac1c58e7187751f",
+      "official_url": "https://vanban.chinhphu.vn/?classid=0&docid=210380&pageid=27160",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/6/15-vbhn-btnmt.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố.",
+      "scope": "Đối chiếu nội dung hợp nhất, không tạo phiên bản có hiệu lực riêng.",
+      "reference_pages": [
+        86,
+        87
+      ]
+    },
+    {
+      "source_id": "VBHN32_2025",
+      "number": "32/VBHN-BNNMT",
+      "title": "Quy định về hồ sơ địa chính, Giấy chứng nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất",
+      "issuing_authority": "Bộ Nông nghiệp và Môi trường",
+      "issued_on": "2025-08-07",
+      "edition": "Văn bản hợp nhất",
+      "source_role": "consolidated_reference",
+      "pdf_path": "data/legal/raw/VBHN_32-VBHN-BNNMT_2025-08-07.pdf",
+      "page_count": 92,
+      "sha256": "f69d414603bda51d12a55ac37a043e51af86c3ed77bab2db6526c778251c0a9b",
+      "official_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/32-vbhn-bnnmt.pdf",
+      "official_pdf_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/32-vbhn-bnnmt.pdf",
+      "comparison_result": "Đã đối chiếu số trang và SHA-256 của bản lưu với tệp PDF tại địa chỉ công bố.",
+      "scope": "Đối chiếu nội dung hợp nhất, không tạo phiên bản có hiệu lực riêng.",
+      "reference_pages": [
+        26,
+        60
+      ]
     }
   ]
 }
