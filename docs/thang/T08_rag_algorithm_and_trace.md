@@ -14,29 +14,31 @@
 
 ```mermaid
 flowchart TD
-    A[Input case\ncase_id, situation, question] --> B[corpus.py\nLoad config + legal data\nclauses/sources/versions/comparison]
-    B --> C[router.py\nLLM Gemini structured JSON\nextract intent + facts + requested_purposes]
-    C -->|fallback nếu LLM lỗi| C2[rule_based_route()\nheuristic tiếng Việt]
-    C --> D[Chuẩn hóa payload\ncontracts/io_schema.md]
+    A["Input case<br/>case_id, situation, question"] --> B["corpus.py<br/>Nạp config + dữ liệu pháp lý<br/>clauses/sources/versions/comparison"]
+    B --> C["router.py<br/>Gemini structured JSON<br/>trích intent + facts + requested_purposes"]
+    C -->|"fallback nếu LLM lỗi"| C2["rule_based_route()<br/>heuristic tiếng Việt"]
+    C --> D["Chuẩn hóa payload<br/>contracts/io_schema.md"]
     C2 --> D
 
-    D --> E[legal/service.py\nresolve_case() (S04)\nversion/transition rules + trace]
-    E --> F{S04 state}
+    D --> E["legal/service.py<br/>resolve_case() (S04)<br/>version/transition rules + trace"]
+    E --> F{"S04 state"}
 
-    F -->|need_clarification / no_evidence| G[answer.py guard\nkhông bịa căn cứ\nkhông bịa dữ kiện thiếu]
-    F -->|answer / có evidence| H[retriever.py + index.py\nHybrid retrieval\nE5 dense + Vietnamese BM25]
+    F -->|"need_clarification / no_evidence"| G["answer.py guard<br/>không bịa căn cứ<br/>không bịa dữ kiện thiếu"]
+    F -->|"answer / có evidence"| H["retriever.py + index.py<br/>Hybrid retrieval<br/>E5 dense + Vietnamese BM25"]
 
-    H --> H1[Version filter theo applicable_versions]
-    H --> H2[Pin evidence_ids bắt buộc\n(đặc biệt transition)]
-    H --> H3[Top-k clause hits + scores + citation metadata]
+    H --> H1["Lọc ứng viên còn lại<br/>theo applicable_versions"]
+    H --> H2["Pin evidence_ids của S04<br/>(luôn giữ, kể cả khác version)"]
+    H1 --> H3["Xếp hạng + gộp<br/>pinned + top-k hits + citation metadata"]
+    H2 --> H3
 
-    G --> I[synthesize_answer()\nLLM grounded hoặc template]
+    G --> I["synthesize_answer()<br/>LLM grounded hoặc template"]
     H3 --> I
     E --> I
 
-    I --> J[verify_citations()\nchỉ chấp nhận clause_id có trong evidence cho phép]
-    J --> K[Final output\ncontract fields + answer_text\n+ citations + retrieved_clauses + rag_trace]
+    I --> J["verify_citations()<br/>chỉ chấp nhận clause_id trong tập evidence cho phép"]
+    J --> K["Final output<br/>contract fields + answer_text<br/>+ citations + retrieved_clauses + rag_trace"]
 ```
+
 
 ## 3. Thuật giải end-to-end
 
