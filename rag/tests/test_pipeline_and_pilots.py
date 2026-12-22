@@ -447,6 +447,291 @@ class PipelineAndPilotTests(unittest.TestCase):
         )
         self.assertNotIn("sanction_scope", normalized["facts"])
 
+    def _run_with_llm(
+        self,
+        situation: str,
+        question: str,
+        *,
+        json_reply: Dict[str, Any],
+        text_reply: str,
+        case_id: str = "TECH-LLM",
+    ) -> Dict[str, Any]:
+        mock = _MockLLMClient(text_reply=text_reply, json_reply=json_reply)
+        pipe = LegalRAGPipeline(
+            project_root=PROJECT_ROOT,
+            retriever=self.retriever,
+            llm_client=mock,
+            use_llm=True,
+        )
+        return pipe.run(situation=situation, question=question, case_id=case_id)
+
+    def test_t2_observation_date_and_decision_leadin_variants_rule_and_llm(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
+        situation = case["situation"] + " Ngày 17/04/2026, cơ quan ban hành quyết định xử phạt."
+        expected_ids = {
+            "L24-D133-K1-a",
+            "L24-D133-K3",
+            "ND123_2024-D16-K2",
+            "ND123_2024-D34-K1",
+        }
+        valid_citation_text = (
+            "Kết luận [L24-D133-K1-a] [L24-D133-K3] "
+            "[ND123_2024-D16-K2] [ND123_2024-D34-K1]."
+        )
+        base_facts = {
+            "transaction": "gift",
+            "has_certificate": True,
+            "gift_on": "2025-09-16",
+            "unregistered_through_on": "2026-04-10",
+            "sanction_decision_on": "2026-04-17",
+        }
+        variants = [
+            (
+                "Tại ngày 10/04/2026, việc chưa đăng ký biến động thuộc điều khoản xử phạt nào?",
+                "classification",
+                "select_sanction_at_observation",
+                "2026-04-10",
+                {
+                    "intent": "sanction",
+                    "facts": {**base_facts, "sanction_scope": "historical_enforcement"},
+                },
+            ),
+            (
+                "Với các mốc trên, quyết định xử phạt đã ban hành áp dụng điều khoản nào?",
+                "historical_enforcement",
+                "select_sanction_at_decision",
+                "2026-04-17",
+                {
+                    "intent": "sanction",
+                    "facts": {**base_facts, "sanction_scope": "classification"},
+                },
+            ),
+        ]
+        for question, scope, final_step, expected_date, llm_reply in variants:
+            with self.subTest(question=question, path="rule"):
+                out = self.pipeline.run(situation=situation, question=question, case_id="TECH-T2")
+                router_meta = out["rag_trace"]["router"]
+                self.assertEqual(router_meta["payload"]["facts"].get("sanction_scope"), scope)
+                self.assertEqual(out["state"], "answer")
+                self.assertEqual(out["missing_facts"], [])
+                self.assertEqual(set(out["evidence_ids"]), expected_ids)
+                self.assertEqual(out["trace"][-1]["step_id"], final_step)
+                self.assertIn(expected_date, out["trace"][-1]["result"])
+            with self.subTest(question=question, path="llm"):
+                out = self._run_with_llm(
+                    situation,
+                    question,
+                    json_reply=llm_reply,
+                    text_reply=valid_citation_text,
+                    case_id="TECH-T2-LLM",
+                )
+                router_meta = out["rag_trace"]["router"]
+                self.assertEqual(router_meta["intent_original"], "sanction")
+                self.assertEqual(router_meta["intent_final"], "sanction")
+                self.assertEqual(router_meta["payload"]["facts"].get("sanction_scope"), scope)
+                self.assertEqual(out["state"], "answer")
+                self.assertEqual(out["missing_facts"], [])
+                self.assertEqual(set(out["evidence_ids"]), expected_ids)
+                self.assertEqual(out["trace"][-1]["step_id"], final_step)
+                self.assertIn(expected_date, out["trace"][-1]["result"])
+
+    def test_t2_as_of_ignores_other_dates_and_legacy_payload_stays_compatible(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
+        situation = case["situation"] + " Ngày 17/04/2026, cơ quan ban hành quyết định xử phạt."
+        question = (
+            "Hợp đồng ký ngày 16/09/2025. Tại ngày 10/04/2026, "
+            "việc chưa đăng ký biến động thuộc điều khoản xử phạt nào?"
+        )
+        out = self.pipeline.run(situation=situation, question=question, case_id="TECH-T2-DATES")
+        self.assertEqual(out["rag_trace"]["router"]["payload"].get("legal_as_of"), "2026-04-10")
+        self.assertEqual(out["trace"][-1]["step_id"], "select_sanction_at_observation")
+        self.assertIn("2026-04-10", out["trace"][-1]["result"])
+
+        excluded_decision_q = (
+            "Chỉ xét tại ngày 10/04/2026, không xét quyết định xử phạt đã ban hành, "
+            "việc chưa đăng ký biến động thuộc điều khoản xử phạt nào?"
+        )
+        excluded_out = self.pipeline.run(
+            situation=situation, question=excluded_decision_q, case_id="TECH-T2-EXCLUDE"
+        )
+        self.assertEqual(excluded_out["state"], "answer")
+        self.assertEqual(excluded_out["trace"][-1]["step_id"], "select_sanction_at_observation")
+        self.assertIn("2026-04-10", excluded_out["trace"][-1]["result"])
+
+        legacy = {
+            "case_id": "TECH-T2-LEGACY",
+            "intent": "sanction",
+            "question": "Quyết định xử phạt đã ban hành áp dụng điều khoản nào?",
+            "facts": {
+                "transaction": "gift",
+                "has_certificate": True,
+                "gift_on": "2025-09-16",
+                "unregistered_through_on": "2026-04-10",
+                "sanction_decision_on": "2026-04-17",
+            },
+        }
+        legacy_out = self.pipeline.run_structured(legacy, situation=case["situation"])
+        self.assertEqual(legacy_out["state"], "answer")
+        self.assertEqual(legacy_out["missing_facts"], [])
+        self.assertEqual(legacy_out["trace"][-1]["step_id"], "select_sanction_at_decision")
+        self.assertIn("2026-04-17", legacy_out["trace"][-1]["result"])
+
+    def test_compare_recovery_from_wrong_llm_payload(self) -> None:
+        from rag.router import _normalize_routed_payload
+
+        pilot05 = next(c for c in self.pilots if c["case_id"] == "PILOT-05")
+        text05 = (
+            "Theo Luật Đất đai 2013: Đăng ký biến động [L13-D95-K4-a]. "
+            "Theo Luật Đất đai 2024: Đăng ký biến động [L24-D133-K1-a]."
+        )
+        wrong_reply = {
+            "intent": "registration",
+            "legal_version_id": "V-L24-2024-08-01",
+            "facts": {"transaction": "gift", "has_certificate": True, "land_in_use": True},
+        }
+        out = self._run_with_llm(
+            pilot05["situation"],
+            pilot05["question"],
+            json_reply=wrong_reply,
+            text_reply=text05,
+            case_id="TECH-CMP-05",
+        )
+        router_meta = out["rag_trace"]["router"]
+        self.assertEqual(router_meta["intent"], "compare")
+        self.assertEqual(router_meta["intent_original"], "registration")
+        self.assertEqual(router_meta["intent_final"], "compare")
+        self.assertTrue(router_meta["intent_normalization_reason"])
+        self.assertNotIn("legal_version_id", router_meta["payload"])
+        self.assertEqual(out["state"], "answer")
+        self.assertEqual(out["missing_facts"], [])
+        self.assertEqual(set(out["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"})
+        self.assertEqual(
+            [side["version_id"] for side in out["comparison_by_version"]],
+            ["V-L13-2014-07-01", "V-L24-2024-08-01"],
+        )
+        self.assertEqual(
+            [side["evidence_ids"] for side in out["comparison_by_version"]],
+            [["L13-D95-K4-a"], ["L24-D133-K1-a"]],
+        )
+        self.assertEqual(
+            [c["clause_id"] for c in out["citations"]],
+            ["L13-D95-K4-a", "L24-D133-K1-a"],
+        )
+        self.assertIn("Luật Đất đai 2013", out["answer_text"])
+        self.assertIn("Luật Đất đai 2024", out["answer_text"])
+
+        direct = _normalize_routed_payload(
+            {"intent": "registration", "facts": {"transaction": "gift", "has_certificate": True}},
+            case_id="TECH-CMP-DIRECT",
+            question=pilot05["question"],
+        )
+        self.assertEqual(direct["intent"], "compare")
+
+        pilot06 = next(c for c in self.pilots if c["case_id"] == "PILOT-06")
+        text06 = (
+            "Theo Luật Đất đai 2013: [L13-D95-K6]. "
+            "Theo Luật Đất đai 2024: [L24-D133-K3]."
+        )
+        out06 = self._run_with_llm(
+            pilot06["situation"],
+            pilot06["question"],
+            json_reply={"intent": "registration", "facts": {"transaction": "inheritance"}},
+            text_reply=text06,
+            case_id="TECH-CMP-06",
+        )
+        self.assertEqual(out06["rag_trace"]["router"]["intent"], "compare")
+        self.assertEqual(out06["state"], "answer")
+        self.assertEqual(set(out06["evidence_ids"]), {"L13-D95-K6", "L24-D133-K3"})
+        self.assertEqual(
+            [side["evidence_ids"] for side in out06["comparison_by_version"]],
+            [["L13-D95-K6"], ["L24-D133-K3"]],
+        )
+
+        rephrased = (
+            "So sánh quy định của Luật Đất đai 2013 và Luật Đất đai 2024 về việc tặng cho "
+            "quyền sử dụng đất đã có Giấy chứng nhận."
+        )
+        out_rephrased = self._run_with_llm(
+            pilot05["situation"],
+            rephrased,
+            json_reply=wrong_reply,
+            text_reply=text05,
+            case_id="TECH-CMP-REPHRASE",
+        )
+        self.assertEqual(out_rephrased["rag_trace"]["router"]["intent"], "compare")
+        self.assertEqual(out_rephrased["state"], "answer")
+        self.assertEqual(
+            set(out_rephrased["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"}
+        )
+
+    def test_compare_normalization_does_not_override_single_law_or_transition(self) -> None:
+        pilot05 = next(c for c in self.pilots if c["case_id"] == "PILOT-05")
+        compare_reply = {
+            "intent": "compare",
+            "facts": {"transaction": "gift", "has_certificate": True},
+        }
+        single_law_q = "Theo Luật Đất đai 2024, việc tặng cho này thuộc loại đăng ký đất đai nào?"
+        for question in (
+            single_law_q,
+            "Theo Luật Đất đai 2024, thay thế Luật Đất đai 2013, "
+            "việc tặng cho này thuộc loại đăng ký đất đai nào?",
+        ):
+            with self.subTest(single_law=question):
+                out = self._run_with_llm(
+                    pilot05["situation"],
+                    question,
+                    json_reply=compare_reply,
+                    text_reply="Đăng ký biến động [L24-D133-K1-a].",
+                    case_id="TECH-CMP-SINGLE",
+                )
+                router_meta = out["rag_trace"]["router"]
+                self.assertEqual(router_meta["intent"], "registration")
+                self.assertEqual(router_meta["intent_original"], "compare")
+                self.assertEqual(router_meta["intent_final"], "registration")
+                self.assertTrue(router_meta["intent_normalization_reason"])
+                self.assertEqual(out["state"], "answer")
+                self.assertEqual(out["evidence_ids"], ["L24-D133-K1-a"])
+
+        pilot07 = next(c for c in self.pilots if c["case_id"] == "PILOT-07")
+        transition_q = (
+            "Theo quy định chuyển tiếp, hồ sơ đã tiếp nhận trước 01/08/2024 thì thẩm quyền "
+            "cấp Giấy chứng nhận theo Luật Đất đai 2013 hay Luật Đất đai 2024?"
+        )
+        out_transition = self._run_with_llm(
+            pilot07["situation"],
+            transition_q,
+            json_reply=compare_reply,
+            text_reply="Căn cứ [L43_2024-D1-K2] [L24-D256-K2].",
+            case_id="TECH-CMP-TRANSITION",
+        )
+        router_meta = out_transition["rag_trace"]["router"]
+        self.assertEqual(router_meta["intent"], "transition")
+        self.assertEqual(router_meta["intent_original"], "compare")
+        self.assertEqual(router_meta["intent_final"], "transition")
+        self.assertTrue(router_meta["intent_normalization_reason"])
+        self.assertEqual(out_transition["state"], "answer")
+        self.assertEqual(set(out_transition["evidence_ids"]), {"L43_2024-D1-K2", "L24-D256-K2"})
+
+    def test_correct_llm_compare_payload_is_preserved(self) -> None:
+        pilot05 = next(c for c in self.pilots if c["case_id"] == "PILOT-05")
+        out = self._run_with_llm(
+            pilot05["situation"],
+            pilot05["question"],
+            json_reply={
+                "intent": "compare",
+                "facts": {"transaction": "gift", "has_certificate": True},
+            },
+            text_reply="Theo cả hai luật [L13-D95-K4-a] [L24-D133-K1-a].",
+            case_id="TECH-CMP-CORRECT",
+        )
+        router_meta = out["rag_trace"]["router"]
+        self.assertEqual(router_meta["intent"], "compare")
+        self.assertEqual(router_meta["intent_original"], "compare")
+        self.assertEqual(router_meta["intent_final"], "compare")
+        self.assertIsNone(router_meta["intent_normalization_reason"])
+        self.assertEqual(out["state"], "answer")
+        self.assertEqual(set(out["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"})
+
 
 if __name__ == "__main__":
     unittest.main()

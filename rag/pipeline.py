@@ -164,6 +164,9 @@ class LegalRAGPipeline:
         router_meta = {
             "source": "preclassified_payload",
             "intent": payload.get("intent"),
+            "intent_original": payload.get("intent"),
+            "intent_final": payload.get("intent"),
+            "intent_normalization_reason": None,
             "payload": payload,
             "error": None,
         }
@@ -275,6 +278,9 @@ class LegalRAGPipeline:
             "source": routed.get("router_source"),
             "model": routed.get("model"),
             "intent": payload.get("intent"),
+            "intent_original": routed.get("intent_original"),
+            "intent_final": routed.get("intent_final", payload.get("intent")),
+            "intent_normalization_reason": routed.get("intent_normalization_reason"),
             "payload": payload,
             "reasoning": routed.get("reasoning"),
             "error": routed.get("error"),
