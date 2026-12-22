@@ -6,8 +6,8 @@ import json
 import unittest
 from typing import Any, Dict
 
-from rag.answer import NO_EVIDENCE_CONCLUSION, verify_citations
-from rag.corpus import PROJECT_ROOT
+from rag.answer import NO_EVIDENCE_CONCLUSION, synthesize_answer, verify_citations
+from rag.corpus import PROJECT_ROOT, load_corpus
 from rag.index import build_index
 from rag.llm import BaseLLMClient, LLMServiceError
 from rag.pipeline import LegalRAGPipeline
@@ -301,6 +301,151 @@ class PipelineAndPilotTests(unittest.TestCase):
         out = pipe.run_structured(sample["variants"][0]["input"])
         self.assertEqual(out["rag_trace"]["synthesis"]["source"], "template_fallback_invalid_citation")
         self.assertTrue(out["rag_trace"]["synthesis"]["citation_check"]["missing_citations"])
+
+    def test_llm_citation_must_be_in_prompt_allowlist(self) -> None:
+        a, b = "L24-D176-K1-a", "L24-D176-K1-b"
+
+        class _CaptureCitedLLM(_MockLLMClient):
+            def __init__(self, reply: str) -> None:
+                super().__init__(text_reply=reply)
+                self.prompts: list[str] = []
+
+            def generate_text(self, *, system_instruction: str, user_prompt: str, temperature: float = 0.0) -> str:
+                self.prompts.append(user_prompt)
+                return super().generate_text(
+                    system_instruction=system_instruction,
+                    user_prompt=user_prompt,
+                    temperature=temperature,
+                )
+
+        corpus = load_corpus(project_root=PROJECT_ROOT)
+        legal = {
+            "state": "answer",
+            "conclusion": "Ca thử",
+            "evidence_ids": [a],
+        }
+        llm = _CaptureCitedLLM(f"Kết luận [{b}].")
+        kwargs = dict(
+            situation="Hỏi về hạn mức.",
+            question="Căn cứ nào áp dụng?",
+            legal_result=legal,
+            retrieved_hits=[{"clause_id": b}],
+            corpus=corpus,
+            llm_client=llm,
+            use_llm=True,
+        )
+
+        out_fallback = synthesize_answer(**kwargs, fallback_to_template=True)
+        self.assertEqual(out_fallback["synthesis_source"], "template_fallback_invalid_citation")
+        self.assertFalse(out_fallback["citation_check"]["all_valid"])
+        self.assertEqual(out_fallback["citation_check"]["invalid_cited_ids"], [b])
+        self.assertEqual([c["clause_id"] for c in out_fallback["citations"]], [a])
+
+        out_no_fallback = synthesize_answer(**kwargs, fallback_to_template=False)
+        self.assertEqual(out_no_fallback["synthesis_source"], "llm")
+        self.assertFalse(out_no_fallback["citation_check"]["all_valid"])
+        self.assertEqual(out_no_fallback["citation_check"]["invalid_cited_ids"], [b])
+
+        for prompt in llm.prompts:
+            allowed_line = next(s for s in prompt.splitlines() if "ALLOWED_EVIDENCE_IDS" in s)
+            self.assertIn(a, allowed_line)
+            self.assertNotIn(b, allowed_line)
+            self.assertNotIn(b, prompt)
+
+        valid_llm = _MockLLMClient(text_reply=f"Kết luận [{a}].")
+        out_valid = synthesize_answer(**{**kwargs, "llm_client": valid_llm})
+        self.assertEqual(out_valid["synthesis_source"], "llm")
+        self.assertTrue(out_valid["citation_check"]["all_valid"])
+        self.assertEqual(out_valid["citation_check"]["valid_cited_ids"], [a])
+        self.assertEqual([c["clause_id"] for c in out_valid["citations"]], [a])
+
+        retrieved_only = synthesize_answer(
+            **{
+                **kwargs,
+                "legal_result": {**legal, "evidence_ids": []},
+                "retrieved_hits": [{"clause_id": a}],
+                "llm_client": valid_llm,
+            }
+        )
+        self.assertEqual(retrieved_only["synthesis_source"], "llm")
+        self.assertEqual([c["clause_id"] for c in retrieved_only["citations"]], [a])
+        self.assertTrue(retrieved_only["citation_check"]["all_valid"])
+
+    def test_pilot_11_decision_sentence_does_not_change_observation_scope(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
+        question = "Chỉ xét tại ngày 10/04/2026, việc chưa đăng ký biến động thuộc điều khoản xử phạt nào?"
+        extra = " Ngày 17/04/2026, cơ quan ban hành quyết định xử phạt."
+        for suffix in ("", extra):
+            with self.subTest(with_decision_sentence=bool(suffix)):
+                out = self.pipeline.run(
+                    situation=case["situation"] + suffix,
+                    question=question,
+                    case_id="TECH-T2-OBSERVATION",
+                )
+                facts = out["rag_trace"]["router"]["payload"]["facts"]
+                self.assertEqual(facts.get("sanction_scope"), "classification")
+                self.assertEqual(out["state"], "answer")
+                self.assertEqual(out["missing_facts"], [])
+                self.assertEqual(
+                    set(out["evidence_ids"]),
+                    {"L24-D133-K1-a", "L24-D133-K3", "ND123_2024-D16-K2", "ND123_2024-D34-K1"},
+                )
+                step_ids = [step["step_id"] for step in out["trace"]]
+                self.assertIn("select_sanction_at_observation", step_ids)
+                self.assertNotIn("select_sanction_at_decision", step_ids)
+                self.assertIn("2026-04-10", out["trace"][-1]["result"])
+
+    def test_sanction_scope_resolution_and_clarifications(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
+        decision_q = "Quyết định xử phạt đã ban hành áp dụng điều khoản nào?"
+        situation_with_decision = (
+            case["situation"] + " Ngày 17/04/2026, cơ quan ban hành quyết định xử phạt."
+        )
+
+        historical = self.pipeline.run(
+            situation=situation_with_decision, question=decision_q, case_id="TECH-T2-DECISION"
+        )
+        self.assertEqual(
+            historical["rag_trace"]["router"]["payload"]["facts"].get("sanction_scope"),
+            "historical_enforcement",
+        )
+        self.assertEqual(historical["state"], "answer")
+        self.assertIn("select_sanction_at_decision", [s["step_id"] for s in historical["trace"]])
+        self.assertIn("2026-04-17", historical["trace"][-1]["result"])
+
+        missing_date = self.pipeline.run(
+            situation=case["situation"], question=decision_q, case_id="TECH-T2-NO-DATE"
+        )
+        self.assertEqual(missing_date["state"], "need_clarification")
+        self.assertEqual(missing_date["missing_facts"], ["sanction_decision_on"])
+
+        ambiguous_q = "Việc chưa đăng ký biến động sau khi nhận tặng cho thuộc điều khoản xử phạt nào?"
+        ambiguous = self.pipeline.run(
+            situation=case["situation"], question=ambiguous_q, case_id="TECH-T2-AMBIGUOUS"
+        )
+        self.assertIsNone(
+            ambiguous["rag_trace"]["router"]["payload"]["facts"].get("sanction_scope")
+        )
+        self.assertEqual(ambiguous["state"], "need_clarification")
+        self.assertEqual(ambiguous["missing_facts"], ["sanction_scope"])
+
+        other_observation = self.pipeline.run(
+            situation=case["situation"],
+            question="Chỉ xét tại ngày 20/04/2026, việc chưa đăng ký biến động thuộc điều khoản xử phạt nào?",
+            case_id="TECH-T2-OTHER-DATE",
+        )
+        self.assertEqual(other_observation["rag_trace"]["router"]["payload"].get("legal_as_of"), "2026-04-20")
+        self.assertEqual(other_observation["state"], "need_clarification")
+        self.assertEqual(other_observation["missing_facts"], ["unregistered_through_on"])
+
+        from rag.router import _normalize_routed_payload
+
+        normalized = _normalize_routed_payload(
+            {"intent": "sanction", "facts": {"sanction_scope": None}},
+            case_id="TECH-T2-NORMALIZE",
+            question=ambiguous_q,
+        )
+        self.assertNotIn("sanction_scope", normalized["facts"])
 
 
 if __name__ == "__main__":

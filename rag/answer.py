@@ -202,8 +202,9 @@ def synthesize_answer(
     retrieved_ids = [h["clause_id"] for h in retrieved_hits if h.get("clause_id")]
     # For citation display, prioritize S04 verified evidence_ids (or top retrieved if S04 had none)
     primary_evidence_ids = legal_evidence_ids if legal_evidence_ids else retrieved_ids
-    allowed_ids = list(dict.fromkeys([*legal_evidence_ids, *retrieved_ids]))
     citations = _build_citation_objects(primary_evidence_ids, corpus)
+    # Prompt and verification must share the exact citation allowlist shown to the model.
+    allowed_ids = [c["clause_id"] for c in citations]
 
     if use_llm and llm_client is not None:
         prompt = _format_llm_synthesis_prompt(situation, question, legal_result, citations)

@@ -58,7 +58,7 @@ flowchart TD
 ### 3.2. Phân loại và trích xuất (T02)
 - `rag/router.py` gọi Gemini (`rag/llm.py`) với JSON schema có cấu trúc để trích: `intent`, `facts`, `requested_purposes`, `legal_version_id/legal_as_of` (khi có), và lý do ngắn. `case_id` **không** được đưa vào prompt; mã ca chỉ ghép ở tầng điều phối.
 - Intent hỗ trợ (B4B): `transition`, `registration`, `certificate`, `compare`, `limit`, `sanction`, `parcel_split_area`, `annual_land_use_plan`, `out_of_scope`.
-- `sanction`: router tách `sanction_scope` (`classification` cho mốc quan sát vs `historical_enforcement` cho quyết định đã ban hành) từ câu hỏi/tình huống; chỉ điền `sanction_decision_on` khi đề nêu ngày quyết định, không lấy từ metadata/hồ sơ đối chứng.
+- `sanction`: router tách `sanction_scope` (`classification` cho mốc quan sát vs `historical_enforcement` cho quyết định đã ban hành) từ câu hỏi; ngày quyết định trong tình huống không tự đổi mục đích của câu hỏi xét tại mốc quan sát. Chỉ điền `sanction_decision_on` khi đề nêu ngày quyết định, không lấy từ metadata/hồ sơ đối chứng.
 - Nếu LLM lỗi/không hợp lệ: fallback `rule_based_route()` (heuristic tiếng Việt) để không chặn pipeline; nguồn router được ghi trong `rag_trace.router.source` (`llm`, `rule_based`, `rule_fallback`).
 - Dữ liệu đầu vào pipeline chỉ dùng `case_id`, `situation`, `question` (không dùng `expected/review`).
 
@@ -79,7 +79,7 @@ flowchart TD
   - Nếu S04 `need_clarification`: giữ trạng thái hỏi làm rõ, nêu dữ kiện thiếu/câu hỏi làm rõ, chỉ dẫn chứng cho phần đã xác định.
   - Nếu S04 `error`: passthrough `error_type`/lý do, không gọi LLM tổng hợp.
   - Nếu có căn cứ: tổng hợp tiếng Việt có trích dẫn `[clause_id]` (LLM hoặc template fallback).
-- `verify_citations()` tách cả cụm nhóm `[A, B]` thành từng ID, kiểm từng ID thuộc tập evidence được phép và đánh cờ `missing_citations`; LLM trả lời thiếu trích dẫn hoặc có ID sai đều rơi về template đã kiểm chứng. Kết quả ghi vào `rag_trace.synthesis.citation_check`.
+- `verify_citations()` tách cả cụm nhóm `[A, B]` thành từng ID, kiểm từng ID thuộc đúng danh sách `citations` đã đưa vào prompt (không dùng ID truy xuất ngoài danh sách hiển thị) và đánh cờ `missing_citations`; LLM trả lời thiếu trích dẫn hoặc có ID sai đều rơi về template đã kiểm chứng. Kết quả ghi vào `rag_trace.synthesis.citation_check`.
 - Output cuối giữ đủ trường contract và bổ sung `answer_text`, `citations`, `retrieved_clauses`, `rag_trace` (config/index/corpus SHA-256, router, retrieval_by_purpose, synthesis, latency).
 
 ## 4. Ví dụ có vết (từ log chạy thật)
@@ -148,7 +148,7 @@ Nguồn: `evaluation/results/pilot12_rag_out.jsonl` (lần chạy 2026-12-19 tr�
 ## 5. Lệnh tái hiện (local)
 
 ```powershell
-# 1) Kiểm thử RAG (28/28)
+# 1) Kiểm thử RAG (32/32)
 python -B -m unittest discover -s rag/tests -p "test_*.py" -v
 
 # 2) Kiểm thử pháp lý S04 (176/176; cần bản sửa strftime trên Windows trong legal/transition_rules.py:27)
@@ -171,7 +171,7 @@ python -B -m rag.pipeline --config rag/configs/default.json --index-dir (Join-Pa
 python -B -m rag.pipeline --config rag/configs/default.json --index-dir (Join-Path $run 'lexical') --lexical-only --no-llm --jsonl data/cases/batches/son/pilot12.jsonl --output (Join-Path $run 'pilot-lexical.jsonl')
 ```
 
-Ghi chú: `--lexical-only` (hoặc `--retrieval-backend lexical`) phải được truyền rõ khi dùng chỉ mục lexical; mặc định config yêu cầu hybrid và `validate_index` sẽ từ chối chỉ mục cũ (15 điều khoản) hoặc chỉ mục lexical khi không chỉ định.
+Ghi chú: `--lexical-only` (hoặc `--retrieval-backend lexical`) phải được truyền rõ khi dùng chỉ mục lexical; mặc định config yêu cầu hybrid và `validate_index` sẽ từ chối chỉ mục cũ (15 điều khoản), yêu cầu hybrid với chỉ mục lexical, hoặc yêu cầu lexical tường minh với chỉ mục hybrid.
 
 Ghi chú môi trường: cần Python 3.12+ và các gói trong code (`google-genai`, `httpx2`, `transformers`, `torch`, `numpy`, `python-dotenv`). Mặc định Gemini lấy từ `.env` (`GEMINI_API_KEY`, `GEMINI_MODEL`).
 

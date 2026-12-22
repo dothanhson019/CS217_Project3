@@ -121,14 +121,21 @@ class ClauseRetriever:
                 )
 
         validate_index(self.index, self.corpus, index_dir=loaded_dir)
-        if loaded_dir is not None:
-            requested = retrieval_backend or self.config["index"].get("backend", "hybrid")
-            actual = self.index.manifest.get("backend")
+        requested = retrieval_backend
+        if requested is None and loaded_dir is not None:
+            requested = self.config["index"].get("backend", "hybrid")
+        actual = self.index.manifest.get("backend")
+        if requested is not None and requested != actual:
+            where = str(loaded_dir) if loaded_dir is not None else "<in-memory index>"
             if requested == "hybrid" and actual != "hybrid":
                 raise IndexValidationError(
-                    f"Hybrid retrieval requested but index at {loaded_dir} is {actual!r}. "
+                    f"Hybrid retrieval requested but index at {where} is {actual!r}. "
                     "Pass lexical explicitly or rebuild the hybrid index."
                 )
+            raise IndexValidationError(
+                f"Retrieval backend {requested!r} requested but index at {where} is {actual!r}. "
+                f"Use retrieval_backend={actual!r} or build a {requested} index in another directory."
+            )
 
         self._encoder = encoder
         ret_cfg = self.config.get("retrieval", {})

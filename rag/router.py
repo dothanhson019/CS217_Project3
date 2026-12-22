@@ -234,7 +234,7 @@ Các nhánh `intent`:
    - Trích xuất `legal_version_id` hoặc `legal_as_of`.
 6. `sanction`: Hỏi điều khoản xử phạt vi phạm hành chính trong lĩnh vực đất đai.
    - Nếu là hành vi không đăng ký biến động sau tặng cho/chuyển nhượng: `transaction` ("gift"|"transfer"), `has_certificate` (true), `gift_on` hoặc `transfer_on` (YYYY-MM-DD|null), `unregistered_through_on` (YYYY-MM-DD|null).
-   - `sanction_scope`: `classification` khi hỏi điều khoản tại mốc quan sát (ví dụ "với các mốc trên, hành vi thuộc điều khoản nào"); `historical_enforcement` khi hỏi về quyết định xử phạt đã ban hành. Nếu không rõ, đặt `null` để hỏi lại. Chỉ điền `sanction_decision_on` khi đề nêu ngày ban hành quyết định; không lấy từ metadata.
+   - `sanction_scope`: `classification` khi câu hỏi yêu cầu xét tại mốc quan sát (ví dụ "với các mốc trên", "chỉ xét tại ngày..."); `historical_enforcement` khi câu hỏi hỏi về quyết định xử phạt đã ban hành. Xác định mục đích từ câu hỏi; ngày quyết định trong tình huống không tự chuyển câu hỏi xét tại mốc quan sát sang `historical_enforcement`. Nếu không rõ, đặt `null` để hỏi lại. Chỉ điền `sanction_decision_on` khi đề nêu ngày ban hành quyết định; không lấy từ metadata.
    - Nếu là hành vi vi phạm khác (ví dụ tự ý chuyển mục đích đất trồng lúa): vẫn chọn `sanction` nhưng KHÔNG gán `transaction` thành gift/transfer.
 7. `parcel_split_area`: Hỏi diện tích tối thiểu của phần còn lại sau khi tách thửa (đất trồng cây lâu năm, cây hằng năm...).
    - `facts`: `land_location`, `land_type`, `parcel_area_m2`, `planned_split_area_m2`, `remaining_area_m2`, `remaining_land_use_unchanged`, `ordinary_minimum_area_rule_assumed`.
@@ -437,16 +437,25 @@ def rule_based_route(
                 facts["unregistered_through_on"] = unreg_date
             elif len(all_dates) >= 2:
                 facts["unregistered_through_on"] = all_dates[1][0]
-            # Purpose is read from the question, not the case_id. A decision date only counts
-            # when the text asks about an issued decision (historical_enforcement).
+            # Purpose is read from the question, not the case_id or the presence of a decision date.
             if decision_date:
                 facts["sanction_decision_on"] = decision_date
-            if re.search(r"quyết định (?:xử phạt )?(?:đã )?(?:ban hành|áp dụng)|đối chiếu quyết định", q_low):
-                facts["sanction_scope"] = "historical_enforcement"
-            elif decision_date:
-                facts["sanction_scope"] = "historical_enforcement"
-            else:
+            asks_observation = re.search(
+                r"chỉ xét|với các mốc trên|mốc quan sát|phân loại", q_low
+            )
+            asks_decision = re.search(
+                r"quyết định\s+(?:xử phạt\s+)?(?:đã\s+|được\s+)?(?:ban hành|áp dụng)"
+                r"|đối chiếu quyết định|quyết định\s+xử phạt",
+                q_low,
+            )
+            if asks_observation:
                 facts["sanction_scope"] = "classification"
+                as_of = _find_date_near(question, r"chỉ xét|tại ngày|xét tại")
+                if as_of:
+                    payload["legal_as_of"] = as_of
+            elif asks_decision:
+                facts["sanction_scope"] = "historical_enforcement"
+            # Otherwise leave scope unset so S04 asks sanction_scope (or keeps legacy date behavior).
         else:
             # Other administrative violation (e.g., illegal land-use conversion in PILOT-12)
             facts["violation_type"] = "other_land_violation"

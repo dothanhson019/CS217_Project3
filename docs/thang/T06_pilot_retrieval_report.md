@@ -57,7 +57,7 @@ This section supersedes the 15-clause numbers above for the B4B handover; the 15
 **Corpus:** `data/legal/clauses.jsonl` (55 clauses, SHA-256 `dd59a702dbff8548c07a39ff480e33f7a112857d839121a8b668d0d050877a6d`)
 **Index:** built fresh in a temp dir (old `rag/index_store/` is rejected by `validate_index`): `idx-s05-v1.0`, `backend="hybrid"`, `intfloat/multilingual-e5-small` dim=384 + Vietnamese BM25, weights `0.65 / 0.35`
 **LLM (LLM A):** `gemini-3.5-flash-lite` via `google-genai` Interactions API, timeout 120s, IPv4-bound `httpx2`
-**Tests:** `rag/tests/` 28/28 PASS; `legal/tests/` 176/176 PASS (after Windows `strftime` fix in `legal/transition_rules.py:27`)
+**Tests:** `rag/tests/` 32/32 PASS (28 original + T1–T3 regressions); `legal/tests/` 176/176 PASS (after Windows `strftime` fix in `legal/transition_rules.py:27`)
 **Runs:** `%TEMP%\cs217-t05-run\pilot-lexical.jsonl` and `pilot-hybrid.jsonl` (local run dir, outside Git)
 
 | Mode | State / versions / evidence / missing_facts match | Router | Synthesis | Notes |
@@ -66,6 +66,7 @@ This section supersedes the 15-clause numbers above for the B4B handover; the 15
 | hybrid + live Gemini | **12/12** | llm 12/12 | llm 11/12 + deterministic_guard 1/12 | zero fallbacks, zero service errors |
 
 **Per-case notes on the B4B run:**
+- **Review fixes T1–T3:** LLM synthesis prompt and citation check share the same citation allowlist; sanction purpose is read from the question (a decision date in the situation no longer switches an observation question to `historical_enforcement`); explicit retrieval-backend mismatch (including lexical requested on a hybrid index) is rejected before calling the dense encoder. Regression tests cover T1–T3.
 - `PILOT-11`: raw text now returns `answer`, `missing_facts=[]`, with the 4 expected IDs (`L24-D133-K1-a`, `L24-D133-K3`, `ND123_2024-D16-K2`, `ND123_2024-D34-K1`); router sets `sanction_scope="classification"` and S04 trace ends with `select_sanction_at_observation`. Decision-date variant (separate test) returns `answer` with `select_sanction_at_decision`.
 - `PILOT-12`: `no_evidence`, `conclusion="Không biết / Không có dữ liệu"`, `citations=[]`, `synthesis=deterministic_guard`. Re-checked the 55-clause corpus: neither `L24-D121-K1-b` nor `ND123_2024-D8-K2-a` is present in `data/legal/clauses.jsonl`; `pending_actual_index` still applies until Việt verifies the grading index.
 - `PILOT-09`: pinned `L24-D176-K1-a`; natural hybrid retrieval still ranks `L24-D176-K1-b` first (semantic similarity), pin resolves the correct clause.
