@@ -732,6 +732,444 @@ class PipelineAndPilotTests(unittest.TestCase):
         self.assertEqual(out["state"], "answer")
         self.assertEqual(set(out["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"})
 
+    def test_pilot_04_llm_fact_normalization_replay_modes_and_trace(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        base_facts = {
+            "has_certificate": False,
+            "land_in_use": True,
+            "land_registered": False,
+            "has_land_rights_documents": False,
+            "stable_use_start_on": "1982-01-01",
+            "stable_use_started_before_year": 1982,
+        }
+        for mode in ("both", "date_only", "bound_only"):
+            with self.subTest(mode=mode):
+                facts = dict(base_facts)
+                if mode == "date_only":
+                    facts.pop("stable_use_started_before_year")
+                elif mode == "bound_only":
+                    facts.pop("stable_use_start_on")
+                out = self._run_with_llm(
+                    case["situation"],
+                    case["question"],
+                    json_reply={
+                        "intent": "certificate",
+                        "legal_version_id": "V-L24-2024-08-01",
+                        "facts": facts,
+                    },
+                    text_reply="Căn cứ [L24-D138-K1] và [L24-D138-K2].",
+                    case_id="TECH-P04-LLM",
+                )
+                router_meta = out["rag_trace"]["router"]
+                normalized = router_meta["payload"]["facts"]
+                self.assertEqual(out["state"], "need_clarification")
+                self.assertEqual(out["missing_facts"], ["stable_use_start_on"])
+                self.assertEqual(set(out["evidence_ids"]), {"L24-D138-K1", "L24-D138-K2"})
+                self.assertIsNone(normalized.get("stable_use_start_on"))
+                self.assertEqual(normalized.get("stable_use_started_before_year"), 1982)
+                self.assertIn("18/12/1980", out["clarifying_question"])
+                self.assertIn("trước năm 1982", out["clarifying_question"])
+                notes = router_meta["fact_normalization"]
+                if mode in ("both", "date_only"):
+                    self.assertTrue(any(
+                        n["field"] == "stable_use_start_on"
+                        and n["action"] == "removed_unsourced_date"
+                        and n["source"] == "situation/question text"
+                        for n in notes
+                    ))
+                if mode == "date_only":
+                    self.assertTrue(any(
+                        n["field"] == "stable_use_started_before_year"
+                        and n["action"] == "restored_from_source"
+                        and "trước năm 1982" in n["source_text"]
+                        for n in notes
+                    ))
+                if mode == "bound_only":
+                    self.assertEqual(notes, [])
+
+    def test_pilot_04_rule_route_extracts_bounds_and_exact_start_dates(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        question = case["question"]
+        suffix = (
+            " Gia đình không có giấy tờ về quyền sử dụng đất "
+            "và muốn xin cấp Giấy chứng nhận lần đầu."
+        )
+        cases = [
+            (
+                "original",
+                case["situation"],
+                "need_clarification",
+                ["stable_use_start_on"],
+                {"L24-D138-K1", "L24-D138-K2"},
+                1982,
+                None,
+            ),
+            (
+                "before_1981",
+                "Gia đình tôi đã sinh sống và làm nhà trên thửa đất từ trước năm 1981." + suffix,
+                "need_clarification",
+                ["stable_use_start_on"],
+                {"L24-D138-K1", "L24-D138-K2"},
+                1981,
+                None,
+            ),
+            (
+                "before_1980",
+                "Gia đình tôi đã sinh sống và làm nhà trên thửa đất từ trước năm 1980." + suffix,
+                "answer",
+                [],
+                {"L24-D138-K1"},
+                1980,
+                None,
+            ),
+            (
+                "exact_17",
+                "Gia đình tôi bắt đầu sử dụng ổn định thửa đất từ ngày 17/12/1980." + suffix,
+                "answer",
+                [],
+                {"L24-D138-K1"},
+                None,
+                "1980-12-17",
+            ),
+            (
+                "exact_18",
+                "Gia đình tôi bắt đầu sử dụng ổn định thửa đất từ ngày 18/12/1980." + suffix,
+                "answer",
+                [],
+                {"L24-D138-K2"},
+                None,
+                "1980-12-18",
+            ),
+        ]
+        for label, situation, state, missing, evidence, before_year, start_on in cases:
+            with self.subTest(case=label):
+                out = self.pipeline.run(
+                    situation=situation, question=question, case_id=f"TECH-P04-{label}"
+                )
+                facts = out["rag_trace"]["router"]["payload"]["facts"]
+                self.assertEqual(out["state"], state)
+                self.assertEqual(out["missing_facts"], missing)
+                self.assertEqual(set(out["evidence_ids"]), evidence)
+                self.assertEqual(facts.get("stable_use_started_before_year"), before_year)
+                self.assertEqual(facts.get("stable_use_start_on"), start_on)
+                if label == "before_1981":
+                    self.assertIn("trước năm 1981", out["clarifying_question"])
+                if label == "before_1980":
+                    self.assertIn("trước ngày 18/12/1980", out["answer_text"])
+                if label in ("exact_17", "exact_18"):
+                    self.assertTrue(all(c["clause_id"] in evidence for c in out["citations"]))
+
+    def test_pilot_04_keeps_compatible_date_and_rejects_explicit_conflict(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        question = case["question"]
+        suffix = (
+            " Gia đình không có giấy tờ về quyền sử dụng đất "
+            "và muốn xin cấp Giấy chứng nhận lần đầu."
+        )
+        compatible_sit = (
+            "Gia đình tôi bắt đầu sử dụng ổn định thửa đất từ ngày 10/05/1979 "
+            "và trước năm 1980." + suffix
+        )
+        rule_out = self.pipeline.run(situation=compatible_sit, question=question, case_id="TECH-P04-COMPAT")
+        rule_facts = rule_out["rag_trace"]["router"]["payload"]["facts"]
+        self.assertEqual(rule_out["state"], "answer")
+        self.assertEqual(rule_facts.get("stable_use_start_on"), "1979-05-10")
+        self.assertEqual(rule_facts.get("stable_use_started_before_year"), 1980)
+        self.assertEqual(set(rule_out["evidence_ids"]), {"L24-D138-K1"})
+
+        llm_out = self._run_with_llm(
+            compatible_sit,
+            question,
+            json_reply={
+                "intent": "certificate",
+                "legal_version_id": "V-L24-2024-08-01",
+                "facts": {
+                    "has_land_rights_documents": False,
+                    "stable_use_start_on": "1979-05-10",
+                    "stable_use_started_before_year": 1980,
+                },
+            },
+            text_reply="Căn cứ [L24-D138-K1].",
+            case_id="TECH-P04-COMPAT-LLM",
+        )
+        llm_facts = llm_out["rag_trace"]["router"]["payload"]["facts"]
+        self.assertEqual(llm_out["state"], "answer")
+        self.assertEqual(llm_facts.get("stable_use_start_on"), "1979-05-10")
+        self.assertEqual(llm_facts.get("stable_use_started_before_year"), 1980)
+        self.assertEqual(llm_out["rag_trace"]["router"]["fact_normalization"], [])
+
+        conflict_sit = (
+            "Gia đình tôi bắt đầu sử dụng ổn định thửa đất từ ngày 05/01/1982, "
+            "trước năm 1982." + suffix
+        )
+        conflict_rule = self.pipeline.run(
+            situation=conflict_sit, question=question, case_id="TECH-P04-CONFLICT"
+        )
+        conflict_facts = conflict_rule["rag_trace"]["router"]["payload"]["facts"]
+        self.assertEqual(conflict_facts.get("stable_use_start_on"), "1982-01-05")
+        self.assertEqual(conflict_facts.get("stable_use_started_before_year"), 1982)
+        self.assertEqual(conflict_rule["state"], "error")
+        self.assertEqual(conflict_rule["error_type"], "invalid_input")
+        self.assertIn("mâu thuẫn", conflict_rule["reason"])
+        self.assertEqual(conflict_rule["evidence_ids"], [])
+
+        conflict_llm = self._run_with_llm(
+            conflict_sit,
+            question,
+            json_reply={
+                "intent": "certificate",
+                "legal_version_id": "V-L24-2024-08-01",
+                "facts": {
+                    "has_land_rights_documents": False,
+                    "stable_use_start_on": "1982-01-05",
+                    "stable_use_started_before_year": 1982,
+                },
+            },
+            text_reply="Căn cứ [L24-D138-K1].",
+            case_id="TECH-P04-CONFLICT-LLM",
+        )
+        self.assertEqual(conflict_llm["state"], "error")
+        self.assertEqual(conflict_llm["error_type"], "invalid_input")
+        self.assertIn("mâu thuẫn", conflict_llm["reason"])
+        self.assertEqual(conflict_llm["rag_trace"]["router"]["payload"]["facts"].get("stable_use_started_before_year"), 1982)
+
+    def test_pilot_04_unrepresentable_forms_and_other_dates_not_reinterpreted(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        question = case["question"]
+        suffix = (
+            " Gia đình không có giấy tờ về quyền sử dụng đất "
+            "và muốn xin cấp Giấy chứng nhận lần đầu."
+        )
+        application_date_sit = (
+            "Ngày lập hồ sơ là 17/12/1980. Gia đình đã sinh sống trên thửa đất "
+            "từ trước năm 1982." + suffix
+        )
+        out_app = self._run_with_llm(
+            application_date_sit,
+            question,
+            json_reply={
+                "intent": "certificate",
+                "legal_version_id": "V-L24-2024-08-01",
+                "facts": {
+                    "has_land_rights_documents": False,
+                    "stable_use_start_on": "1980-12-17",
+                },
+            },
+            text_reply="Căn cứ [L24-D138-K1] [L24-D138-K2].",
+            case_id="TECH-P04-APP-DATE",
+        )
+        app_facts = out_app["rag_trace"]["router"]["payload"]["facts"]
+        self.assertEqual(out_app["state"], "need_clarification")
+        self.assertEqual(out_app["missing_facts"], ["stable_use_start_on"])
+        self.assertIsNone(app_facts.get("stable_use_start_on"))
+        self.assertEqual(app_facts.get("stable_use_started_before_year"), 1982)
+        app_notes = out_app["rag_trace"]["router"]["fact_normalization"]
+        self.assertTrue(any(
+            n["field"] == "stable_use_start_on" and n["action"] == "removed_unsourced_date"
+            for n in app_notes
+        ))
+        self.assertTrue(any(
+            n["field"] == "stable_use_started_before_year"
+            and n["action"] == "restored_from_source"
+            for n in app_notes
+        ))
+
+        for label, phrase, bad_facts in (
+            (
+                "after_year",
+                "Gia đình bắt đầu sử dụng đất từ sau năm 1981." + suffix,
+                {"stable_use_start_on": "1981-01-01", "stable_use_started_before_year": 1981},
+            ),
+            (
+                "about_year",
+                "Gia đình bắt đầu sử dụng ổn định khoảng năm 1985." + suffix,
+                {"stable_use_start_on": "1985-01-01"},
+            ),
+            (
+                "before_date",
+                "Gia đình sử dụng ổn định từ trước ngày 18/12/1980." + suffix,
+                {"stable_use_start_on": "1980-12-18", "stable_use_started_before_year": 1980},
+            ),
+        ):
+            with self.subTest(form=label):
+                out = self._run_with_llm(
+                    phrase,
+                    question,
+                    json_reply={
+                        "intent": "certificate",
+                        "legal_version_id": "V-L24-2024-08-01",
+                        "facts": {"has_land_rights_documents": False, **bad_facts},
+                    },
+                    text_reply="Căn cứ [L24-D138-K1] [L24-D138-K2].",
+                    case_id=f"TECH-P04-{label}",
+                )
+                facts = out["rag_trace"]["router"]["payload"]["facts"]
+                self.assertEqual(out["state"], "need_clarification")
+                self.assertEqual(out["missing_facts"], ["stable_use_start_on"])
+                self.assertIsNone(facts.get("stable_use_start_on"))
+                self.assertIsNone(facts.get("stable_use_started_before_year"))
+                notes = out["rag_trace"]["router"]["fact_normalization"]
+                self.assertTrue(any(n["field"] == "stable_use_start_on" for n in notes))
+
+    def test_verify_citations_required_coverage_is_separate(self) -> None:
+        a, b, c = "L24-D138-K1", "L24-D138-K2", "L24-D176-K1-b"
+        grouped = verify_citations(f"Căn cứ [{a}, {b}].", [a, b], [a, b])
+        self.assertEqual(grouped["valid_cited_ids"], [a, b])
+        self.assertEqual(grouped["invalid_cited_ids"], [])
+        self.assertTrue(grouped["all_valid"])
+        self.assertFalse(grouped["missing_citations"])
+        self.assertEqual(grouped["required_cited_ids"], [a, b])
+        self.assertEqual(grouped["missing_required_ids"], [])
+
+        partial = verify_citations(f"Căn cứ [{a}] và [{a}] lần nữa.", [a, b], [a, b])
+        self.assertEqual(partial["valid_cited_ids"], [a])
+        self.assertTrue(partial["all_valid"])
+        self.assertFalse(partial["missing_citations"])
+        self.assertEqual(partial["required_cited_ids"], [a])
+        self.assertEqual(partial["missing_required_ids"], [b])
+
+        absent = verify_citations("Chưa nêu mã nào.", [a, b], [a, b])
+        self.assertTrue(absent["all_valid"])
+        self.assertTrue(absent["missing_citations"])
+        self.assertEqual(absent["missing_required_ids"], [a, b])
+
+        invalid = verify_citations(f"Căn cứ [{a}] và [{c}].", [a, b], [a, b])
+        self.assertFalse(invalid["all_valid"])
+        self.assertEqual(invalid["invalid_cited_ids"], [c])
+        self.assertEqual(invalid["missing_required_ids"], [b])
+
+        extra_only = verify_citations(f"Căn cứ [{c}].", [a], [a])
+        self.assertFalse(extra_only["all_valid"])
+        self.assertEqual(extra_only["valid_cited_ids"], [])
+        self.assertEqual(extra_only["invalid_cited_ids"], [c])
+        self.assertEqual(extra_only["missing_required_ids"], [a])
+
+        no_required = verify_citations("", [], [])
+        self.assertTrue(no_required["all_valid"])
+        self.assertFalse(no_required["missing_citations"])
+        self.assertEqual(no_required["missing_required_ids"], [])
+
+    def test_pilot_08_partial_llm_citation_falls_back_to_complete_text(self) -> None:
+        from rag.router import rule_based_route
+
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-08")
+        required = {"L43_2024-D1-K2", "L24-D256-K2"}
+        rule_out = self.pipeline.run(
+            situation=case["situation"], question=case["question"], case_id="TECH-P08-RULE"
+        )
+        self.assertEqual(rule_out["state"], "need_clarification")
+        self.assertEqual(rule_out["missing_facts"], ["requests_law_2024"])
+        self.assertEqual(set(rule_out["evidence_ids"]), required)
+        self.assertEqual({c["clause_id"] for c in rule_out["citations"]}, required)
+        for cid in required:
+            self.assertIn(f"[{cid}]", rule_out["answer_text"])
+        final_check = rule_out["rag_trace"]["synthesis"]["final_citation_check"]
+        self.assertEqual(final_check["missing_required_ids"], [])
+        self.assertTrue(final_check["all_valid"])
+
+        raw_payload = rule_based_route(
+            case["situation"], case["question"], case_id="TECH-P08-LLM"
+        )
+        partial_text = (
+            "Thẩm quyền cấp Giấy chứng nhận xác định theo Luật Đất đai 2024 "
+            "[L24-D256-K2]. Cần biết người sử dụng đất có đề nghị làm theo Luật 2024 không."
+        )
+        out = self._run_with_llm(
+            case["situation"],
+            case["question"],
+            json_reply=raw_payload,
+            text_reply=partial_text,
+            case_id="TECH-P08-LLM",
+        )
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["missing_facts"], ["requests_law_2024"])
+        self.assertEqual(out["applicable_versions"], {"procedure": None, "authority": "V-L24-2024-08-01"})
+        self.assertEqual(set(out["evidence_ids"]), required)
+        self.assertEqual({c["clause_id"] for c in out["citations"]}, required)
+        synthesis = out["rag_trace"]["synthesis"]
+        self.assertEqual(synthesis["source"], "template_fallback_incomplete_citations")
+        self.assertTrue(synthesis["citation_check"]["all_valid"])
+        self.assertFalse(synthesis["citation_check"]["missing_citations"])
+        self.assertEqual(synthesis["citation_check"]["required_cited_ids"], ["L24-D256-K2"])
+        self.assertEqual(synthesis["citation_check"]["missing_required_ids"], ["L43_2024-D1-K2"])
+        final = synthesis["final_citation_check"]
+        self.assertTrue(final["all_valid"])
+        self.assertEqual(final["missing_required_ids"], [])
+        self.assertEqual(set(final["required_cited_ids"]), required)
+        for cid in required:
+            self.assertIn(f"[{cid}]", out["answer_text"])
+        self.assertIn("Người sử dụng đất có đề nghị giải quyết hồ sơ theo Luật Đất đai 2024 hay không?", out["answer_text"])
+
+    def test_pilot_08_invalid_extra_topk_citation_and_status_guards(self) -> None:
+        from rag.router import rule_based_route
+
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-08")
+        raw_payload = rule_based_route(case["situation"], case["question"], case_id="TECH-P08-EXTRA")
+        extra_id = "L24-D176-K1-b"
+        out = self._run_with_llm(
+            case["situation"],
+            case["question"],
+            json_reply=raw_payload,
+            text_reply=(
+                "Thẩm quyền theo Luật Đất đai 2024 [L24-D256-K2] và "
+                f"căn cứ thêm [{extra_id}]."
+            ),
+            case_id="TECH-P08-EXTRA",
+        )
+        synthesis = out["rag_trace"]["synthesis"]
+        self.assertEqual(synthesis["source"], "template_fallback_invalid_citation")
+        self.assertFalse(synthesis["citation_check"]["all_valid"])
+        self.assertIn(extra_id, synthesis["citation_check"]["invalid_cited_ids"])
+        self.assertEqual(synthesis["citation_check"]["missing_required_ids"], ["L43_2024-D1-K2"])
+        self.assertEqual({c["clause_id"] for c in out["citations"]}, {"L43_2024-D1-K2", "L24-D256-K2"})
+        self.assertNotIn(extra_id, out["answer_text"])
+        for cid in ("L43_2024-D1-K2", "L24-D256-K2"):
+            self.assertIn(f"[{cid}]", out["answer_text"])
+        final = synthesis["final_citation_check"]
+        self.assertTrue(final["all_valid"])
+        self.assertEqual(final["invalid_cited_ids"], [])
+        self.assertEqual(final["missing_required_ids"], [])
+
+        corpus = self.pipeline.corpus
+        no_ev = synthesize_answer(
+            situation="Tình huống ngoài phạm vi.",
+            question="Câu hỏi ngoài phạm vi?",
+            legal_result={
+                "state": "no_evidence",
+                "conclusion": NO_EVIDENCE_CONCLUSION,
+                "reason": "Ngoài phạm vi kho.",
+                "evidence_ids": [],
+            },
+            retrieved_hits=[{"clause_id": "L13-D95-K4-a"}],
+            corpus=corpus,
+            llm_client=_MockLLMClient(fail=True),
+            use_llm=True,
+        )
+        self.assertEqual(no_ev["state"], "no_evidence")
+        self.assertEqual(no_ev["citations"], [])
+        self.assertEqual(no_ev["citation_check"]["missing_required_ids"], [])
+        self.assertFalse(no_ev["citation_check"]["missing_citations"])
+
+        err = synthesize_answer(
+            situation="Tình huống lỗi.",
+            question="Câu hỏi lỗi?",
+            legal_result={
+                "state": "error",
+                "error_type": "invalid_input",
+                "conclusion": None,
+                "reason": "Dữ kiện mâu thuẫn.",
+                "evidence_ids": [],
+            },
+            retrieved_hits=[{"clause_id": "L13-D95-K4-a"}],
+            corpus=corpus,
+            llm_client=_MockLLMClient(fail=True),
+            use_llm=True,
+        )
+        self.assertEqual(err["state"], "error")
+        self.assertEqual(err["citations"], [])
+        self.assertEqual(err["citation_check"]["missing_required_ids"], [])
+        self.assertEqual(err["final_citation_check"]["missing_required_ids"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

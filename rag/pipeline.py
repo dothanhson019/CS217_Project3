@@ -104,6 +104,7 @@ class LegalRAGPipeline:
                     "source": synthesis.get("synthesis_source"),
                     "model": synthesis.get("model"),
                     "citation_check": synthesis.get("citation_check"),
+                    "final_citation_check": synthesis.get("final_citation_check"),
                     "error": synthesis.get("error"),
                 },
                 "latency_ms": round(elapsed_ms, 2),
@@ -167,6 +168,7 @@ class LegalRAGPipeline:
             "intent_original": payload.get("intent"),
             "intent_final": payload.get("intent"),
             "intent_normalization_reason": None,
+            "fact_normalization": [],
             "payload": payload,
             "error": None,
         }
@@ -281,6 +283,7 @@ class LegalRAGPipeline:
             "intent_original": routed.get("intent_original"),
             "intent_final": routed.get("intent_final", payload.get("intent")),
             "intent_normalization_reason": routed.get("intent_normalization_reason"),
+            "fact_normalization": routed.get("fact_normalization") or [],
             "payload": payload,
             "reasoning": routed.get("reasoning"),
             "error": routed.get("error"),

@@ -228,6 +228,7 @@ Các nhánh `intent`:
    - Bắt buộc trích xuất `legal_version_id` ("V-L24-2024-08-01" nếu câu hỏi nêu Luật 2024, "V-L13-2014-07-01" nếu nêu Luật 2013) hoặc `legal_as_of`.
 4. `certificate`: Hỏi điều kiện cấp Giấy chứng nhận lần đầu (giấy đổi đất theo Điều 137 hoặc đất không có giấy tờ theo Điều 138).
    - `facts`: nếu hỏi giấy đổi đất -> `certificate_topic: "exchange_document_conditions"`, `exchange_document_year` (int|null); nếu đất không có giấy tờ -> `has_land_rights_documents: false`, `stable_use_start_on` (YYYY-MM-DD|null), `stable_use_started_before_year` (int|null).
+   - Chỉ điền `stable_use_start_on` khi đề nêu ngày bắt đầu sử dụng ổn định cụ thể. Nếu đề chỉ nêu "trước năm N" thì điền `stable_use_started_before_year: N` và để `stable_use_start_on: null`; không tự suy ra ngày 01/01/N. Không lấy ngày lập hồ sơ, ngày xác nhận, ngày luật có hiệu lực hoặc ngày dùng để so sánh làm ngày bắt đầu sử dụng. Nếu đề nêu cả ngày cụ thể và giới hạn năm, giữ đúng cả hai như đề (kể cả khi mâu thuẫn để S04 kiểm tra). Với "khoảng năm", "sau năm" hoặc "trước ngày", không quy thành "trước năm N"; để trống và hỏi lại nếu cần.
    - Trích xuất `legal_version_id` hoặc `legal_as_of`.
 5. `limit`: Hỏi hạn mức giao đất nông nghiệp / đất trồng cây hằng năm / đất trồng lúa.
    - `facts`: `province` (tên tỉnh/TP), `region` ("southeast"|"mekong_delta"|"other"|null), `land_type` ("rice"|"specialized_rice"|"annual_crops"|null), `directly_produces_agriculture` (boolean|null).
@@ -403,6 +404,140 @@ def _extract_as_of_from_question(question: str) -> Optional[str]:
         return None
     dates = _extract_all_dates(match.group(0))
     return dates[0][0] if dates else None
+
+
+_STABLE_USE_CUE_RE = re.compile(
+    r"\b(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
+    r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\b",
+    flags=re.IGNORECASE,
+)
+_NON_START_USE_EVENT_RE = re.compile(
+    r"\b(?:lập\s+hồ\s+sơ|nộp\s+(?:hồ\s+sơ|đơn)|làm\s+đơn|ký\s+(?:hợp\s+đồng|giấy)|"
+    r"công\s+chứng|xác\s+nhận|ban\s+hành|hết\s+hiệu\s+lực|hiệu\s+lực|hẹn\s+trả|"
+    r"ngày\s+làm\s+đơn)\b",
+    flags=re.IGNORECASE,
+)
+_BEFORE_YEAR_RE = re.compile(r"(?:từ\s+)?trước\s+năm\s*(\d{4})", flags=re.IGNORECASE)
+_DATE_TOKEN = r"(?:\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})"
+_STABLE_START_DATE_PATTERNS = (
+    re.compile(
+        r"(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
+        r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?|bắt đầu(?:\s+sử dụng)?)"
+        r"[^.;\n]{0,80}?(?:từ|kể\s+từ|vào)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")",
+        flags=re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:bắt đầu\s+)?(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"canh tác|trồng trọt|làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\s+"
+        r"(?:vào\s+)?ngày\s+(?P<date>" + _DATE_TOKEN + r")",
+        flags=re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:từ|kể\s+từ)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")"
+        r"[^.;\n]{0,60}?(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"canh tác|làm nhà(?:\s+ở)?|ở\s+ổn định)",
+        flags=re.IGNORECASE,
+    ),
+)
+
+
+def _sentence_around(text: str, start: int, end: int) -> str:
+    left = max(text.rfind(sep, 0, start) for sep in ".;\n") + 1
+    right_candidates = [idx for idx in (text.find(sep, end) for sep in ".;\n") if idx >= 0]
+    right = min(right_candidates) if right_candidates else len(text)
+    return text[left:right].strip()
+
+
+def _extract_stable_use_constraints(text: str) -> Dict[str, Any]:
+    """Extract only source-backed stable-use start constraints from situation/question text."""
+    text = text or ""
+    start_entries: List[Tuple[str, str]] = []
+    for pattern in _STABLE_START_DATE_PATTERNS:
+        for match in pattern.finditer(text):
+            snippet = match.group(0).strip()
+            if _NON_START_USE_EVENT_RE.search(snippet):
+                continue
+            dates = _extract_all_dates(match.group("date"))
+            if dates:
+                start_entries.append((dates[0][0], snippet))
+    start_dates = list(dict.fromkeys(iso for iso, _ in start_entries))
+    before_entries: List[Tuple[int, str]] = []
+    for match in _BEFORE_YEAR_RE.finditer(text):
+        sentence = _sentence_around(text, match.start(), match.end())
+        if not _STABLE_USE_CUE_RE.search(sentence):
+            continue
+        before_entries.append((int(match.group(1)), sentence))
+    before_years = list(dict.fromkeys(year for year, _ in before_entries))
+    return {
+        "start_on": start_dates[0] if len(start_dates) == 1 else None,
+        "start_ambiguous": len(start_dates) > 1,
+        "start_sources": [snippet for _, snippet in start_entries],
+        "before_year": before_years[0] if len(before_years) == 1 else None,
+        "before_ambiguous": len(before_years) > 1,
+        "before_sources": [snippet for _, snippet in before_entries],
+    }
+
+
+def _normalize_certificate_use_facts(
+    facts: Dict[str, Any],
+    source_text: str,
+) -> List[Dict[str, Any]]:
+    """Align certificate stable-use facts with source text and keep an auditable note."""
+    extracted = _extract_stable_use_constraints(source_text)
+    src_start = extracted["start_on"]
+    src_before = extracted["before_year"]
+    notes: List[Dict[str, Any]] = []
+
+    model_start = facts.get("stable_use_start_on")
+    if src_start is not None:
+        if model_start != src_start:
+            facts["stable_use_start_on"] = src_start
+            notes.append({
+                "field": "stable_use_start_on",
+                "action": "restored_from_source" if model_start is None else "corrected_to_source_date",
+                "source": "situation/question text",
+                "source_text": extracted["start_sources"][0],
+                "reason": "Chỉ giữ ngày bắt đầu sử dụng ổn định được nêu rõ trong đề.",
+            })
+    elif model_start is not None:
+        del facts["stable_use_start_on"]
+        notes.append({
+            "field": "stable_use_start_on",
+            "action": "removed_unsourced_date",
+            "source": "situation/question text",
+            "source_text": extracted["start_sources"][0] if extracted["start_sources"] else "",
+            "reason": (
+                "Đề nêu nhiều mốc bắt đầu sử dụng khác nhau; không tự chọn một mốc."
+                if extracted["start_ambiguous"]
+                else "Đề không nêu ngày bắt đầu sử dụng ổn định cụ thể; không dùng ngày suy ra, ngày lập hồ sơ hay ngày so sánh."
+            ),
+        })
+
+    model_before = facts.get("stable_use_started_before_year")
+    if src_before is not None:
+        if model_before != src_before:
+            facts["stable_use_started_before_year"] = src_before
+            notes.append({
+                "field": "stable_use_started_before_year",
+                "action": "restored_from_source" if model_before is None else "corrected_to_source_year",
+                "source": "situation/question text",
+                "source_text": extracted["before_sources"][0],
+                "reason": "Đề chỉ nêu giới hạn trước năm N; giữ dạng giới hạn năm thay vì ngày cụ thể.",
+            })
+    elif model_before is not None:
+        del facts["stable_use_started_before_year"]
+        notes.append({
+            "field": "stable_use_started_before_year",
+            "action": "removed_unsourced_year_bound",
+            "source": "situation/question text",
+            "source_text": extracted["before_sources"][0] if extracted["before_sources"] else "",
+            "reason": (
+                "Đề nêu nhiều giới hạn năm khác nhau; không tự chọn một giới hạn."
+                if extracted["before_ambiguous"]
+                else "Đề không nêu giới hạn 'trước năm N' cho việc bắt đầu sử dụng ổn định."
+            ),
+        })
+    return notes
 
 
 def _resolve_sanction_scope(question: str) -> Tuple[Optional[str], Optional[str]]:
@@ -652,11 +787,10 @@ def rule_based_route(
                 facts["exchange_document_year"] = int(year_match.group(1))
         elif "không có giấy tờ" in full_low:
             facts["has_land_rights_documents"] = False
-            exact_start = _find_date_near(full_text, r"sử dụng (?:ổn định )?(?:từ )?ngày")
-            facts["stable_use_start_on"] = exact_start
-            before_match = re.search(r"trước năm\s*(\d{4})", full_low)
-            if before_match:
-                facts["stable_use_started_before_year"] = int(before_match.group(1))
+            use_constraints = _extract_stable_use_constraints(full_text)
+            facts["stable_use_start_on"] = use_constraints["start_on"]
+            if use_constraints["before_year"] is not None:
+                facts["stable_use_started_before_year"] = use_constraints["before_year"]
         payload["facts"] = facts
         version_id = _detect_law_version_in_question(question)
         if version_id:
@@ -717,6 +851,7 @@ def _normalize_routed_payload(
     case_id: str,
     question: str,
     situation: str = "",
+    normalization_notes: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Ensure the routed payload strictly satisfies S04 envelope requirements."""
     intent = raw.get("intent")
@@ -760,6 +895,16 @@ def _normalize_routed_payload(
             facts["sanction_scope"] = scope
         if scope == "classification" and as_of:
             outer_as_of = as_of
+
+    if intent == "certificate" and (
+        facts.get("has_land_rights_documents") is False
+        or "stable_use_start_on" in raw_facts
+        or "stable_use_started_before_year" in raw_facts
+    ):
+        source_text = f"{situation}\n{question}".strip()
+        notes = _normalize_certificate_use_facts(facts, source_text)
+        if normalization_notes is not None:
+            normalization_notes.extend(notes)
 
     payload: Dict[str, Any] = {
         "case_id": case_id,
@@ -817,8 +962,13 @@ def classify_and_extract(
                 temperature=0.0,
             )
             raw_intent = raw.get("intent")
+            fact_notes: List[Dict[str, Any]] = []
             payload = _normalize_routed_payload(
-                raw, case_id=case_id, question=question, situation=situation
+                raw,
+                case_id=case_id,
+                question=question,
+                situation=situation,
+                normalization_notes=fact_notes,
             )
             return {
                 "payload": payload,
@@ -829,6 +979,7 @@ def classify_and_extract(
                 "intent_normalization_reason": _intent_normalization_reason(
                     raw_intent, payload.get("intent"), question, situation
                 ),
+                "fact_normalization": fact_notes,
                 "missing_fact_hints": raw.get("missing_fact_hints", []),
                 "reasoning": raw.get("reasoning", ""),
                 "error": None,
@@ -842,6 +993,7 @@ def classify_and_extract(
                     "intent_original": None,
                     "intent_final": None,
                     "intent_normalization_reason": None,
+                    "fact_normalization": [],
                     "missing_fact_hints": [],
                     "reasoning": "",
                     "error": str(exc),
@@ -854,6 +1006,7 @@ def classify_and_extract(
                 "intent_original": fallback_payload.get("intent"),
                 "intent_final": fallback_payload.get("intent"),
                 "intent_normalization_reason": None,
+                "fact_normalization": [],
                 "missing_fact_hints": [],
                 "reasoning": f"LLM router fallback due to: {exc}",
                 "error": str(exc),
@@ -867,6 +1020,7 @@ def classify_and_extract(
         "intent_original": payload.get("intent"),
         "intent_final": payload.get("intent"),
         "intent_normalization_reason": None,
+        "fact_normalization": [],
         "missing_fact_hints": [],
         "reasoning": "Deterministic rule-based routing.",
         "error": None,
