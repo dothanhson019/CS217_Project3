@@ -17,6 +17,8 @@ VALID_INTENTS = (
     "compare",
     "limit",
     "sanction",
+    "parcel_split_area",
+    "annual_land_use_plan",
     "out_of_scope",
 )
 
@@ -93,8 +95,16 @@ ROUTER_JSON_SCHEMA: Dict[str, Any] = {
                 "accepted_before_transition": {"type": ["boolean", "null"]},
                 "promised_result_on": {"type": ["string", "null"]},
                 "transition_date": {"type": ["string", "null"]},
+                "transition_topic": {
+                    "type": ["string", "null"],
+                    "enum": ["pending_application", "signed_uncollected", None],
+                },
                 "issued_at_transition": {"type": ["boolean", "null"]},
                 "requests_law_2024": {"type": ["boolean", "null"]},
+                "question_covers_both_branches": {"type": ["boolean", "null"]},
+                "certificate_signed_before_transition": {"type": ["boolean", "null"]},
+                "original_received_before_transition": {"type": ["boolean", "null"]},
+                "collection_notice_before_transition": {"type": ["boolean", "null"]},
                 "application_type": {
                     "type": ["string", "null"],
                     "enum": ["land_registration", "asset_registration", "certificate_issuance", None],
@@ -102,19 +112,50 @@ ROUTER_JSON_SCHEMA: Dict[str, Any] = {
                 "has_certificate": {"type": ["boolean", "null"]},
                 "transaction": {
                     "type": ["string", "null"],
-                    "enum": ["transfer", "gift", "inheritance", None],
+                    "enum": [
+                        "transfer",
+                        "gift",
+                        "inheritance",
+                        "exchange_agricultural_land_use_rights",
+                        "sublease",
+                        "capital_contribution",
+                        None,
+                    ],
                 },
                 "land_in_use": {"type": ["boolean", "null"]},
                 "land_registered": {"type": ["boolean", "null"]},
                 "certificate_topic": {
                     "type": ["string", "null"],
-                    "enum": ["exchange_document_conditions", None],
+                    "enum": [
+                        "exchange_document_conditions",
+                        "stable_use_period",
+                        "document_in_previous_holder_name",
+                        "court_settlement_decision",
+                        "house_liquidation_document",
+                        "spouse_names",
+                        "financial_condition",
+                        "existing_certificate_validity",
+                        None,
+                    ],
                 },
                 "exchange_document_year": {"type": ["integer", "null"]},
                 "has_land_rights_documents": {"type": ["boolean", "null"]},
                 "stable_use_start_on": {"type": ["string", "null"]},
                 "stable_use_started_before_year": {"type": ["integer", "null"]},
                 "inheritance_procedure_on": {"type": ["string", "null"]},
+                "comparison_topic": {
+                    "type": ["string", "null"],
+                    "enum": [
+                        "gift_registration",
+                        "inheritance_deadline",
+                        "contribution_deadline",
+                        "asset_registration",
+                        "measured_area",
+                        "rice_transfer",
+                        "transfer_duration",
+                        None,
+                    ],
+                },
                 "province": {"type": ["string", "null"]},
                 "region": {
                     "type": ["string", "null"],
@@ -122,13 +163,40 @@ ROUTER_JSON_SCHEMA: Dict[str, Any] = {
                 },
                 "land_type": {
                     "type": ["string", "null"],
-                    "enum": ["rice", "specialized_rice", "annual_crops", None],
+                    "enum": [
+                        "rice",
+                        "specialized_rice",
+                        "annual_crops",
+                        "other_annual_crop",
+                        "perennial_crop",
+                        "protection_forest",
+                        "aquaculture",
+                        None,
+                    ],
                 },
                 "directly_produces_agriculture": {"type": ["boolean", "null"]},
                 "gift_on": {"type": ["string", "null"]},
                 "transfer_on": {"type": ["string", "null"]},
                 "unregistered_through_on": {"type": ["string", "null"]},
                 "sanction_decision_on": {"type": ["string", "null"]},
+                "sanction_scope": {
+                    "type": ["string", "null"],
+                    "enum": ["classification", "historical_enforcement", None],
+                    "description": "classification: điều khoản tại mốc quan sát; historical_enforcement: đối chiếu quyết định đã ban hành.",
+                },
+                "conduct": {"type": ["string", "null"]},
+                "land_location": {"type": ["string", "null"]},
+                "as_of": {"type": ["string", "null"]},
+                "parcel_area_m2": {"type": ["number", "null"]},
+                "planned_split_area_m2": {"type": ["number", "null"]},
+                "remaining_area_m2": {"type": ["number", "null"]},
+                "remaining_land_use_unchanged": {"type": ["boolean", "null"]},
+                "ordinary_minimum_area_rule_assumed": {"type": ["boolean", "null"]},
+                "planned_building_area_m2": {"type": ["number", "null"]},
+                "planned_building_area_subject_to_annual_recovery_or_conversion": {
+                    "type": ["boolean", "null"]
+                },
+                "plan_year": {"type": ["integer", "null"]},
             },
         },
         "missing_fact_hints": {
@@ -165,9 +233,16 @@ Các nhánh `intent`:
    - `facts`: `province` (tên tỉnh/TP), `region` ("southeast"|"mekong_delta"|"other"|null), `land_type` ("rice"|"specialized_rice"|"annual_crops"|null), `directly_produces_agriculture` (boolean|null).
    - Trích xuất `legal_version_id` hoặc `legal_as_of`.
 6. `sanction`: Hỏi điều khoản xử phạt vi phạm hành chính trong lĩnh vực đất đai.
-   - Nếu là hành vi không đăng ký biến động sau tặng cho/chuyển nhượng: `transaction` ("gift"|"transfer"), `has_certificate` (true), `gift_on` hoặc `transfer_on` (YYYY-MM-DD|null), `unregistered_through_on` (YYYY-MM-DD|null), `sanction_decision_on` (YYYY-MM-DD|null).
+   - Nếu là hành vi không đăng ký biến động sau tặng cho/chuyển nhượng: `transaction` ("gift"|"transfer"), `has_certificate` (true), `gift_on` hoặc `transfer_on` (YYYY-MM-DD|null), `unregistered_through_on` (YYYY-MM-DD|null).
+   - `sanction_scope`: `classification` khi hỏi điều khoản tại mốc quan sát (ví dụ "với các mốc trên, hành vi thuộc điều khoản nào"); `historical_enforcement` khi hỏi về quyết định xử phạt đã ban hành. Nếu không rõ, đặt `null` để hỏi lại. Chỉ điền `sanction_decision_on` khi đề nêu ngày ban hành quyết định; không lấy từ metadata.
    - Nếu là hành vi vi phạm khác (ví dụ tự ý chuyển mục đích đất trồng lúa): vẫn chọn `sanction` nhưng KHÔNG gán `transaction` thành gift/transfer.
-7. `out_of_scope`: Câu hỏi hoàn toàn ngoài các lĩnh vực trên.
+7. `parcel_split_area`: Hỏi diện tích tối thiểu của phần còn lại sau khi tách thửa (đất trồng cây lâu năm, cây hằng năm...).
+   - `facts`: `land_location`, `land_type`, `parcel_area_m2`, `planned_split_area_m2`, `remaining_area_m2`, `remaining_land_use_unchanged`, `ordinary_minimum_area_rule_assumed`.
+   - Nếu đề nêu ngày xét thì điền `legal_as_of` ở cấp ngoài; không lấy ngày giao dịch thay cho ngày xét.
+8. `annual_land_use_plan`: Hỏi kế hoạch sử dụng đất hằng năm có hạn chế xây dựng nhà mới / thu hồi / chuyển mục đích hay không.
+   - `facts`: `planned_building_area_m2`, `planned_building_area_subject_to_annual_recovery_or_conversion`, `plan_year`.
+   - Không tự điền mốc xét hoặc kết quả đối chiếu kế hoạch.
+9. `out_of_scope`: Câu hỏi hoàn toàn ngoài các lĩnh vực trên.
 
 NGUYÊN TẮC BẮT BUỘC:
 - KHÔNG tự bịa ngày tháng hoặc giá trị Boolean không có trong văn bản. Nếu không rõ, đặt `null`.
@@ -310,7 +385,7 @@ def rule_based_route(
         ):
             accepted_on = None
 
-        issued = False
+        issued: Optional[bool] = None
         if re.search(r"đã được cấp giấy chứng nhận|đã cấp giấy chứng nhận", sit_low):
             issued = True
         if re.search(r"chưa được cấp giấy|chưa cấp giấy|vẫn chưa được cấp", full_low):
@@ -362,12 +437,50 @@ def rule_based_route(
                 facts["unregistered_through_on"] = unreg_date
             elif len(all_dates) >= 2:
                 facts["unregistered_through_on"] = all_dates[1][0]
+            # Purpose is read from the question, not the case_id. A decision date only counts
+            # when the text asks about an issued decision (historical_enforcement).
             if decision_date:
                 facts["sanction_decision_on"] = decision_date
+            if re.search(r"quyết định (?:xử phạt )?(?:đã )?(?:ban hành|áp dụng)|đối chiếu quyết định", q_low):
+                facts["sanction_scope"] = "historical_enforcement"
+            elif decision_date:
+                facts["sanction_scope"] = "historical_enforcement"
+            else:
+                facts["sanction_scope"] = "classification"
         else:
             # Other administrative violation (e.g., illegal land-use conversion in PILOT-12)
             facts["violation_type"] = "other_land_violation"
+            facts["sanction_scope"] = "classification"
         payload["facts"] = facts
+        return payload
+
+    # 3b. Parcel split minimum area (diện tích tối thiểu phần còn lại sau tách thửa)
+    if "tách thửa" in full_low or (
+        "tách" in full_low and ("diện tích tối thiểu" in full_low or "diện tích còn lại" in full_low)
+    ) or "phần còn lại có đạt diện tích tối thiểu" in full_low:
+        payload["intent"] = "parcel_split_area"
+        facts = {}
+        if "cây lâu năm" in full_low:
+            facts["land_type"] = "perennial_crop"
+        elif "cây hằng năm" in full_low or "cây hàng năm" in full_low:
+            facts["land_type"] = "annual_crops"
+        elif "trồng lúa" in full_low:
+            facts["land_type"] = "rice"
+        as_of = _find_date_near(full_text, r"ngày|tại ngày|tính đến")
+        if as_of:
+            payload["legal_as_of"] = as_of
+        payload["facts"] = facts
+        return payload
+
+    # 3c. Annual land use plan restriction on new construction
+    if "kế hoạch sử dụng đất" in full_low or (
+        "quy hoạch" in full_low and ("xây dựng nhà" in full_low or "xây nhà" in full_low)
+    ):
+        payload["intent"] = "annual_land_use_plan"
+        as_of = _find_date_near(full_text, r"ngày|tại ngày|năm")
+        if as_of:
+            payload["legal_as_of"] = as_of
+        payload["facts"] = {}
         return payload
 
     # 4. Limit (hạn mức giao đất nông nghiệp)
@@ -479,13 +592,13 @@ def _normalize_routed_payload(
         if purposes:
             payload["requested_purposes"] = list(dict.fromkeys(purposes))
 
-    # For transition, ensure required keys exist with null defaults so S04 returns
-    # need_clarification instead of invalid_input when a fact is unknown.
+    # For transition, keep required keys present. issued_at_transition stays None when the
+    # text does not say whether a certificate was issued at the transition date; the pipeline
+    # asks for it instead of inferring False.
     if intent == "transition":
         facts.setdefault("accepted_by_competent_authority_on", None)
         facts.setdefault("transition_date", "2024-08-01")
-        if not isinstance(facts.get("issued_at_transition"), bool):
-            facts["issued_at_transition"] = False
+        facts.setdefault("issued_at_transition", None)
         facts.setdefault("requests_law_2024", None)
         # If exact intake date is missing but promised_result_on is before transition_date,
         # keep accepted_before_transition if LLM set it.
@@ -506,7 +619,6 @@ def classify_and_extract(
 ) -> Dict[str, Any]:
     """T02 entry point: classify intent and extract S04-ready structured facts."""
     user_prompt = (
-        f"case_id: {case_id}\n"
         f"situation: {situation.strip()}\n"
         f"question: {question.strip()}\n"
         "Hãy phân loại intent và trích xuất facts theo đúng schema JSON."

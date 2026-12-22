@@ -30,6 +30,7 @@ class LegalRAGPipeline:
         llm_client: Optional[BaseLLMClient] = None,
         use_llm: Optional[bool] = None,
         auto_build_lexical: bool = False,
+        retrieval_backend: Optional[str] = None,
     ) -> None:
         self.config = load_config(config_path)
         self.project_root = (
@@ -40,6 +41,7 @@ class LegalRAGPipeline:
             config_path=config_path,
             project_root=self.project_root,
             auto_build_lexical=auto_build_lexical,
+            retrieval_backend=retrieval_backend,
         )
         self.corpus = self.retriever.corpus
         self.llm_client = llm_client if llm_client is not None else build_llm_client(self.config)
@@ -222,7 +224,7 @@ class LegalRAGPipeline:
                     "conclusion": None,
                     "answer_text": f"Lỗi gọi mô hình phân loại: {routed.get('error')}",
                     "citations": [],
-                    "citation_check": {"valid_cited_ids": [], "invalid_cited_ids": [], "all_valid": True},
+                    "citation_check": {"valid_cited_ids": [], "invalid_cited_ids": [], "all_valid": True, "missing_citations": False},
                     "synthesis_source": "router_error",
                     "model": routed.get("model"),
                     "error": routed.get("error"),
@@ -232,7 +234,21 @@ class LegalRAGPipeline:
             )
 
         payload = routed["payload"]
-        legal_result = resolve_case(payload, project_root=self.project_root)
+        facts = payload.get("facts") or {}
+        if payload.get("intent") == "transition" and not isinstance(facts.get("issued_at_transition"), bool):
+            # S04 requires a Boolean here; keep the unknown state and ask instead of inferring False.
+            legal_result = {
+                "state": "need_clarification",
+                "conclusion": None,
+                "reason": "Cần xác định Giấy chứng nhận đã được cấp tại mốc chuyển tiếp hay chưa.",
+                "applicable_versions": {"procedure": None, "authority": None},
+                "evidence_ids": [],
+                "missing_facts": ["issued_at_transition"],
+                "clarifying_question": "Tại ngày 01/08/2024, hồ sơ này đã được cấp Giấy chứng nhận chưa?",
+                "trace": [],
+            }
+        else:
+            legal_result = resolve_case(payload, project_root=self.project_root)
 
         extra_versions: Optional[List[str]] = None
         if payload.get("legal_version_id"):
@@ -334,7 +350,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--lexical-only",
         action="store_true",
-        help="Auto-build in-memory lexical index if index_dir does not exist.",
+        help="Auto-build in-memory lexical index if index_dir does not exist and select lexical retrieval.",
+    )
+    parser.add_argument(
+        "--retrieval-backend",
+        choices=["lexical", "hybrid"],
+        default=None,
+        help="Explicit retrieval backend for an existing index (default: config backend).",
     )
     args = parser.parse_args(argv)
 
@@ -344,6 +366,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         index_dir=args.index_dir,
         use_llm=False if args.no_llm else None,
         auto_build_lexical=args.lexical_only,
+        retrieval_backend=args.retrieval_backend or ("lexical" if args.lexical_only else None),
     )
 
     if args.jsonl:

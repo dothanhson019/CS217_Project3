@@ -13,6 +13,51 @@ from .corpus import DEFAULT_CONFIG_PATH, PROJECT_ROOT, LegalCorpus, load_config,
 from .index import ClauseIndex, DenseEncoder, build_index, load_index
 
 
+class IndexValidationError(ValueError):
+    """Raised when a loaded index does not match the current legal corpus or its own manifest."""
+
+
+def validate_index(index: ClauseIndex, corpus: LegalCorpus, *, index_dir: Optional[Path] = None) -> None:
+    """Fail fast before retrieval when the index is stale, partial, or internally inconsistent."""
+    manifest = index.manifest
+    records = index.records
+    corpus_ids = [c["clause_id"] for c in corpus.clauses]
+    record_ids = [r.get("clause_id") for r in records]
+    manifest_ids = manifest.get("clause_ids")
+    where = str(index_dir) if index_dir is not None else "<in-memory index>"
+    rebuild = "Rebuild with: python -B -m rag.index --config rag/configs/default.json --output-dir <dir>"
+
+    def fail(detail: str, expected: Any, actual: Any) -> None:
+        raise IndexValidationError(
+            f"Index mismatch at {where}: {detail} (expected {expected!r}, actual {actual!r}). {rebuild}"
+        )
+
+    if manifest.get("corpus_sha256") != corpus.clauses_sha256:
+        fail("manifest.corpus_sha256 differs from current corpus", corpus.clauses_sha256, manifest.get("corpus_sha256"))
+    if manifest.get("clause_count") != len(corpus_ids):
+        fail("manifest.clause_count differs from corpus", len(corpus_ids), manifest.get("clause_count"))
+    if len(records) != len(corpus_ids):
+        fail("records count differs from corpus", len(corpus_ids), len(records))
+    if len(set(record_ids)) != len(record_ids):
+        fail("duplicate clause_id in records", len(record_ids), len(set(record_ids)))
+    if manifest_ids != record_ids:
+        fail("manifest.clause_ids order differs from records", manifest_ids, record_ids)
+    if record_ids != corpus_ids:
+        fail("records clause_id order differs from corpus", corpus_ids, record_ids)
+    for name, bm25 in (("exact", index.bm25_exact), ("folded", index.bm25_folded)):
+        if bm25.doc_count != len(corpus_ids):
+            fail(f"bm25.{name}.doc_count differs from corpus", len(corpus_ids), bm25.doc_count)
+    backend = manifest.get("backend")
+    if backend == "hybrid" and index.embeddings is None:
+        fail("hybrid index has no embeddings", "embeddings.npy", None)
+    if index.embeddings is not None:
+        if index.embeddings.ndim != 2 or index.embeddings.shape[0] != len(corpus_ids):
+            fail("embedding rows differ from corpus", len(corpus_ids), index.embeddings.shape)
+        expected_dim = manifest.get("embedding_dim")
+        if expected_dim is not None and index.embeddings.shape[1] != int(expected_dim):
+            fail("embedding dimension differs from manifest", expected_dim, index.embeddings.shape[1])
+
+
 def _min_max_normalize(values: np.ndarray) -> np.ndarray:
     if values.size == 0:
         return values
@@ -41,12 +86,14 @@ class ClauseRetriever:
         project_root: Optional[str | Path] = None,
         encoder: Optional[DenseEncoder] = None,
         auto_build_lexical: bool = False,
+        retrieval_backend: Optional[str] = None,
     ) -> None:
         self.config = load_config(config_path)
         self.project_root = (
             Path(project_root).resolve() if project_root is not None else PROJECT_ROOT
         )
         self.corpus: LegalCorpus = load_corpus(project_root=self.project_root, config=self.config)
+        loaded_dir: Optional[Path] = None
 
         if index is not None:
             self.index = index
@@ -57,6 +104,7 @@ class ClauseRetriever:
             target_dir = Path(index_dir) if index_dir is not None else default_dir
             if (target_dir / "manifest.json").is_file():
                 self.index = load_index(target_dir)
+                loaded_dir = target_dir
             elif auto_build_lexical:
                 self.index = build_index(
                     config_path=config_path,
@@ -70,6 +118,16 @@ class ClauseRetriever:
                     project_root=self.project_root,
                     output_dir=target_dir,
                     save=True,
+                )
+
+        validate_index(self.index, self.corpus, index_dir=loaded_dir)
+        if loaded_dir is not None:
+            requested = retrieval_backend or self.config["index"].get("backend", "hybrid")
+            actual = self.index.manifest.get("backend")
+            if requested == "hybrid" and actual != "hybrid":
+                raise IndexValidationError(
+                    f"Hybrid retrieval requested but index at {loaded_dir} is {actual!r}. "
+                    "Pass lexical explicitly or rebuild the hybrid index."
                 )
 
         self._encoder = encoder
@@ -169,14 +227,17 @@ class ClauseRetriever:
 
         # Build lookup for pinned clauses (always retained per contracts/io_schema.md)
         record_idx_by_id = {rec["clause_id"]: i for i, rec in enumerate(self.index.records)}
+        missing_pinned = [cid for cid in pinned_ids if cid not in record_idx_by_id]
+        if missing_pinned:
+            raise IndexValidationError(
+                f"Pinned evidence IDs missing from index: {missing_pinned}"
+            )
 
         hits: List[Dict[str, Any]] = []
         included: set[str] = set()
 
         for cid in pinned_ids:
-            idx = record_idx_by_id.get(cid)
-            if idx is None:
-                continue
+            idx = record_idx_by_id[cid]
             rec = self.index.records[idx]
             hits.append(
                 self._format_hit(
@@ -326,12 +387,14 @@ def retrieve_clauses(
     index_dir: Optional[str | Path] = None,
     config_path: Optional[str | Path] = None,
     project_root: Optional[str | Path] = None,
+    retrieval_backend: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """Shared T03 retrieval entry point for V02 Basic RAG and downstream callers."""
     retriever = ClauseRetriever(
         index_dir=index_dir,
         config_path=config_path,
         project_root=project_root,
+        retrieval_backend=retrieval_backend,
     )
     return retriever.retrieve(
         query,

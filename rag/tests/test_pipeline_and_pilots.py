@@ -78,13 +78,6 @@ class PipelineAndPilotTests(unittest.TestCase):
                 case_id=cid,
             )
 
-            # PILOT-11's raw text omits sanction_decision_on (2026-04-17 is in situation_source metadata, not text),
-            # so end-to-end without hidden metadata legitimately asks for sanction_decision_on.
-            if cid == "PILOT-11":
-                self.assertEqual(out["state"], "need_clarification", cid)
-                self.assertIn("sanction_decision_on", out["missing_facts"])
-                continue
-
             self.assertEqual(out["state"], exp["state"], f"{cid}: {out}")
             self.assertEqual(out["applicable_versions"], exp["applicable_versions"], cid)
             self.assertEqual(set(out["evidence_ids"]), set(exp["evidence_ids"]), cid)
@@ -99,18 +92,130 @@ class PipelineAndPilotTests(unittest.TestCase):
                     self.assertTrue(cit["verbatim_text"], cid)
                     self.assertTrue(cit["openable_url"], cid)
 
-    def test_pilot_11_with_decision_date_stated_in_situation(self) -> None:
+    def test_pilot_11_uses_observation_classification(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
+        out = self.pipeline.run(
+            situation=case["situation"],
+            question=case["question"],
+            case_id="RENAMED-CASE",
+        )
+        self.assertEqual(out["state"], "answer")
+        self.assertEqual(out["missing_facts"], [])
+        self.assertEqual(
+            set(out["evidence_ids"]),
+            {"L24-D133-K1-a", "L24-D133-K3", "ND123_2024-D16-K2", "ND123_2024-D34-K1"},
+        )
+        step_ids = [step["step_id"] for step in out["trace"]]
+        self.assertIn("select_sanction_at_observation", step_ids)
+        self.assertNotIn("select_sanction_at_decision", step_ids)
+
+    def test_pilot_11_with_decision_question_uses_enforcement_date(self) -> None:
         case = next(c for c in self.pilots if c["case_id"] == "PILOT-11")
         situation_with_date = (
             case["situation"] + " Ngày 17/04/2026, cơ quan ban hành quyết định xử phạt."
         )
+        question = "Quyết định xử phạt đã ban hành áp dụng điều khoản nào?"
         out = self.pipeline.run(
             situation=situation_with_date,
-            question=case["question"],
-            case_id="PILOT-11",
+            question=question,
+            case_id="PILOT-11-DECISION",
         )
         self.assertEqual(out["state"], "answer")
-        self.assertEqual(set(out["evidence_ids"]), set(case["expected"]["evidence_ids"]))
+        self.assertEqual(
+            set(out["evidence_ids"]),
+            {"L24-D133-K1-a", "L24-D133-K3", "ND123_2024-D16-K2", "ND123_2024-D34-K1"},
+        )
+        step_ids = [step["step_id"] for step in out["trace"]]
+        self.assertIn("select_sanction_at_decision", step_ids)
+
+    def test_transition_unknown_issued_at_transition_asks_instead_of_false(self) -> None:
+        out = self.pipeline.run(
+            situation="Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 05/06/2024.",
+            question="Theo quy định chuyển tiếp, thẩm quyền cấp Giấy chứng nhận thuộc luật nào?",
+            case_id="TECH-UNKNOWN-ISSUED",
+        )
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["missing_facts"], ["issued_at_transition"])
+        self.assertIsNone(out["rag_trace"]["router"]["payload"]["facts"]["issued_at_transition"])
+
+    def test_transition_known_issued_at_transition_reaches_s04(self) -> None:
+        for phrase, expected in (
+            ("đến 01/08/2024 vẫn chưa được cấp giấy", False),
+            ("đã được cấp Giấy chứng nhận ngày 01/07/2024", True),
+        ):
+            out = self.pipeline.run(
+                situation=f"Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 05/06/2024; {phrase}.",
+                question="Theo quy định chuyển tiếp, thẩm quyền cấp Giấy chứng nhận thuộc luật nào?",
+                case_id="TECH-KNOWN-ISSUED",
+            )
+            self.assertEqual(
+                out["rag_trace"]["router"]["payload"]["facts"]["issued_at_transition"], expected
+            )
+            self.assertNotEqual(out["state"], "error")
+
+    def test_new_dated_intents_routed_and_ask_missing_facts(self) -> None:
+        cases = [
+            (
+                "Muốn tách đất trồng cây lâu năm để cho con. Ngày 15/10/2026, phần còn lại có đạt diện tích tối thiểu không?",
+                "parcel_split_area",
+            ),
+            (
+                "Dự kiến xây nhà trên đất có quy hoạch. Kế hoạch sử dụng đất hằng năm có hạn chế xây dựng nhà mới không?",
+                "annual_land_use_plan",
+            ),
+        ]
+        for question, expected_intent in cases:
+            out = self.pipeline.run(situation="", question=question, case_id="TECH-DATED")
+            self.assertEqual(out["rag_trace"]["router"]["intent"], expected_intent)
+            self.assertEqual(out["state"], "need_clarification", out)
+            self.assertTrue(out["missing_facts"], out)
+
+    def test_router_keeps_unknown_issued_at_transition(self) -> None:
+        from rag.router import _normalize_routed_payload, rule_based_route
+
+        q = "Theo quy định chuyển tiếp, thẩm quyền cấp Giấy chứng nhận thuộc luật nào?"
+        missing = rule_based_route("Cơ quan có thẩm quyền đã tiếp nhận hồ sơ ngày 05/06/2024.", q)
+        self.assertIsNone(missing["facts"]["issued_at_transition"])
+        false_case = rule_based_route(
+            "Hồ sơ được tiếp nhận ngày 05/06/2024, đến 01/08/2024 vẫn chưa được cấp giấy.", q
+        )
+        self.assertIs(false_case["facts"]["issued_at_transition"], False)
+        true_case = rule_based_route(
+            "Hồ sơ được tiếp nhận ngày 05/06/2024, đã được cấp Giấy chứng nhận ngày 01/07/2024.", q
+        )
+        self.assertIs(true_case["facts"]["issued_at_transition"], True)
+        normalized = _normalize_routed_payload(
+            {"intent": "transition", "facts": {}}, case_id="X", question=q
+        )
+        self.assertIsNone(normalized["facts"]["issued_at_transition"])
+
+    def test_router_prompt_does_not_include_case_id(self) -> None:
+        prompts: list[str] = []
+
+        class _CaptureLLM(BaseLLMClient):
+            model = "mock-gemini"
+
+            def generate_text(self, **kwargs) -> str:
+                return ""
+
+            def generate_json(self, *, user_prompt: str, **kwargs) -> Dict[str, Any]:
+                prompts.append(user_prompt)
+                return {"intent": "out_of_scope", "facts": {}}
+
+        llm = _CaptureLLM()
+        from rag.router import classify_and_extract
+
+        for cid in ("PILOT-01", "PILOT-12"):
+            classify_and_extract(
+                "Cùng một tình huống.",
+                "Cùng một câu hỏi?",
+                case_id=cid,
+                llm_client=llm,
+                use_llm=True,
+            )
+        self.assertEqual(prompts[0], prompts[1])
+        self.assertNotIn("PILOT-01", prompts[0])
+        self.assertNotIn("PILOT-12", prompts[1])
 
     def test_t06_retrieval_recall_on_pilots(self) -> None:
         """Verify T03 retriever surfaces expected clauses in top-5 for pilots with evidence."""
@@ -165,6 +270,37 @@ class PipelineAndPilotTests(unittest.TestCase):
         self.assertEqual(res["valid_cited_ids"], ["L24-D133-K1-a"])
         self.assertEqual(res["invalid_cited_ids"], ["FAKE-99"])
         self.assertFalse(res["all_valid"])
+
+    def test_verify_citations_splits_groups_and_flags_missing(self) -> None:
+        mixed = verify_citations(
+            "Theo [L24-D176-K1-a, BAD-ID].", ["L24-D176-K1-a"]
+        )
+        self.assertEqual(mixed["valid_cited_ids"], ["L24-D176-K1-a"])
+        self.assertEqual(mixed["invalid_cited_ids"], ["BAD-ID"])
+        self.assertFalse(mixed["all_valid"])
+
+        both_valid = verify_citations("[L24-D176-K1-a, L24-D176-K1-b]", ["L24-D176-K1-a", "L24-D176-K1-b"])
+        self.assertEqual(both_valid["invalid_cited_ids"], [])
+        self.assertTrue(both_valid["all_valid"])
+
+        missing = verify_citations("Câu trả lời không có trích dẫn.", ["L24-D176-K1-a"])
+        self.assertTrue(missing["missing_citations"])
+        self.assertTrue(missing["all_valid"])
+
+    def test_llm_answer_without_citations_falls_back_to_template(self) -> None:
+        no_cite_llm = _MockLLMClient(text_reply="Bạn được miễn toàn bộ nghĩa vụ.")
+        pipe = LegalRAGPipeline(
+            project_root=PROJECT_ROOT,
+            retriever=self.retriever,
+            llm_client=no_cite_llm,
+            use_llm=True,
+        )
+        sample = json.loads(
+            (PROJECT_ROOT / "contracts/examples/SIM-CHUYEN-TIEP-01.json").read_text(encoding="utf-8")
+        )
+        out = pipe.run_structured(sample["variants"][0]["input"])
+        self.assertEqual(out["rag_trace"]["synthesis"]["source"], "template_fallback_invalid_citation")
+        self.assertTrue(out["rag_trace"]["synthesis"]["citation_check"]["missing_citations"])
 
 
 if __name__ == "__main__":

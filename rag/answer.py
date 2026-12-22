@@ -10,7 +10,7 @@ from .llm import BaseLLMClient, LLMServiceError
 
 
 NO_EVIDENCE_CONCLUSION = "Không biết / Không có dữ liệu"
-_BRACKET_CITATION_RE = re.compile(r"\[([A-Za-z0-9_\-]+)\]")
+_BRACKET_GROUP_RE = re.compile(r"\[([^\[\]]+)\]")
 
 SYNTHESIS_SYSTEM_INSTRUCTION = """Bạn là trợ lý pháp lý về Luật Đất đai 2013 và 2024 (CS217).
 
@@ -27,7 +27,12 @@ QUY TẮC BẮT BUỘC:
 
 
 def extract_cited_ids(text: str) -> List[str]:
-    return list(dict.fromkeys(_BRACKET_CITATION_RE.findall(text or "")))
+    ids: List[str] = []
+    for group in _BRACKET_GROUP_RE.findall(text or ""):
+        for token in re.split(r"[,;\s]+", group.strip()):
+            if token:
+                ids.append(token)
+    return list(dict.fromkeys(ids))
 
 
 def verify_citations(text: str, allowed_ids: Sequence[str]) -> Dict[str, Any]:
@@ -39,6 +44,7 @@ def verify_citations(text: str, allowed_ids: Sequence[str]) -> Dict[str, Any]:
         "valid_cited_ids": valid,
         "invalid_cited_ids": invalid,
         "all_valid": len(invalid) == 0,
+        "missing_citations": bool(allowed_set) and len(mentioned) == 0,
     }
 
 
@@ -166,6 +172,7 @@ def synthesize_answer(
                 "valid_cited_ids": [],
                 "invalid_cited_ids": [],
                 "all_valid": True,
+                "missing_citations": False,
             },
             "synthesis_source": "deterministic_guard",
             "model": None,
@@ -183,6 +190,7 @@ def synthesize_answer(
                 "valid_cited_ids": [],
                 "invalid_cited_ids": [],
                 "all_valid": True,
+                "missing_citations": False,
             },
             "synthesis_source": "error_passthrough",
             "model": None,
@@ -206,8 +214,8 @@ def synthesize_answer(
                 temperature=0.0,
             )
             check = verify_citations(answer_text, allowed_ids)
-            if not check["all_valid"] and fallback_to_template:
-                # Reject hallucinated citations and fall back to verified template
+            if (not check["all_valid"] or check["missing_citations"]) and fallback_to_template:
+                # Reject hallucinated or missing citations and fall back to verified template
                 template_text = _template_explanation(legal_result, citations, corpus)
                 return {
                     "state": state,
@@ -217,7 +225,11 @@ def synthesize_answer(
                     "citation_check": check,
                     "synthesis_source": "template_fallback_invalid_citation",
                     "model": getattr(llm_client, "model", None),
-                    "error": f"LLM cited unknown clause IDs: {check['invalid_cited_ids']}",
+                    "error": (
+                        f"LLM cited unknown clause IDs: {check['invalid_cited_ids']}"
+                        if not check["all_valid"]
+                        else "LLM answer had no clause citations"
+                    ),
                 }
             return {
                 "state": state,
@@ -241,6 +253,7 @@ def synthesize_answer(
                         "valid_cited_ids": [],
                         "invalid_cited_ids": [],
                         "all_valid": True,
+                        "missing_citations": False,
                     },
                     "synthesis_source": "llm_error",
                     "model": getattr(llm_client, "model", None),
