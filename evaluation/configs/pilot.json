@@ -1,0 +1,15 @@
+{
+  "config_id": "viet-v01-v04-pilot-v1",
+  "rag_config": "rag/configs/default.json",
+  "top_k": 5,
+  "llm_b": {
+    "provider_env": "EVAL_LLM_B_PROVIDER",
+    "model_env": "EVAL_LLM_B_MODEL",
+    "api_key_env": "EVAL_LLM_B_API_KEY",
+    "base_url_env": "EVAL_LLM_B_BASE_URL",
+    "default_provider": "openai-compatible",
+    "default_base_url": "https://api.openai.com/v1",
+    "timeout_seconds": 120,
+    "max_output_tokens": 2048
+  }
+}

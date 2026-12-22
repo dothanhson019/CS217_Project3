@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hỏi đáp Luật Đất đai · CS217</title>
+  <style>
+    :root { color-scheme: light; --ink: #142d2a; --muted: #485d58; --line: #c5d3ce; --green: #174d42; --paper: #fbfdfb; --wash: #e8f2ed; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #f3f7f4; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 1220px; margin: auto; padding: clamp(24px, 5vw, 66px); }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; border-bottom: 1px solid var(--line); padding-bottom: 22px; }
+    h1 { margin: 0; font: 600 clamp(32px, 6vw, 56px)/1.1 Georgia, serif; letter-spacing: -.035em; }
+    h2 { margin: 0 0 14px; font: 600 26px/1.2 Georgia, serif; }
+    h3 { margin: 0 0 5px; font-size: 16px; }
+    p { margin: 0; }
+    #mode { font-size: 14px; color: var(--muted); }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+    button[aria-pressed="true"] { background: var(--wash); border-color: var(--green); }
+    button[type="submit"] { background: var(--green); color: white; border-color: var(--green); }
+    button:disabled { cursor: wait; opacity: .65; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #287e69; outline-offset: 2px; }
+    .layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+    .panel { padding: clamp(16px, 2.4vw, 27px); border: 1px solid var(--line); border-radius: 10px; background: var(--paper); min-width: 0; }
+    label { display: block; margin: 12px 0 4px; font-weight: 650; }
+    textarea { width: 100%; padding: 10px; border: 1px solid #8ea8a0; border-radius: 6px; background: white; color: var(--ink); resize: vertical; }
+    .submit { margin-top: 12px; }
+    #status { color: var(--muted); }
+    #answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+    aside, #versions, #sources, details { margin-top: 20px; }
+    aside { padding: 12px; border-left: 3px solid var(--green); background: var(--wash); }
+    dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; }
+    dt { font-weight: 650; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    ol { margin: 5px 0 0; padding-left: 22px; }
+    li { margin-bottom: 5px; }
+    a { color: var(--green); }
+    summary { cursor: pointer; }
+    [hidden] { display: none !important; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Hỏi đáp Luật Đất đai</h1>
+      <p id="mode">Đang nạp cấu hình</p>
+    </header>
+    <nav class="choices" id="scenarios" aria-label="Kịch bản demo"></nav>
+    <div class="layout">
+      <form class="panel" id="question-form">
+        <h2>Đặt câu hỏi</h2>
+        <label for="situation">Tình huống</label>
+        <textarea id="situation" rows="7" required maxlength="12000"></textarea>
+        <label for="question">Câu hỏi</label>
+        <textarea id="question" rows="3" required maxlength="4000"></textarea>
+        <div class="submit"><button type="submit" id="submit">Gửi câu hỏi</button></div>
+      </form>
+      <section class="panel" aria-labelledby="result-heading" id="result">
+        <h2 id="result-heading">Kết quả</h2>
+        <p role="status" id="status">Chọn một kịch bản hoặc nhập câu hỏi.</p>
+        <p id="answer" hidden></p>
+        <aside id="clarification" hidden>
+          <h3>Dữ kiện cần làm rõ</h3>
+          <p id="follow-up"></p>
+          <button id="edit" type="button">Bổ sung vào tình huống</button>
+        </aside>
+        <section id="versions" hidden>
+          <h3>Phiên bản áp dụng</h3>
+          <dl></dl>
+        </section>
+        <section id="sources" hidden>
+          <h3>Căn cứ pháp lý</h3>
+          <ol></ol>
+        </section>
+        <details id="trace" hidden>
+          <summary>Vết suy diễn</summary>
+          <ol></ol>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const form = byId("question-form");
+    const situation = byId("situation");
+    const question = byId("question");
+    const status = byId("status");
+    const resultPanels = ["answer", "clarification", "versions", "sources", "trace"];
+    let currentCase = "DEMO-TU-NHAP";
+
+    function clearResult(message) {
+      status.textContent = message;
+      for (const id of resultPanels) byId(id).hidden = true;
+      byId("trace").open = false;
+    }
+
+    function setScenario(item, button) {
+      currentCase = item.case_id;
+      situation.value = item.situation;
+      question.value = item.question;
+      for (const choice of byId("scenarios").children) {
+        choice.setAttribute("aria-pressed", String(choice === button));
+      }
+      clearResult("Gửi câu hỏi để xem kết quả.");
+    }
+
+    function fillList(id, items, render) {
+      const panel = byId(id);
+      const list = panel.querySelector("ol");
+      list.replaceChildren();
+      for (const item of items) {
+        const row = document.createElement("li");
+        render(row, item);
+        list.append(row);
+      }
+      panel.hidden = items.length === 0;
+    }
+
+    function renderSource(row, citation) {
+      const fields = [citation.document_number, citation.article && `Điều ${citation.article}`,
+        citation.clause && `khoản ${citation.clause}`, citation.point && `điểm ${citation.point}`];
+      const label = `${fields.filter(Boolean).join(" · ")} [${citation.clause_id}]`;
+      const url = citation.openable_url || citation.official_url;
+      if (url && /^https?:\/\//i.test(url)) {
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        row.append(link);
+      } else {
+        row.textContent = label;
+      }
+    }
+
+    function renderResult(data) {
+      const labels = {answer: "Đã trả lời", need_clarification: "Cần làm rõ", no_evidence: "Thiếu căn cứ",
+        error: "Lỗi xử lý", invalid_input: "Dữ kiện không hợp lệ"};
+      const trace = data.rag_trace || {};
+      const fallback = trace.router?.source === "rule_fallback" || trace.synthesis?.source?.startsWith("template_fallback");
+      status.textContent = (labels[data.state] || data.state) + (fallback ? " · Dùng chế độ dự phòng" : "");
+      const answer = byId("answer");
+      answer.textContent = data.answer_text || data.conclusion || data.reason || "";
+      answer.hidden = !answer.textContent;
+      byId("follow-up").textContent = data.clarifying_question || "";
+      byId("clarification").hidden = !data.clarifying_question;
+
+      const versions = byId("versions");
+      const versionList = versions.querySelector("dl");
+      versionList.replaceChildren();
+      const applicable = data.applicable_versions || {};
+      if (applicable.procedure || applicable.authority) {
+        for (const [key, label] of [["procedure", "Thủ tục"], ["authority", "Thẩm quyền"]]) {
+          const name = document.createElement("dt");
+          const value = document.createElement("dd");
+          name.textContent = label;
+          value.textContent = applicable[key] || "Chưa xác định";
+          versionList.append(name, value);
+        }
+      }
+      versions.hidden = !versionList.children.length;
+      fillList("sources", data.citations || [], renderSource);
+      fillList("trace", data.trace || [], (row, step) => {
+        row.textContent = step.result || step.step_id;
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = byId("submit");
+      const choices = Array.from(byId("scenarios").children);
+      submit.disabled = true;
+      choices.forEach((button) => { button.disabled = true; });
+      clearResult("Đang xử lý câu hỏi…");
+      try {
+        const reply = await fetch("/api/answer", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({case_id: currentCase, situation: situation.value, question: question.value}),
+        });
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error);
+        renderResult(data);
+      } catch (error) {
+        status.textContent = error.message || "Không thể đọc kết quả.";
+      } finally {
+        submit.disabled = false;
+        choices.forEach((button) => { button.disabled = false; });
+      }
+    });
+
+    byId("edit").addEventListener("click", () => {
+      situation.focus();
+      situation.setSelectionRange(situation.value.length, situation.value.length);
+    });
+
+    async function loadScenarios() {
+      const response = await fetch("/api/scenarios");
+      if (!response.ok) throw new Error("Không nạp được kịch bản demo.");
+      const data = await response.json();
+      byId("mode").textContent = `${data.live_requested ? "Gemini" : "Chế độ offline"} · ${data.backend}`;
+      const nav = byId("scenarios");
+      for (const item of data.scenarios) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = item.label;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => setScenario(item, button));
+        nav.append(button);
+      }
+      if (data.scenarios.length) setScenario(data.scenarios[0], nav.firstElementChild);
+    }
+
+    loadScenarios().catch((error) => {
+      byId("mode").textContent = "Không nạp được cấu hình";
+      status.textContent = error.message;
+    });
+  </script>
+</body>
+</html>
