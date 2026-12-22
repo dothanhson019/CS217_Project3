@@ -60,7 +60,7 @@ Bên tích hợp cấp `intent` theo nghiệp vụ và chuyển dữ kiện đã
 | `certificate` | Dùng năm lập giấy `exchange_document_year` nếu biết hoặc `certificate_topic = "exchange_document_conditions"` khi đã xác định câu hỏi về điều kiện giấy đổi đất. Năm `null` đứng riêng chưa xác định được nhánh. Với ca không giấy tờ thuộc phạm vi Điều 138, dùng `has_land_rights_documents = false`, `stable_use_start_on` và `stable_use_started_before_year` nếu có. |
 | `compare` | `transaction = "gift"` cùng `has_certificate` cho so sánh loại đăng ký. Với thừa kế dùng `transaction = "inheritance"` hoặc ngày `inheritance_procedure_on` đã biết để so sánh sự kiện bắt đầu tính thời hạn. |
 | `limit` | `province` hoặc `region` (`southeast`, `mekong_delta`, `other`), `land_type` và `directly_produces_agriculture` hoặc `directly_farmed`. Trong lô này, bản ánh xạ địa bàn trong mô-đun có Cà Mau, Nghệ An và Hồ Chí Minh. |
-| `sanction` | `transaction`, `has_certificate`, `gift_on` hoặc `transfer_on`, `unregistered_through_on` và `sanction_decision_on` cho hành vi không đăng ký biến động trong giai đoạn đã có căn cứ. |
+| `sanction` | Chậm đăng ký biến động sau tặng cho hoặc chuyển nhượng. Xem mục “Mốc xét xử phạt chậm đăng ký” để chọn mốc quan sát hoặc đối chiếu quyết định lịch sử. |
 
 Ba nhánh `registration`, `certificate` và `limit` yêu cầu ít nhất một trường phạm vi có giá trị ở cấp ngoài của `payload`. Với câu chỉ đích danh Luật 2024, truyền `legal_version_id = "V-L24-2024-08-01"`. Ngày giao dịch, năm lập giấy và ngày bắt đầu sử dụng vẫn nằm trong `facts` với ý nghĩa riêng. Ví dụ, PILOT-03 giữ năm 1990 và hỏi theo phiên bản Luật 2024.
 
@@ -174,6 +174,141 @@ Thắng trích dữ kiện từ tình huống và câu hỏi. Việt đối chi�
 - Khi chỉ hỏi phân loại việc san gạt tại một mốc pháp luật, có thể truyền `legal_as_of` ở cấp ngoài hoặc `facts.as_of` cùng `violation_month` dạng `YYYY-MM` hoặc `conduct_on` dạng `YYYY-MM-DD`. Không tự đặt ngày phát hiện hay ngày quyết định. Nếu tháng hành vi chứa ngày bắt đầu hiệu lực giữa tháng, hỏi `conduct_on` để phân biệt. Các mốc xét đồng thời phải khớp nhau. Giữ cách gọi bằng `detection_on` và `sanction_decision_on` cho hồ sơ đã có hai mốc này.
 
 Khi kiểm kết quả, đọc cả `conclusion`, `reason`, `comparison_by_version` nếu có và `trace`. Kiểm riêng ý nghĩa của từng kết luận, phạm vi câu hỏi, dữ kiện quyết định, căn cứ và phiên bản. Không dùng kết quả gọi S04 để xác nhận chỉ mục thực nạp.
+
+### Mốc xét xử phạt chậm đăng ký
+
+Chỉ áp dụng cho `intent = "sanction"` và hành vi không đăng ký biến động sau tặng cho hoặc chuyển nhượng. Nhánh san gạt `mechanical_grading` giữ hợp đồng riêng. Nội dung dưới đây xác định điều khoản trong phạm vi S04, chưa tính tiền phạt hay đánh giá toàn bộ tính hợp pháp của quyết định.
+
+| Dữ kiện | Quy tắc |
+|---|---|
+| `facts.transaction` | `gift` hoặc `transfer`. Router chỉ gán khi có cơ sở về giao dịch. Hành vi khác và giao dịch ngoài phạm vi trả `no_evidence`. |
+| `facts.conduct` | Có thể bỏ trống hoặc dùng `failure_to_register_variation` cho nhánh này. |
+| `facts.has_certificate` | Cần Boolean `true`. Nếu chưa biết thì hỏi lại. Nếu `false` thì ngoài phạm vi nhánh. |
+| `facts.gift_on` hoặc `facts.transfer_on` | Bắt buộc theo giao dịch. Chỉ ghi ngày phát sinh được xác lập từ đề. Không mặc nhiên lấy ngày công chứng. |
+| `facts.unregistered_through_on` | Bắt buộc. Ngày xác nhận vẫn chưa đăng ký. Không lấy ngày lập biên bản thay thế. |
+| `facts.sanction_scope` | `classification` để xác định điều khoản theo mốc quan sát hoặc `historical_enforcement` để đối chiếu quyết định thực tế. Mục đích khác như `fine` nằm ngoài phạm vi. |
+| `legal_as_of` hoặc `facts.as_of` | Ngày xét tùy chọn. Nếu cùng có thì phải trùng nhau. |
+| `facts.sanction_decision_on` | Ngày quyết định thực tế. Bắt buộc khi đối chiếu quyết định, tùy chọn khi phân loại. |
+
+**Chọn mốc và hỏi lại**
+
+1. Trường tùy chọn bị bỏ qua hoặc bằng `null` có nghĩa chưa có dữ kiện. Mỗi ngày dùng cho nhánh phải là chuỗi ISO `YYYY-MM-DD` hợp lệ. Kiểm tra ngày đã cung cấp trước khi hỏi trường còn thiếu. Ngày quan sát, ngày xét và ngày quyết định không được trước ngày phát sinh. Nếu có cả quan sát và quyết định trong chuỗi hồ sơ này, quyết định không được trước quan sát. Ngày sai, sai kiểu hoặc mâu thuẫn trả `error/invalid_input`.
+2. Với `classification`, dùng ngày xét nếu có, nếu thiếu dùng mốc đã xác nhận chưa đăng ký. Khi ngày xét khác mốc đã biết, hỏi tình trạng tại ngày xét qua `missing_facts = ["unregistered_through_on"]` nếu các trường còn lại đã đủ. Không suy ra tình trạng ở ngày khác. Nếu có quyết định sau mốc quan sát, ngày đó không thay đổi phiên bản dùng để phân loại.
+3. Với `historical_enforcement`, cần ngày quyết định, kể cả khi có ngày xét. Nếu khai cả hai thì phải trùng nhau. Payload cũ không có mục đích nhưng có ngày quyết định được xử lý theo chế độ này. Thiếu cả mục đích và ngày quyết định thì hỏi `sanction_scope`, kể cả khi đã có `legal_as_of`. Không tạo ngày quyết định từ ngày quan sát.
+4. `need_clarification` chỉ hỏi những trường chưa đủ. Khi có nhiều trường, đọc toàn bộ `missing_facts`. Sai kho căn cứ trả `error/data_read`. Không dùng kết quả ngoài phạm vi của S04 để tự xác nhận nhãn thiếu nguồn trong tập đánh giá.
+
+**Phiên bản và giới hạn.** F06–F07 giữ phép trừ ngày lịch giữa mốc phát sinh và mốc quan sát. Từ 30 ngày trở xuống trả `no_evidence` vì chưa xác lập quá hạn trong nhánh này. Chưa xử lý lịch nghỉ, lễ hoặc làm bù. Không suy rộng thành kết luận đầy đủ cho ca sát hạn. Kiểm tra mốc hiệu lực trong kho. Khi cần quy định sửa đổi khoản 2 Điều 16 hoặc chuyển tiếp từ 31/08/2026, giữ `no_evidence` cho đến khi đủ quy tắc và căn cứ, không tự dùng bản gốc.
+
+**Tích hợp.** Router tách mục đích từ tình huống và câu hỏi, ví dụ “với các mốc trên, hành vi thuộc điều khoản nào?” kèm mốc xác nhận chưa đăng ký thì dùng `classification`. Hỏi về quyết định đã ban hành thì dùng `historical_enforcement`. Truyền mục đích trong `facts` ở cả luồng LLM và dự phòng. Ghép mã ca bên ngoài prompt. Không lấy ngày từ đối chứng, `legal_context`, nguồn hồ sơ ẩn hay đồng hồ hệ thống. S04 không suy ra mục đích từ mã ca hoặc dò câu chữ. Cần kiểm router thực tế trước khi kết luận đầu cuối.
+
+**Đọc kết quả.** Hai bước đầu `check_registration_obligation` và `check_registration_deadline` xác định nghĩa vụ và số ngày. Bước cuối `select_sanction_at_observation` hoặc `select_sanction_at_decision` ghi mốc được chọn trong `result`. `fact_fields` chỉ liệt kê khóa trong `facts`. Khi có kết luận theo bản gốc, kiểm bốn ID theo thứ tự `L24-D133-K1-a`, `L24-D133-K3`, `ND123_2024-D16-K2`, `ND123_2024-D34-K1`. Hai mục đích chuyển tiếp `procedure` và `authority` đều là `null`. Chấm lời đáp theo mốc người dùng hỏi, tách phép thử lịch sử khỏi đầu vào tự nhiên.
+
+#### Sáu ví dụ gọi trực tiếp resolve_case
+
+**1.** Phân loại tại mốc quan sát. Mong đợi `answer` theo 10/04/2026, không có ngày quyết định.
+
+```json
+{
+  "case_id": "TECH-SANCTION-01",
+  "intent": "sanction",
+  "question": "Với các mốc trên, hành vi thuộc điều khoản nào?",
+  "legal_as_of": "2026-04-10",
+  "facts": {
+    "transaction": "gift",
+    "has_certificate": true,
+    "gift_on": "2025-09-16",
+    "unregistered_through_on": "2026-04-10",
+    "sanction_scope": "classification"
+  }
+}
+```
+
+**2.** Hồ sơ lịch sử. Mong đợi `answer` theo quyết định ngày 17/04/2026.
+
+```json
+{
+  "case_id": "TECH-SANCTION-02",
+  "intent": "sanction",
+  "question": "Quyết định đã ban hành áp dụng điều khoản nào?",
+  "facts": {
+    "transaction": "gift",
+    "has_certificate": true,
+    "gift_on": "2025-09-16",
+    "unregistered_through_on": "2026-04-10",
+    "sanction_scope": "historical_enforcement",
+    "sanction_decision_on": "2026-04-17"
+  }
+}
+```
+
+**3.** Thiếu ngày quyết định. Mong đợi `need_clarification` chỉ hỏi `sanction_decision_on`.
+
+```json
+{
+  "case_id": "TECH-SANCTION-03",
+  "intent": "sanction",
+  "question": "Quyết định xử phạt của tôi áp dụng quy định nào?",
+  "facts": {
+    "transaction": "gift",
+    "has_certificate": true,
+    "gift_on": "2025-09-16",
+    "unregistered_through_on": "2026-04-10",
+    "sanction_scope": "historical_enforcement",
+    "sanction_decision_on": null
+  }
+}
+```
+
+**4.** Mốc xét mâu thuẫn. Mong đợi `error/invalid_input`.
+
+```json
+{
+  "case_id": "TECH-SANCTION-04",
+  "intent": "sanction",
+  "question": "Hành vi thuộc điều khoản nào?",
+  "legal_as_of": "2026-04-10",
+  "facts": {
+    "transaction": "gift",
+    "has_certificate": true,
+    "gift_on": "2025-09-16",
+    "unregistered_through_on": "2026-04-10",
+    "sanction_scope": "classification",
+    "as_of": "2026-08-31"
+  }
+}
+```
+
+**5.** Giai đoạn sửa đổi. Mong đợi `no_evidence` và lý do cần đối chiếu chuyển tiếp.
+
+```json
+{
+  "case_id": "TECH-SANCTION-05",
+  "intent": "sanction",
+  "question": "Đến ngày này hành vi thuộc điều khoản nào?",
+  "legal_as_of": "2026-09-10",
+  "facts": {
+    "transaction": "transfer",
+    "has_certificate": true,
+    "transfer_on": "2026-05-15",
+    "unregistered_through_on": "2026-09-10",
+    "sanction_scope": "classification"
+  }
+}
+```
+
+**6.** Hành vi khác. Mong đợi `no_evidence` theo phạm vi hỗ trợ.
+
+```json
+{
+  "case_id": "TECH-SANCTION-06",
+  "intent": "sanction",
+  "question": "Tự chuyển mục đích sử dụng đất bị xử lý theo điều khoản nào?",
+  "facts": {
+    "conduct": "unauthorized_conversion",
+    "sanction_scope": "classification"
+  }
+}
+```
 
 ## Đầu ra nghiệp vụ
 

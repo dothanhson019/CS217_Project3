@@ -911,7 +911,7 @@ def _limit_inclusion(f):
                      "Căn cứ vào quan hệ thuê đất. Chưa cần xác định việc thanh toán thực tế.")
 
 
-def _amendment_guard(versions, amendments, ref, decision):
+def _amendment_guard(versions, amendments, ref, decision, *, basis="xử lý"):
     for amendment in amendments:
         if amendment.get("target_version_id") != ND123:
             continue
@@ -928,7 +928,7 @@ def _amendment_guard(versions, amendments, ref, decision):
         if effective != version_start(versions, amendment.get("amending_version_id")):
             raise DataReadError(f"{VERSIONS_FILE}: mốc sửa đổi {ref} lệch phiên bản.")
         if decision >= effective:
-            return _outside_scope(f"Cần căn cứ sửa đổi và chuyển tiếp cho mốc xử lý từ {effective}.")
+            return _outside_scope(f"Cần căn cứ sửa đổi và chuyển tiếp cho mốc {basis} từ {effective}.")
     return None
 
 
@@ -1057,68 +1057,128 @@ def _terrain(f, versions, amendments, as_of):
     return _decision(f, "terrain_deformation", ref, fields, text, reason)
 
 
-def _sanction(facts, versions, amendments):
+def _registration_dates(facts, start_field, legal_as_of):
+    """Kiểm các mốc đã khai trước khi hỏi bổ sung, kể cả khi thiếu mốc ở giữa."""
+    inner = facts.get("as_of")
+    if legal_as_of is not None and inner is not None and legal_as_of != inner:
+        raise ValueError("legal_as_of mâu thuẫn với facts.as_of.")
+    dates = {}
+    for key in (start_field, "unregistered_through_on", "sanction_decision_on", "as_of"):
+        value = legal_as_of if key == "as_of" and legal_as_of is not None else facts.get(key)
+        if value is not None:
+            try:
+                dates[key] = iso_date(value)
+            except ValueError as exc:
+                label = "legal_as_of" if key == "as_of" and legal_as_of is not None else f"facts.{key}"
+                raise ValueError(f"{label} phải là ngày hợp lệ dạng YYYY-MM-DD.") from exc
+
+    event = dates.get(start_field)
+    observed = dates.get("unregistered_through_on")
+    decision = dates.get("sanction_decision_on")
+    at = dates.get("as_of")
+    if event and any(day < event for day in (observed, decision, at) if day):
+        raise ValueError("Mốc quan sát, xét luật hoặc xử lý không được trước ngày phát sinh biến động.")
+    if observed and decision and decision < observed:
+        raise ValueError("Ngày quyết định phải từ mốc xác nhận chưa đăng ký trở đi.")
+    return event, observed, decision, at
+
+
+def _sanction(facts, versions, amendments, legal_as_of):
     transaction = facts.get("transaction")
-    if transaction not in ("gift", "transfer") or facts.get("has_certificate") is not True:
+    if transaction not in ("gift", "transfer") or facts.get("has_certificate") is False:
         return _outside_scope(
             "Nhánh xử phạt S04 hiện bao phủ việc không đăng ký biến động sau tặng cho hoặc "
             "chuyển nhượng đối với trường hợp đã có Giấy chứng nhận."
         )
     if facts.get("conduct") not in (None, "failure_to_register_variation"):
         return _outside_scope("Không dùng thời hạn đăng ký biến động để phân loại hành vi khác.")
+    scope = facts.get("sanction_scope")
+    if scope not in (None, "classification", "historical_enforcement"):
+        return _outside_scope("Chỉ hỗ trợ phân loại hành vi và đối chiếu điều khoản của quyết định.")
     start_field = "gift_on" if transaction == "gift" else "transfer_on"
-    fields = (start_field, "unregistered_through_on", "sanction_decision_on")
-    missing = [field for field in fields if facts.get(field) is None]
-    if missing:
+    try:
+        event, observed, decision, at = _registration_dates(facts, start_field, legal_as_of)
+    except ValueError as exc:
+        return _invalid(str(exc))
+
+    classify = scope == "classification"
+    if not classify and at and decision and at != decision:
+        return _invalid("Mốc xét hồ sơ lịch sử khác ngày quyết định. Cần tách hai yêu cầu.")
+
+    event_name = "nhận tặng cho" if transaction == "gift" else "nhận chuyển nhượng"
+    questions = {}
+    if facts.get("has_certificate") is None:
+        questions["has_certificate"] = "Đã có Giấy chứng nhận chưa?"
+    if not event:
+        questions[start_field] = f"Bạn {event_name} ngày nào?"
+    if classify and at and at != observed:
+        questions["unregistered_through_on"] = f"Đến hết ngày {at:%d/%m/%Y}, bạn đã đăng ký biến động chưa?"
+    elif not observed:
+        questions["unregistered_through_on"] = "Đến hết ngày nào bạn vẫn chưa đăng ký biến động?"
+    if scope is None and not decision:
+        questions["sanction_scope"] = (
+            "Bạn muốn xác định điều khoản tại mốc quan sát hay đối chiếu quyết định đã ban hành?"
+        )
+    elif not classify and not decision:
+        questions["sanction_decision_on"] = "Quyết định xử phạt được ban hành vào ngày nào?"
+    if questions:
         return {
             "state": "need_clarification",
-            "reason": "Cần đủ mốc phát sinh biến động, mốc còn chưa đăng ký và ngày xử lý.",
-            "missing_facts": missing,
-            "clarifying_question": "Biến động phát sinh ngày nào, đến ngày nào vẫn chưa đăng ký và quyết định xử lý ban hành ngày nào?",
+            "reason": "Cần làm rõ phạm vi hoặc dữ kiện để đối chiếu điều khoản xử phạt.",
+            "missing_facts": list(questions),
+            "clarifying_question": " ".join(questions.values()),
         }
-    dates = []
-    for field in fields:
-        try:
-            dates.append(iso_date(facts[field]))
-        except ValueError:
-            return _invalid(f"facts.{field} phải là ngày dạng YYYY-MM-DD.")
-    event, still_unregistered, decision = dates
-    if not event <= still_unregistered <= decision:
-        return _invalid("Các mốc phát sinh biến động, chưa đăng ký và xử lý cần theo đúng thứ tự.")
-    tracked_days = (still_unregistered - event).days
+
+    # Chỉ dùng ngày quan sát khi mục đích phân loại đã rõ. Không tạo ngày quyết định.
+    selected = (at or observed) if classify else decision
+    tracked_days = (observed - event).days
     if tracked_days <= 30:
         return _outside_scope("Dữ kiện chưa xác lập việc không đăng ký sau thời hạn 30 ngày.")
 
     legal_start = version_start(versions, L24)
     penalty_start = version_start(versions, ND123)
-    if event < legal_start or still_unregistered < penalty_start or decision < penalty_start:
+    if event < legal_start or observed < penalty_start or selected < penalty_start:
         return _outside_scope("Các mốc vụ việc cần căn cứ của giai đoạn trước bộ quy định đã nạp.")
 
-    blocked = _amendment_guard(versions, amendments, PENALTY, decision)
+    basis = "quan sát" if classify else "xử lý"
+    blocked = _amendment_guard(versions, amendments, PENALTY, selected, basis=basis)
     if blocked:
         return blocked
 
-    event_name = "nhận tặng cho" if transaction == "gift" else "nhận chuyển nhượng"
-    obligation = f"Việc {event_name} quyền sử dụng đất đã có Giấy chứng nhận thuộc diện đăng ký biến động."
+    obligation = (
+        f"Việc {event_name} quyền sử dụng đất hoặc tài sản gắn liền với đất "
+        "đã có Giấy chứng nhận thuộc diện đăng ký biến động."
+    )
     time_reason = (
-        f"Từ {event} đến {still_unregistered} đã {tracked_days} ngày và hồ sơ vẫn chưa đăng ký, "
+        f"Từ {event} đến {observed} đã {tracked_days} ngày và hồ sơ vẫn chưa đăng ký, "
         "quá thời hạn 30 ngày của khoản 3 Điều 133."
     )
     penalty_reason = (
-        f"Tại mốc xử lý {decision}, đối chiếu khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP "
+        f"Tại mốc {basis} {selected}, đối chiếu khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP "
         f"bản gốc có hiệu lực từ {penalty_start}."
     )
+    deadline_fields = (start_field, "unregistered_through_on")
+    fields = list(deadline_fields)
+    if scope:
+        fields.append("sanction_scope")
+    if facts.get("as_of") is not None:
+        fields.append("as_of")
+    if not classify:
+        fields.append("sanction_decision_on")
+    step = "select_sanction_at_observation" if classify else "select_sanction_at_decision"
     trace = [
         _trace("check_registration_obligation", ("transaction", "has_certificate"), (VARIATION,), obligation),
-        _trace("check_registration_deadline", fields[:2], (VARIATION_TERM,), time_reason),
-        _trace("select_sanction_at_decision", fields, (PENALTY, "ND123_2024-D34-K1"), penalty_reason),
+        _trace("check_registration_deadline", deadline_fields, (VARIATION_TERM,), time_reason),
+        _trace(step, fields, (PENALTY, "ND123_2024-D34-K1"), penalty_reason),
     ]
     conclusion = "Hành vi thuộc khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP tại mốc xử lý vụ việc."
-    if transaction == "transfer":
-        conclusion = (f"Không đăng ký biến động sau khi {event_name} quyền sử dụng thửa đất đã có "
-                      "Giấy chứng nhận thuộc khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP bản gốc. "
-                      f"Đến {still_unregistered:%d/%m/%Y} đã qua {tracked_days} ngày, vượt thời hạn "
-                      f"30 ngày. Ngày xử phạt là {decision:%d/%m/%Y}.")
+    if classify or transaction == "transfer":
+        conclusion = (
+            f"Đến {observed:%d/%m/%Y}, sau {tracked_days} ngày, việc chưa đăng ký biến động "
+            f"sau khi {event_name} thuộc khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP bản gốc."
+        )
+        if not classify:
+            conclusion += f" Ngày xử phạt là {decision:%d/%m/%Y}."
     return _answer(conclusion, f"{obligation} {time_reason} {penalty_reason}", trace)
 
 
@@ -1219,7 +1279,7 @@ def resolve_land_case(root, payload, *, route=None):
         decision = _terrain(facts, versions, amendments, payload.get("legal_as_of"))
         support.extend(("L24-D3-K27", "ND123_2024-D34-K1"))
     elif route == "sanction":
-        decision = _sanction(facts, versions, amendments)
+        decision = _sanction(facts, versions, amendments, payload.get("legal_as_of"))
     elif route in _VARIATIONS:
         decision = _variation(facts, route)
     elif route in EFFECTIVE_DATE_HANDLERS:

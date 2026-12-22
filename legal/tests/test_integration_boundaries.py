@@ -282,3 +282,205 @@ class TerrainPeriodTests(unittest.TestCase):
         for key in ("as_of", "sanction_decision_on"):
             self.assertEqual(self.assess(**{key: "2025-05-02"})["error_type"], "invalid_input")
         self.assertEqual(self.assess(at=None, as_of="2025-05-13")["state"], "answer")
+
+
+class RegistrationSanctionTests(unittest.TestCase):
+    refs = ["L24-D133-K1-a", "L24-D133-K3", "ND123_2024-D16-K2", "ND123_2024-D34-K1"]
+
+    def payload(self, **changes):
+        facts = dict(transaction="gift", gift_on="2025-03-03", has_certificate=True,
+                     unregistered_through_on="2025-04-15", sanction_scope="classification")
+        return request("sanction", **{**facts, **changes})
+
+    def assess(self, *, at=None, **changes):
+        return resolve_case({**self.payload(**changes), "legal_as_of": at})
+
+    def assert_answer(self, result, when="2025-04-15", *, historical=False):
+        self.assertEqual(result["state"], "answer")
+        self.assertEqual(result["evidence_ids"], self.refs)
+        self.assertEqual(result["missing_facts"], [])
+        self.assertIsNone(result["clarifying_question"])
+        self.assertEqual(result["applicable_versions"], {"procedure": None, "authority": None})
+        trace = result["trace"]
+        self.assertEqual([step["step_id"] for step in trace], [
+            "check_registration_obligation", "check_registration_deadline",
+            "select_sanction_at_decision" if historical else "select_sanction_at_observation",
+        ])
+        self.assertEqual([step["evidence_ids"] for step in trace],
+                         [self.refs[:1], self.refs[1:2], self.refs[2:]])
+        self.assertIn(when, trace[-1]["result"])
+        self.assertEqual("sanction_decision_on" in trace[-1]["fact_fields"], historical)
+        self.assertIn("khoản 2 Điều 16", result["conclusion"])
+
+    def assert_asks(self, result, *fields):
+        self.assertEqual(result["state"], "need_clarification")
+        self.assertEqual(result["missing_facts"], list(fields))
+        self.assertEqual(result["clarifying_question"].count("?"), len(fields))
+        self.assertIsNone(result["conclusion"])
+        self.assertEqual(result["evidence_ids"], [])
+
+    def assert_invalid(self, **changes):
+        result = self.assess(**changes)
+        self.assertEqual(result["state"], "error")
+        self.assertEqual(result["error_type"], "invalid_input")
+        self.assertEqual(result["evidence_ids"], [])
+
+    def assert_blocked(self, reason, **changes):
+        result = self.assess(**changes)
+        self.assertEqual(result["state"], "no_evidence")
+        self.assertIn(reason, result["reason"])
+        self.assertEqual(result["evidence_ids"], [])
+
+    # A. Mục đích và tương thích với hợp đồng cũ.
+    def test_outer_observation_date(self):
+        self.assert_answer(self.assess(at="2025-04-15"))
+
+    def test_inner_observation_date(self):
+        r = self.assess(as_of="2025-04-15")
+        self.assert_answer(r)
+        self.assertIn("as_of", r["trace"][-1]["fact_fields"])
+
+    def test_explicit_classification_uses_observation(self):
+        self.assert_answer(self.assess(sanction_scope=" Classification "))
+
+    def test_null_decision_does_not_block_classification(self):
+        self.assert_answer(self.assess(sanction_decision_on=None))
+
+    def test_later_decision_does_not_select_version_for_observation(self):
+        r = self.assess(at="2025-04-15", sanction_decision_on="2026-09-15")
+        self.assert_answer(r)
+        for token in ("2026-09-15", "15/09/2026", "sanction_decision_on"):
+            self.assertNotIn(token, str(r))
+
+    def test_explicit_decision_mode(self):
+        self.assert_answer(self.assess(sanction_scope="historical_enforcement",
+                                       sanction_decision_on="2025-04-18", at="2025-04-18"),
+                           "2025-04-18", historical=True)
+
+    def test_legacy_payload_without_scope(self):
+        d = self.payload(sanction_decision_on="2025-04-18")
+        del d["facts"]["sanction_scope"]
+        self.assert_answer(resolve_case(d), "2025-04-18", historical=True)
+
+    def test_decision_mode_asks_only_for_decision(self):
+        r = self.assess(sanction_scope="historical_enforcement", sanction_decision_on=None,
+                        at="2025-04-15")
+        self.assert_asks(r, "sanction_decision_on")
+        self.assertEqual(r["clarifying_question"], "Quyết định xử phạt được ban hành vào ngày nào?")
+
+    def test_ambiguous_scope_even_with_reference_date(self):
+        for at in (None, "2025-04-15"):
+            with self.subTest(at=at):
+                self.assert_asks(self.assess(sanction_scope=None, at=at), "sanction_scope")
+
+    def test_transfer_at_observation(self):
+        r = self.assess(transaction="transfer", transfer_on="2025-03-03", gift_on=None)
+        self.assert_answer(r)
+        self.assertIn("nhận chuyển nhượng", r["conclusion"])
+        self.assertEqual(r["trace"][1]["fact_fields"], ["transfer_on", "unregistered_through_on"])
+
+    # B. Dữ kiện thiếu, không hợp lệ và mâu thuẫn.
+    def test_missing_gift_date_not_inferred_from_notarization(self):
+        r = self.assess(gift_on=None, notarized_on="2025-03-03")
+        self.assert_asks(r, "gift_on")
+        self.assertIn("tặng cho", r["clarifying_question"])
+
+    def test_missing_transfer_date_not_inferred_from_gift(self):
+        self.assert_asks(self.assess(transaction="transfer"), "transfer_on")
+
+    def test_missing_observation(self):
+        self.assert_asks(self.assess(unregistered_through_on=None), "unregistered_through_on")
+
+    def test_multiple_missing_facts(self):
+        r = self.assess(gift_on=None, unregistered_through_on=None, has_certificate=None)
+        self.assert_asks(r, "has_certificate", "gift_on", "unregistered_through_on")
+        self.assertNotIn("quyết định", r["clarifying_question"])
+
+    def test_bad_date_precedes_clarification(self):
+        for key in ("unregistered_through_on", "at", "as_of", "sanction_decision_on"):
+            for value in ("2025-02-29", "20250415", "", False, 5, []):
+                with self.subTest(key=key, value=value):
+                    self.assert_invalid(gift_on=None, **{key: value})
+
+    def test_matching_scope_dates(self):
+        self.assert_answer(self.assess(at="2025-04-15", as_of="2025-04-15"))
+
+    def test_conflicting_scope_dates(self):
+        self.assert_invalid(at="2025-04-15", as_of="2025-04-16")
+        for scope in (None, "historical_enforcement"):
+            self.assert_invalid(at="2025-04-15", sanction_decision_on="2025-04-18",
+                                sanction_scope=scope)
+
+    def test_observation_before_transaction(self):
+        self.assert_invalid(unregistered_through_on="2025-03-02")
+        self.assert_invalid(at="2025-03-02")
+
+    def test_decision_out_of_order(self):
+        for day in ("2025-03-01", "2025-04-01"):
+            self.assert_invalid(sanction_scope="historical_enforcement", sanction_decision_on=day)
+
+    def test_no_interpolation_between_dates(self):
+        for day in ("2025-04-14", "2025-04-16"):
+            r = self.assess(at=day)
+            self.assert_asks(r, "unregistered_through_on")
+            self.assertIn(day[-2:] + "/04/2025", r["clarifying_question"])
+
+    # C. F06 và F07 giữ cách tính theo số ngày lịch.
+    def test_before_day_thirty(self):
+        self.assert_blocked("30 ngày", unregistered_through_on="2025-04-01")
+
+    def test_day_thirty(self):
+        self.assert_blocked("30 ngày", unregistered_through_on="2025-04-02")
+
+    def test_day_thirty_one(self):
+        r = self.assess(unregistered_through_on="2025-04-03")
+        self.assert_answer(r, "2025-04-03")
+        self.assertIn("31 ngày", r["trace"][1]["result"])
+
+    def test_before_penalty_effective_date(self):
+        self.assert_blocked("giai đoạn trước", gift_on="2024-08-10",
+                            unregistered_through_on="2024-10-03")
+
+    def test_before_amendment(self):
+        self.assert_answer(self.assess(unregistered_through_on="2026-08-30"), "2026-08-30")
+
+    def test_amendment_first_day(self):
+        self.assert_blocked("mốc quan sát từ 2026-08-31", unregistered_through_on="2026-08-31")
+
+    def test_after_amendment(self):
+        self.assert_blocked("2026-08-31", unregistered_through_on="2026-09-01")
+
+    def test_historical_across_amendment(self):
+        self.assert_blocked("chuyển tiếp", sanction_scope="historical_enforcement",
+                            unregistered_through_on="2026-08-29", violation_minutes_on="2026-08-28",
+                            sanction_decision_on="2026-09-01")
+
+    # D. Phạm vi, định tuyến và tính độc lập với đối chứng.
+    def test_fine_is_out_of_scope(self):
+        self.assert_blocked("Chỉ hỗ trợ", sanction_scope="fine", sanction_decision_on="2025-04-19")
+
+    def test_other_conduct_is_not_late_registration(self):
+        self.assert_blocked("hành vi khác", conduct="unauthorized_conversion")
+        r = resolve_case(request("sanction", conduct="mechanical_grading"))
+        self.assertEqual(r["routing"]["route"], "sanction.terrain_deformation")
+
+    def test_no_gold_or_id_dependency(self):
+        d = self.payload()
+        original = deepcopy(d)
+        result = resolve_case(d)
+        self.assert_answer(result)
+        other = {**d, "case_id": "irrelevant", "question": "khác", "split": "other",
+                 "expected": {"state": "error"}, "review": {"answer": False},
+                 "legal_context": {"as_of": "2030-01-01"}, "evidence_ids": ["fake"],
+                 "situation_source": [{"issued_on": "2030-01-01"}]}
+        self.assertEqual(resolve_case(other), result)
+        self.assertEqual(resolve_case(prepare_case(d)[0]), result)
+        self.assertEqual(d, original)
+
+    def test_asset_and_trace_do_not_invent_decision(self):
+        r = self.assess(asset_type="apartment")
+        self.assert_answer(r)
+        self.assertIn("tài sản gắn liền với đất", r["trace"][0]["result"])
+        self.assertNotIn("quyền sử dụng thửa đất", r["reason"])
+        self.assertNotIn("quyết định", str(r))
+        self.assertIn("quan sát", r["trace"][-1]["result"])
