@@ -47,3 +47,27 @@ All 12 cases were run strictly from raw `situation` + `question` + `case_id` (no
    - Unfiltered retrieval still surfaces `ND123_2024-D16-K2` (0.88), demonstrating why Basic RAG risks false-positive citations on out-of-scope cases, whereas the integrated T05 pipeline triggers the deterministic guard (`state="no_evidence"`, `conclusion="Không biết / Không có dữ liệu"`, `citations=[]`).
 4. **Structured Output Schema Fix (Lesson Learned):**
    - Gemini's constrained JSON decoder (`response_format.schema`) requires explicit `properties` inside nested `"facts": {"type": "object"}`; leaving `properties` omitted caused empty `facts: {}` in the first dry run. Declaring all 25 S04 fact properties explicitly fixed extraction to 12/12 accuracy.
+
+---
+
+## 3. Re-run 2026-12-22 — B4B 55-clause corpus (branch `thang/b4b-integration`, commit `db578d9`)
+
+This section supersedes the 15-clause numbers above for the B4B handover; the 15-clause run is kept for history.
+
+**Corpus:** `data/legal/clauses.jsonl` (55 clauses, SHA-256 `dd59a702dbff8548c07a39ff480e33f7a112857d839121a8b668d0d050877a6d`)
+**Index:** built fresh in a temp dir (old `rag/index_store/` is rejected by `validate_index`): `idx-s05-v1.0`, `backend="hybrid"`, `intfloat/multilingual-e5-small` dim=384 + Vietnamese BM25, weights `0.65 / 0.35`
+**LLM (LLM A):** `gemini-3.5-flash-lite` via `google-genai` Interactions API, timeout 120s, IPv4-bound `httpx2`
+**Tests:** `rag/tests/` 28/28 PASS; `legal/tests/` 176/176 PASS (after Windows `strftime` fix in `legal/transition_rules.py:27`)
+**Runs:** `%TEMP%\cs217-t05-run\pilot-lexical.jsonl` and `pilot-hybrid.jsonl` (local run dir, outside Git)
+
+| Mode | State / versions / evidence / missing_facts match | Router | Synthesis | Notes |
+| --- | --- | --- | --- | --- |
+| lexical offline (`--no-llm`) | **12/12** | rule_based | template | `--retrieval-backend lexical` explicit |
+| hybrid + live Gemini | **12/12** | llm 12/12 | llm 11/12 + deterministic_guard 1/12 | zero fallbacks, zero service errors |
+
+**Per-case notes on the B4B run:**
+- `PILOT-11`: raw text now returns `answer`, `missing_facts=[]`, with the 4 expected IDs (`L24-D133-K1-a`, `L24-D133-K3`, `ND123_2024-D16-K2`, `ND123_2024-D34-K1`); router sets `sanction_scope="classification"` and S04 trace ends with `select_sanction_at_observation`. Decision-date variant (separate test) returns `answer` with `select_sanction_at_decision`.
+- `PILOT-12`: `no_evidence`, `conclusion="Không biết / Không có dữ liệu"`, `citations=[]`, `synthesis=deterministic_guard`. Re-checked the 55-clause corpus: neither `L24-D121-K1-b` nor `ND123_2024-D8-K2-a` is present in `data/legal/clauses.jsonl`; `pending_actual_index` still applies until Việt verifies the grading index.
+- `PILOT-09`: pinned `L24-D176-K1-a`; natural hybrid retrieval still ranks `L24-D176-K1-b` first (semantic similarity), pin resolves the correct clause.
+- `PILOT-01..08, 10`: exact match on all four compared fields; no rule-router or template fallbacks.
+- Index manifest: `index_version=idx-s05-v1.0`, `config_version=rag-config-v1.0`, `backend=hybrid`, `clause_count=55`, `corpus_sha256=dd59a7…877a6d`.
