@@ -94,3 +94,44 @@ This section supersedes the 15-clause numbers above for the B4B handover; the 15
 - `PILOT-09`: pinned `L24-D176-K1-a`; natural hybrid retrieval still ranks `L24-D176-K1-b` first (semantic similarity), pin resolves the correct clause.
 - Lexical offline: 12/12 on all four compared fields; router `rule_based` 12, synthesis `template` 11 + `deterministic_guard` 1, zero errors, all citation checks valid.
 - Index manifests: `index_version=idx-s05-v1.0`, `config_version=rag-config-v1.0`, `backend` lexical/hybrid, `clause_count=55`, `corpus_sha256=dd59a7…877a6d`, hybrid `embedding_dim=384`, `embedding_model=intfloat/multilingual-e5-small`.
+
+---
+
+## 4. Re-run 2026-12-23 — PILOT-04 normalization + PILOT-08 required-ground coverage (commit `44e5a9e`)
+
+This section supersedes section 3 for the latest handover; prior logs stay preserved and separately labelled. Run SHA is `44e5a9ee2026bf963cd20e61a01cba11aae047c0`; docs are a later commit.
+
+**Corpus:** `data/legal/clauses.jsonl` (55 clauses, SHA-256 `dd59a702dbff8548c07a39ff480e33f7a112857d839121a8b668d0d050877a6d`)
+**Config:** `rag/configs/default.json`, SHA-256 `8B148782B5CF5BB6096D0705012A2F2935048EDE33D6D14BAA648D42176F15B9`
+**Pilot input:** `data/cases/batches/son/pilot12.jsonl`, SHA-256 `4998BFFA1F6917E74D08140147D03288441FCA8DD70A6C22FB86465DAD3DBA89`
+**Tests:** `rag/tests/` 44/44 PASS (37 + 7 new PILOT-04/PILOT-08 regressions); `legal/tests/` 176/176 PASS
+**Run:** clean pushed SHA, Python 3.12.5, fresh temp dir outside Git. Lexical window `2026-12-22T23:55:01+07:00`–`23:55:11`; hybrid index `23:57:37`–`2026-12-23T00:00:12`, hybrid pilot finished `00:06:16` (+07:00). An earlier hybrid attempt was terminated at 120s before writing any output and discarded; the completed single run below was not a rerun to force a score.
+
+| Mode | State / versions / evidence / missing_facts match | Router | Synthesis | Notes |
+| --- | --- | --- | --- | --- |
+| lexical offline (`--no-llm`) | **12/12** | rule_based 12 | template 11 + deterministic_guard 1 | 0 errors/fallbacks/retries; final citation check all_valid 12/12 |
+| hybrid + live Gemini | **12/12** | llm 12 (0 errors/fallbacks/retries) | llm 11 + deterministic_guard 1 | 0 synthesis errors; final citation check all_valid 12/12 |
+
+**Files and SHA-256 from the final run:**
+
+| File | SHA-256 |
+| --- | --- |
+| `lexical/manifest.json` | `6FA29D6ED95A1FA4E84C7410CABD8A5178B1B61477C481ECC7F997C86FED7D2D` |
+| `hybrid/manifest.json` | `D1AE368A9B41EC4AF5D2762CE3ECE463949030584C5A53420A99DBA4A7B3F795` |
+| `pilot-lexical.jsonl` | `C4D34F6B6A3C657D06804A7182BBE0E38B251572E24845EEDA952B38191BC524` |
+| `pilot-hybrid.jsonl` | `D46E7F27F5BD30541C1A78FC59B2FAFB05B17AF50BD41A4B05FBEC88571510B0` |
+
+**Milestones (separate logs, never re-labelled):**
+
+| Commit / tree | Lexical | Hybrid + Gemini | Log note |
+| --- | ---: | ---: | --- |
+| `6183794` | 12/12 | 12/12 | Earlier run sent to Sơn; kept as historical |
+| after T1–T3 before final T2 | 12/12 | 11/12 | Old log SHA-256 `68414F16C9832F9B6186E4270BD55471C658DA25AC72B3FB8CF92B989EF4F3EF` (kept separately, label "trước tiểu chỉnh cuối T2") |
+| `2989006` | 12/12 | Not independently confirmed | Offline checks only |
+| `162838b9c4d3ab29cb7297dd8db03e6b2a64e8ca` | 12/12 | 11/12 | Prior run; `PILOT-04` live `invalid_input` kept; four files hashed in section 3 |
+| `44e5a9ee2026bf963cd20e61a01cba11aae047c0` | 12/12 | 12/12 | Current final run; four files hashed above |
+
+**Per-case notes on the `44e5a9e` run:**
+- `PILOT-04`: lexical rule path extracts only `stable_use_started_before_year=1982`, `stable_use_start_on=null`, `state=need_clarification`, `missing_facts=["stable_use_start_on"]`, evidence `L24-D138-K1`/`L24-D138-K2`, and asks the two-range clarifying question. Hybrid live LLM returned the same correct bound/null fields; zero normalization notes were needed. Mocked-LLM replay modes (both fields with synthetic `1982-01-01`, date-only, bound-only) are normalized with `rag_trace.router.fact_normalization` audit notes and all yield the same expected clarification.
+- `PILOT-08`: lexical and hybrid both return `need_clarification`, `missing_facts=["requests_law_2024"]`, `applicable_versions={procedure: null, authority: "V-L24-2024-08-01"}`, evidence/citations `L43_2024-D1-K2` and `L24-D256-K2`. In the live hybrid answer_text both IDs are cited; `citation_check` and `final_citation_check` report `all_valid=true`, `missing_required_ids=[]`. Mocked partial answer citing only `L24-D256-K2` falls back to the complete verified template (`template_fallback_incomplete_citations`); zero/outside-allowlist IDs keep invalid-citation fallback behavior; no top-k ID is added to the allowlist.
+- `PILOT-05/06/11/12`: unchanged expected outcomes; `PILOT-12` remains `no_evidence`, `citations=[]`, `deterministic_guard`, with `pending_actual_index` until Việt confirms grading index.

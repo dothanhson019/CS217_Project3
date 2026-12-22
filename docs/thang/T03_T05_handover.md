@@ -121,13 +121,13 @@ Every output preserves all `contracts/io_schema.md` fields (`case_id`, `state`, 
 - `answer_text`: grounded Vietnamese response with `[clause_id]` citations
 - `citations`: verifiable citation records joined with `data/legal/sources.json`
 - `retrieved_clauses`: top-k T03 candidates
-- `rag_trace`: diagnostic log (`config_version`, `index_version`, `corpus_sha256`, `router`, `retrieval_by_purpose`, `synthesis.citation_check`, `latency_ms`) for T07 error analysis
+- `rag_trace`: diagnostic log (`config_version`, `index_version`, `corpus_sha256`, `router` including `fact_normalization`, `retrieval_by_purpose`, `synthesis.citation_check` and `synthesis.final_citation_check`, `latency_ms`) for T07 error analysis
 
 ---
 
 ## 4. Verification Commands
 
-Run all RAG tests (37/37) and S04 legal regression tests (176/176):
+Run all RAG tests (44/44) and S04 legal regression tests (176/176):
 
 ```powershell
 python -B -m unittest discover -s rag/tests -p "test_*.py" -v
