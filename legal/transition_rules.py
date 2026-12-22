@@ -24,7 +24,7 @@ def resolve_signed_certificate(root, payload):
     if f.get(signed) is False and (f.get(received) is True or f.get(notice) is True):
         return _invalid("Thông báo hoặc nhận bản gốc không khớp tình trạng ký của cùng giấy.")
     date_text = when.strftime("%d/%m/%Y")
-    which = "Giấy chứng nhận" + (issued.strftime(" cấp ngày %d/%m/%Y") if issued else "")
+    which = "Giấy chứng nhận" + (f" cấp ngày {issued:%d/%m/%Y}" if issued else "")
     conditions = {
         signed: (True, f"{which} đã được ký trước ngày {date_text} chưa?"),
         received: (False, f"Trước ngày {date_text}, gia đình đã nhận bản gốc của {which} chưa?"),
