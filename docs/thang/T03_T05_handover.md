@@ -127,7 +127,7 @@ Every output preserves all `contracts/io_schema.md` fields (`case_id`, `state`, 
 
 ## 4. Verification Commands
 
-Run all RAG tests (32/32) and S04 legal regression tests (176/176):
+Run all RAG tests (37/37) and S04 legal regression tests (176/176):
 
 ```powershell
 python -B -m unittest discover -s rag/tests -p "test_*.py" -v
