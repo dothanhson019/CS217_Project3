@@ -878,6 +878,26 @@ def _intent_normalization_reason(
     return f"Normalized intent {original!r} -> {final!r}."
 
 
+def _drop_contradictory_facts(
+    payload: Dict[str, Any], notes: Optional[List[Dict[str, Any]]] = None
+) -> None:
+    """Bỏ dữ kiện router thêm vào làm S04 từ chối cả ca (mâu thuẫn hoặc lạc nhánh)."""
+    facts = payload["facts"]
+    drop: List[str] = []
+    if facts.get("has_certificate") is True and facts.get("land_registered") is False:
+        drop.append("land_registered")  # đã có GCN thì đất đã đăng ký
+    if facts.get("transition_topic") == "signed_uncollected":
+        drop += [key for key in (
+            "accepted_by_competent_authority_on", "accepted_before_transition",
+            "issued_at_transition", "requests_law_2024", "question_covers_both_branches",
+        ) if facts.get(key) is not None]
+        payload.pop("requested_purposes", None)
+    for key in drop:
+        if notes is not None:
+            notes.append({"field": key, "action": "dropped_contradictory_fact", "source_text": facts.get(key)})
+        del facts[key]
+
+
 def _normalize_routed_payload(
     raw: Dict[str, Any],
     *,
@@ -985,6 +1005,7 @@ def _normalize_routed_payload(
     elif intent == "certificate" and facts.get("has_land_rights_documents") is False:
         facts.setdefault("stable_use_start_on", None)
 
+    _drop_contradictory_facts(payload, normalization_notes)
     return payload
 
 
