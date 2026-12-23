@@ -1,14 +1,17 @@
 import base64
+import csv
+import hashlib
 import io
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from evaluation.case_data import read_objects, write_row
-from evaluation.make_scorecard import PRIVATE_FIELDS, REVIEW_FIELDS, score_rows, select_attempts
+from evaluation.make_scorecard import PRIVATE_FIELDS, REVIEW_FIELDS, score_rows, select_attempts, write_csv
 from evaluation.protocol import SYSTEMS, case_criteria
 from evaluation import run_pilots
 from evaluation.run_pilots import ChatCompletionsClient, TrackedModel, baseline_answer, run_cases
@@ -82,8 +85,15 @@ class RetryTests(unittest.TestCase):
 class UnicodeTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Requires Windows PowerShell")
     def test_powershell_reads_raw_response_and_preserves_unicode_in_jsonl(self):
-        answer = 'Đăng ký biến động — Điều 133, khoản 3\n"Café"\u202fBảng'
-        payload = json.dumps({"choices": [{"message": {"content": answer}}]}, ensure_ascii=False)
+        answer = ('Đăng ký biến động — Điều 133, khoản 3\n| "Café"\u202f| Bảng |\n' * 110) + "KẾT THÚC  \n"
+        self.assertGreater(len(answer), 5575)
+        case = sample_case("TEST-01", "answer")
+        prompt = f"Tình huống: {case['situation']}\nCâu hỏi: {case['question']}"
+        payload = json.dumps({
+            "choices": [{"finish_reason": "length", "message": {"content": answer}}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 2048, "total_tokens": 2148,
+                      "completion_tokens_details": {"reasoning_tokens": 50}},
+        }, ensure_ascii=False)
         encoded = base64.b64encode(payload.encode("utf-8")).decode("ascii")
         # Supply deliberately incorrect Content to check that only the raw stream is used.
         mock_http = """
@@ -95,27 +105,52 @@ function Invoke-WebRequest {
     }
     [pscustomobject]@{
         Content = 'Wrong characters'
+        StatusCode = 200
         RawContentStream = [IO.MemoryStream]::new([Convert]::FromBase64String('%s'))
     }
 }
-""" % (base64.b64encode(answer.encode("utf-8")).decode("ascii"), encoded)
+""" % (base64.b64encode(prompt.encode("utf-8")).decode("ascii"), encoded)
         client = ChatCompletionsClient(
             model="test-b", api_key="test-key", base_url="https://example.invalid/v1",
-            timeout=5, max_tokens=256, transport="powershell",
+            timeout=5, max_tokens=2048, transport="powershell",
         )
+        tracked = TrackedModel(client)
+        log = io.StringIO()
         with patch.object(run_pilots, "POWERSHELL_CHAT_REQUEST", mock_http + run_pilots.POWERSHELL_CHAT_REQUEST):
-            actual = client.generate_text(system_instruction="Vietnamese", user_prompt=answer)
+            counts = run_cases(
+                [case], {"llm_b": (lambda row: baseline_answer(tracked, row), tracked, {})},
+                log, "test", run_id="r-1", metadata={}, retry_delay_seconds=0,
+            )
         self.assertIsNotNone(client.powershell_version)
-        self.assertEqual(actual, answer)
+        self.assertEqual(counts, (1, 0, 0, 1, 1))
+        run = json.loads(log.getvalue())
+        self.assertEqual(run["output"]["finish_reason"], "length")
+        self.assertEqual(run["output"]["http_status"], 200)
+        self.assertEqual(run["output"]["usage"], {
+            "prompt_tokens": 100, "completion_tokens": 2048, "total_tokens": 2148, "reasoning_tokens": 50,
+        })
+        sha = hashlib.sha256(answer.encode("utf-8")).hexdigest()
+        self.assertEqual(hashlib.sha256(run["output"]["answer_text"].encode("utf-8")).hexdigest(), sha)
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".jsonl", encoding="utf-8", newline="\n", delete_on_close=False,
         ) as target:
-            write_row(target, {"answer_text": actual})
+            target.write(log.getvalue())
             write_row(target, {"answer_text": "Dấu phân dòng cũ \u0085 nằm trong chuỗi"})
             target.flush()
-            self.assertEqual(list(read_objects(target.name)), [
-                {"answer_text": answer}, {"answer_text": "Dấu phân dòng cũ \u0085 nằm trong chuỗi"},
-            ])
+            parsed, nel = read_objects(target.name)
+            self.assertEqual(nel["answer_text"], "Dấu phân dòng cũ \u0085 nằm trong chuỗi")
+            self.assertEqual(parsed["output"]["answer_text"], answer)
+            self.assertEqual(hashlib.sha256(parsed["output"]["answer_text"].encode("utf-8")).hexdigest(), sha)
+            csv_path = Path(target.name).with_suffix(".csv")
+            try:
+                write_csv(csv_path, REVIEW_FIELDS, score_rows([case], [parsed], case_criteria([case])))
+                with csv_path.open(encoding="utf-8-sig", newline="") as source:
+                    card = next(csv.DictReader(source))
+                self.assertEqual(card["gradeable"], "1")
+                self.assertEqual(card["answer_text"], answer)
+                self.assertEqual(hashlib.sha256(card["answer_text"].encode("utf-8")).hexdigest(), sha)
+            finally:
+                csv_path.unlink(missing_ok=True)
 
     def test_invalid_utf8_is_rejected(self):
         client = ChatCompletionsClient(

@@ -77,8 +77,8 @@ def draft_criteria(case, case_id):
             "conclusion": state == "answer" or case_id in {"PILOT-08", "VIET-DEV-13"},
             "clarification": state != "no_evidence",
             "version": bool(
-                any(versions.values()) or expected.get("comparison_by_version")
-                or case_id in {"PILOT-08", "PILOT-11", "VIET-DEV-11", "VIET-DEV-12", "VIET-DEV-13"}
+                state == "answer" or any(versions.values()) or expected.get("comparison_by_version")
+                or case_id in {"PILOT-04", "PILOT-08", "VIET-DEV-13"}
             ),
             "evidence": state in {"answer", "no_evidence"} or bool(expected.get("evidence_ids")),
         },

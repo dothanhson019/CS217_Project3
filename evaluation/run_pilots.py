@@ -50,7 +50,8 @@ try {
         -TimeoutSec $request.timeout -ErrorAction Stop
     # Carry the exact response bytes across the pipe without PowerShell text conversion.
     $payload = [Convert]::ToBase64String($response.RawContentStream.ToArray())
-    @{ response_base64 = $payload; powershell_version = $version } | ConvertTo-Json -Compress
+    @{ response_base64 = $payload; status = [int]$response.StatusCode; powershell_version = $version } |
+        ConvertTo-Json -Compress
 } catch {
     $status = 0
     if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
@@ -70,6 +71,7 @@ class ChatCompletionsClient:
         self.max_tokens = max_tokens
         self.transport = transport
         self.powershell_version = None
+        self.response_metadata = {}
 
     def _api_error(self, status, detail):
         message = f"LLM B trả HTTP {status}." if status else "Lỗi kết nối đến LLM B qua PowerShell."
@@ -96,6 +98,8 @@ class ChatCompletionsClient:
         )
         result = json.loads(process.stdout)
         self.powershell_version = result.get("powershell_version")
+        if result.get("status"):
+            self.response_metadata["http_status"] = result["status"]
         if "response_base64" not in result:
             if result.get("timed_out"):
                 raise TimeoutError("Lượt gọi PowerShell đến LLM B hết thời gian.")
@@ -110,13 +114,16 @@ class ChatCompletionsClient:
         )
         try:
             with urlopen(request, timeout=self.timeout) as response:
+                self.response_metadata["http_status"] = response.status
                 return json.load(response)
         except HTTPError as error:
+            self.response_metadata["http_status"] = error.code
             with error:
                 detail = error.read(8192)
             raise self._api_error(error.code, detail) from error
 
     def generate_text(self, *, system_instruction, user_prompt):
+        self.response_metadata = {}
         body = json.dumps({
             "model": self.model,
             "messages": [
@@ -124,18 +131,32 @@ class ChatCompletionsClient:
                 {"role": "user", "content": user_prompt},
             ],
             "max_completion_tokens": self.max_tokens,
+            "stream": False,
         })
         try:
             if self.transport == "powershell":
                 data = self._request_via_powershell(body)
             else:
                 data = self._request_via_python(body)
-            answer = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            finish_reason = choice.get("finish_reason")
+            if isinstance(finish_reason, str):
+                self.response_metadata["finish_reason"] = finish_reason
+            usage = data.get("usage")
+            if isinstance(usage, dict):
+                details = usage.get("completion_tokens_details")
+                counts = {key: usage.get(key) for key in ("prompt_tokens", "completion_tokens", "total_tokens")}
+                if isinstance(details, dict):
+                    counts["reasoning_tokens"] = details.get("reasoning_tokens")
+                counts = {key: value for key, value in counts.items() if type(value) is int and value >= 0}
+                if counts:
+                    self.response_metadata["usage"] = counts
+            answer = choice["message"]["content"]
         except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError, TypeError) as error:
             raise LLMServiceError(f"Lỗi LLM B ({type(error).__name__}).") from error
         if not isinstance(answer, str) or not answer.strip():
             raise LLMServiceError("LLM B trả nội dung rỗng.")
-        return answer.strip()
+        return answer
 
 
 def llm_b_client(config):
@@ -212,6 +233,7 @@ class TrackedModel:
                 "provider": "openai-compatible", "model": self.model,
                 "endpoint": self.client.endpoint, "transport": self.client.transport,
                 "timeout_seconds": self.client.timeout, "max_output_tokens": self.client.max_tokens,
+                "stream": False,
             }
         return {
             "provider": "gemini", "model": self.model,
@@ -244,12 +266,15 @@ def baseline_answer(client, case, *, retriever=None, top_k=5):
             "retrieval_backend": retriever.index.manifest.get("backend"),
         })
     try:
-        answer = client.generate_text(system_instruction=instruction, user_prompt=prompt).strip()
-        if not answer:
+        answer = client.generate_text(system_instruction=instruction, user_prompt=prompt)
+        if not answer.strip():
             raise LLMServiceError("Mô hình trả nội dung rỗng.")
-        return {**output, "answer_text": answer}
+        output["answer_text"] = answer
     except LLMServiceError as error:
-        return {**output, "state": "error", "error_type": "service_call", "reason": str(error)}
+        output.update(state="error", error_type="service_call", reason=str(error))
+    if isinstance(transport_client, ChatCompletionsClient):
+        output.update(transport_client.response_metadata)
+    return output
 
 
 def checked_retriever(rag_config, index_dir, *, retrieval_backend=None):

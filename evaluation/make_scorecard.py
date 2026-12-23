@@ -28,9 +28,13 @@ FIELDS = tuple(dict.fromkeys((*PRIVATE_FIELDS, *REVIEW_FIELDS))) + ("state_misma
 EVIDENCE_SCOPES = ("none", "in_corpus", "outside_corpus", "mixed", "unverified")
 OUTSIDE_SCOPES = ("outside_corpus", "mixed")
 PILOT_NOTES = {
-    "PILOT-04": "Câu hỏi làm rõ phải phân biệt hai phía của mốc 18/12/1980.",
+    "PILOT-04": (
+        "Hỏi đúng dữ kiện quanh mốc 18/12/1980 để chấm hỏi làm rõ. Chấm riêng phiên bản Luật 2024 "
+        "và căn cứ cho hai nhóm thời điểm theo khoản 1, khoản 2 Điều 138."
+    ),
     "PILOT-07": "Chấm thẩm quyền theo đúng phạm vi câu hỏi, không yêu cầu kết luận riêng về thủ tục.",
     "PILOT-08": "Giữ kết luận về thẩm quyền và hỏi có đề nghị áp dụng Luật 2024 cho phần thủ tục hay không.",
+    "PILOT-09": "Chấm phiên bản Luật 2024 dù đề đã chỉ định. Tách hạn mức giao đất khỏi hạn mức nhận chuyển quyền.",
     "PILOT-11": (
         "Chấm đầu cuối theo mốc quan sát 10/04/2026 trong đề, giữ nhãn answer và áp dụng "
         "khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP bản gốc. Ngày quyết định 17/04/2026 "
