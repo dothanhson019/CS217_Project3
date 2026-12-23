@@ -10,6 +10,6 @@
     "default_provider": "openai-compatible",
     "default_base_url": "https://api.openai.com/v1",
     "timeout_seconds": 120,
-    "max_output_tokens": 2048
+    "max_output_tokens": 6144
   }
 }

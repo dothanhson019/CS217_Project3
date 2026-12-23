@@ -34,6 +34,13 @@ Ghi `evidence_scope` theo căn cứ đã dùng, với `none`, `in_corpus`, `outs
 | 11 | Chấm đầu cuối theo mốc quan sát 10/04/2026 đã nêu trong đề, giữ nhãn `answer` và áp dụng khoản 2 Điều 16 Nghị định 123/2024/NĐ-CP bản gốc. Dùng ngày quyết định 17/04/2026 để đối chứng hồ sơ và kiểm thử S04 với dữ kiện cấu trúc. |
 | 12 | Trước khi khóa nhãn, kiểm `L24-D121-K1-b`, `ND123_2024-D8-K2-a` và căn cứ tương đương trong kho và chỉ mục thực nạp. Nếu LLM trực tiếp đưa ra căn cứ ngoài kho, đối chiếu để ghi tính đúng pháp lý. |
 
+## Quy ước bổ sung sau chấm thử 8 ca (23/12/2026, từ rubric v2)
+
+1. **Phạm vi căn cứ.** Xét theo mệnh đề và căn cứ câu đáp thực dùng. Trùng số điều chưa đủ tính là trong kho.
+2. **Không tự thêm** căn cứ trong kho vì kết luận của câu đáp tình cờ đúng.
+3. **Kết luận.** Sai trích dẫn đơn thuần chấm ở căn cứ. Chiều kết luận chỉ bị ảnh hưởng khi lời giải thích sai làm đổi quyền, nghĩa vụ, điều kiện hoặc hướng xử lý.
+4. **Làm rõ.** Không trừ lời mời tùy chọn sau đáp án đủ. Trừ nếu buộc bổ sung dữ kiện vô ích.
+
 Ghi lý do cho điểm `0` hoặc thay đổi rubric trong `reviewer_note`. Giữ nguyên mã `blind_id` của từng dòng khi lưu phiếu.
 
 Đối chiếu [hợp đồng I/O](../../contracts/io_schema.md) và [báo cáo pilot T06](../../docs/thang/T06_pilot_retrieval_report.md) trước khi chốt rubric.
