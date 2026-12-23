@@ -933,6 +933,100 @@ class PipelineAndPilotTests(unittest.TestCase):
         self.assertIn("mâu thuẫn", conflict_llm["reason"])
         self.assertEqual(conflict_llm["rag_trace"]["router"]["payload"]["facts"].get("stable_use_started_before_year"), 1982)
 
+    def test_pilot_04_b01_b05_event_binding_and_boundaries(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        suffix = (
+            " Gia đình không có giấy tờ về quyền sử dụng đất "
+            "và muốn xin cấp Giấy chứng nhận lần đầu."
+        )
+        extra_q = (
+            " Tôi có thuộc nhóm sử dụng đất từ ngày 18/12/1980 "
+            "đến trước ngày 15/10/1993 không?"
+        )
+        variants = (
+            ("B01", "Gia đình tôi sử dụng đất ổn định, hồ sơ được lập vào ngày 17/12/1980." + suffix, case["question"], None, None, "need_clarification"),
+            ("B02", "Gia đình tôi sử dụng đất ổn định, hồ sơ được lập trước năm 1980." + suffix, case["question"], None, None, "need_clarification"),
+            ("B03", case["situation"], case["question"] + extra_q, None, 1982, "need_clarification"),
+            ("B04", "Gia đình tôi bắt đầu sử dụng đất ổn định ngày 17/12/1980." + suffix, case["question"], "1980-12-17", None, "answer"),
+            ("B05", "Gia đình tôi bắt đầu sử dụng đất ổn định từ ngày 17/12/1980." + suffix, case["question"], "1980-12-17", None, "answer"),
+        )
+        for label, situation, question, expected_date, expected_bound, expected_state in variants:
+            ask = expected_state == "need_clarification"
+            expected_missing = ["stable_use_start_on"] if ask else []
+            expected_ids = {"L24-D138-K1", "L24-D138-K2"} if ask else {"L24-D138-K1"}
+            for mode in ("rule_based", "llm"):
+                with self.subTest(case=label, mode=mode):
+                    if mode == "rule_based":
+                        out = self.pipeline.run(situation, question, case_id=f"TECH-P04-{label}-R")
+                    else:
+                        out = self._run_with_llm(
+                            situation,
+                            question,
+                            json_reply={
+                                "intent": "certificate",
+                                "legal_version_id": "V-L24-2024-08-01",
+                                "facts": {
+                                    "has_land_rights_documents": False,
+                                    "stable_use_start_on": expected_date,
+                                    "stable_use_started_before_year": expected_bound,
+                                },
+                            },
+                            text_reply="Căn cứ [L24-D138-K1] và [L24-D138-K2]." if ask else "Căn cứ [L24-D138-K1].",
+                            case_id=f"TECH-P04-{label}-L",
+                        )
+                    rt = out["rag_trace"]["router"]
+                    facts = rt["payload"]["facts"]
+                    self.assertEqual(rt["source"], mode)
+                    self.assertIs(facts.get("has_land_rights_documents"), False)
+                    self.assertEqual(facts.get("stable_use_start_on"), expected_date)
+                    self.assertEqual(facts.get("stable_use_started_before_year"), expected_bound)
+                    self.assertEqual(out["state"], expected_state)
+                    self.assertEqual(out["missing_facts"], expected_missing)
+                    self.assertEqual(set(out["evidence_ids"]), expected_ids)
+                    self.assertEqual(rt.get("fact_normalization"), [])
+                    if ask:
+                        self.assertIsNone(out.get("conclusion"))
+                        self.assertIn("18/12/1980", out["clarifying_question"])
+                        if label in ("B01", "B02"):
+                            self.assertNotIn("1982", out["clarifying_question"])
+                        if label == "B03":
+                            self.assertIn("1982", out["clarifying_question"])
+                    else:
+                        self.assertTrue(out.get("conclusion"))
+                        self.assertIn("18/12/1980", out["conclusion"])
+
+    def test_pilot_04_b01_b04_llm_mock_negative_and_recovery_controls(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        suffix = (
+            " Gia đình không có giấy tờ về quyền sử dụng đất "
+            "và muốn xin cấp Giấy chứng nhận lần đầu."
+        )
+        extra_q = (
+            " Tôi có thuộc nhóm sử dụng đất từ ngày 18/12/1980 "
+            "đến trước ngày 15/10/1993 không?"
+        )
+        controls = (
+            ("B01_wrong_date", "Gia đình tôi sử dụng đất ổn định, hồ sơ được lập vào ngày 17/12/1980." + suffix, case["question"], {"has_land_rights_documents": False, "stable_use_start_on": "1980-12-17"}, None, None, "stable_use_start_on", "removed_unsourced_date"),
+            ("B02_wrong_year", "Gia đình tôi sử dụng đất ổn định, hồ sơ được lập trước năm 1980." + suffix, case["question"], {"has_land_rights_documents": False, "stable_use_started_before_year": 1980}, None, None, "stable_use_started_before_year", "removed_unsourced_year_bound"),
+            ("B03_wrong_date", case["situation"], case["question"] + extra_q, {"has_land_rights_documents": False, "stable_use_start_on": "1980-12-18", "stable_use_started_before_year": 1982}, None, 1982, "stable_use_start_on", "removed_unsourced_date"),
+            ("B04_missing_date", "Gia đình tôi bắt đầu sử dụng đất ổn định ngày 17/12/1980." + suffix, case["question"], {"has_land_rights_documents": False, "stable_use_start_on": None}, "1980-12-17", None, "stable_use_start_on", "restored_from_source"),
+        )
+        for label, situation, question, raw_facts, want_date, want_bound, field, action in controls:
+            with self.subTest(control=label):
+                out = self._run_with_llm(
+                    situation,
+                    question,
+                    json_reply={"intent": "certificate", "legal_version_id": "V-L24-2024-08-01", "facts": raw_facts},
+                    text_reply="Căn cứ [L24-D138-K1] và [L24-D138-K2]." if want_date is None else "Căn cứ [L24-D138-K1].",
+                    case_id=f"TECH-P04-CTRL-{label}",
+                )
+                rt = out["rag_trace"]["router"]
+                facts = rt["payload"]["facts"]
+                self.assertEqual(facts.get("stable_use_start_on"), want_date)
+                self.assertEqual(facts.get("stable_use_started_before_year"), want_bound)
+                self.assertEqual(out["state"], "need_clarification" if want_date is None else "answer")
+                self.assertTrue(any(n["field"] == field and n["action"] == action for n in rt["fact_normalization"]))
+
     def test_pilot_04_unrepresentable_forms_and_other_dates_not_reinterpreted(self) -> None:
         case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
         question = case["question"]

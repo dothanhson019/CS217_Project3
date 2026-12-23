@@ -406,67 +406,82 @@ def _extract_as_of_from_question(question: str) -> Optional[str]:
     return dates[0][0] if dates else None
 
 
+_LAND_PHRASE = r"(?:\s+(?:(?:thửa|mảnh|khu)\s+)?đất(?:\s+này)?)?"
 _STABLE_USE_CUE_RE = re.compile(
-    r"\b(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
-    r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\b",
+    r"\b(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+    r"canh tác|trồng trọt|làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\b",
     flags=re.IGNORECASE,
 )
 _NON_START_USE_EVENT_RE = re.compile(
-    r"\b(?:lập\s+hồ\s+sơ|nộp\s+(?:hồ\s+sơ|đơn)|làm\s+đơn|ký\s+(?:hợp\s+đồng|giấy)|"
+    r"\b(?:lập\s+hồ\s+sơ|hồ\s+sơ\s+(?:đã\s+)?(?:được\s+)?lập|"
+    r"nộp\s+(?:hồ\s+sơ|đơn)|(?:hồ\s+sơ|đơn)\s+(?:đã\s+)?(?:được\s+)?nộp|"
+    r"làm\s+đơn|đơn\s+(?:đã\s+)?(?:được\s+)?làm|"
+    r"ký\s+(?:hợp\s+đồng|giấy)|(?:hợp\s+đồng|giấy(?:\s+tờ)?)\s+(?:đã\s+)?(?:được\s+)?(?:lập|ký)|"
+    r"được\s+(?:công\s+chứng|xác\s+nhận|ban\s+hành|ký)|"
     r"công\s+chứng|xác\s+nhận|ban\s+hành|hết\s+hiệu\s+lực|hiệu\s+lực|hẹn\s+trả|"
     r"ngày\s+làm\s+đơn)\b",
+    flags=re.IGNORECASE,
+)
+_HYPOTHETICAL_USE_CLAUSE_RE = re.compile(
+    r"\b(?:có\s+thuộc\s+nhóm|thuộc\s+nhóm)\b|^\s*(?:nếu|giả\s+sử)\b",
     flags=re.IGNORECASE,
 )
 _BEFORE_YEAR_RE = re.compile(r"(?:từ\s+)?trước\s+năm\s*(\d{4})", flags=re.IGNORECASE)
 _DATE_TOKEN = r"(?:\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})"
 _STABLE_START_DATE_PATTERNS = (
     re.compile(
-        r"(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
-        r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?|bắt đầu(?:\s+sử dụng)?)"
-        r"[^.;\n]{0,80}?(?:từ|kể\s+từ|vào)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")",
+        r"(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
+        r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?|bắt đầu(?:\s+sử dụng" + _LAND_PHRASE + r")?)"
+        r"[^.;!?\n,]{0,80}?(?:từ|kể\s+từ|vào)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")",
         flags=re.IGNORECASE,
     ),
     re.compile(
-        r"(?:bắt đầu\s+)?(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"(?:bắt đầu\s+)?(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
         r"canh tác|trồng trọt|làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\s+"
         r"(?:vào\s+)?ngày\s+(?P<date>" + _DATE_TOKEN + r")",
         flags=re.IGNORECASE,
     ),
     re.compile(
         r"(?:từ|kể\s+từ)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")"
-        r"[^.;\n]{0,60}?(?:sử dụng(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"[^.;!?\n,]{0,60}?(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
         r"canh tác|làm nhà(?:\s+ở)?|ở\s+ổn định)",
         flags=re.IGNORECASE,
     ),
 )
 
 
-def _sentence_around(text: str, start: int, end: int) -> str:
-    left = max(text.rfind(sep, 0, start) for sep in ".;\n") + 1
-    right_candidates = [idx for idx in (text.find(sep, end) for sep in ".;\n") if idx >= 0]
-    right = min(right_candidates) if right_candidates else len(text)
-    return text[left:right].strip()
+_BARE_BEFORE_YEAR_CLAUSE_RE = re.compile(
+    r"^\s*(?:(?:và|nhưng|cụ thể|tức|từ)\s+)*trước\s+năm\s*\d{4}\s*$",
+    flags=re.IGNORECASE,
+)
 
 
 def _extract_stable_use_constraints(text: str) -> Dict[str, Any]:
     """Extract only source-backed stable-use start constraints from situation/question text."""
-    text = text or ""
     start_entries: List[Tuple[str, str]] = []
-    for pattern in _STABLE_START_DATE_PATTERNS:
-        for match in pattern.finditer(text):
-            snippet = match.group(0).strip()
-            if _NON_START_USE_EVENT_RE.search(snippet):
-                continue
-            dates = _extract_all_dates(match.group("date"))
-            if dates:
-                start_entries.append((dates[0][0], snippet))
-    start_dates = list(dict.fromkeys(iso for iso, _ in start_entries))
     before_entries: List[Tuple[int, str]] = []
-    for match in _BEFORE_YEAR_RE.finditer(text):
-        sentence = _sentence_around(text, match.start(), match.end())
-        if not _STABLE_USE_CUE_RE.search(sentence):
-            continue
-        before_entries.append((int(match.group(1)), sentence))
+    for sentence in re.split(r"[.;!?\n]+", text or ""):
+        prev_has_use_cue = False
+        for raw_clause in sentence.split(","):
+            clause = raw_clause.strip()
+            if not clause:
+                continue
+            # Skip non-start events (active/passive) and hypothetical/group-comparison clauses.
+            if _NON_START_USE_EVENT_RE.search(clause) or _HYPOTHETICAL_USE_CLAUSE_RE.search(clause):
+                prev_has_use_cue = False
+                continue
+            has_use_cue = bool(_STABLE_USE_CUE_RE.search(clause))
+            for pattern in _STABLE_START_DATE_PATTERNS:
+                for match in pattern.finditer(clause):
+                    snippet = match.group(0).strip()
+                    dates = _extract_all_dates(match.group("date"))
+                    if dates:
+                        start_entries.append((dates[0][0], snippet))
+            if has_use_cue or (prev_has_use_cue and _BARE_BEFORE_YEAR_CLAUSE_RE.match(clause)):
+                for match in _BEFORE_YEAR_RE.finditer(clause):
+                    before_entries.append((int(match.group(1)), clause))
+            prev_has_use_cue = has_use_cue
+    start_dates = list(dict.fromkeys(iso for iso, _ in start_entries))
     before_years = list(dict.fromkeys(year for year, _ in before_entries))
     return {
         "start_on": start_dates[0] if len(start_dates) == 1 else None,
