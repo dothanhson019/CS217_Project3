@@ -221,20 +221,21 @@ Các nhánh `intent`:
    - `facts` bắt buộc: `accepted_by_competent_authority_on` (YYYY-MM-DD hoặc null), `transition_date` ("2024-08-01"), `issued_at_transition` (boolean), `requests_law_2024` (boolean hoặc null).
    - `facts` tùy chọn: `accepted_before_transition` (boolean hoặc null — chỉ đặt true nếu văn bản khẳng định đã tiếp nhận trước 01/08/2024 hoặc có phiếu hẹn trả kết quả trước 01/08/2024 của cùng hồ sơ), `promised_result_on` (YYYY-MM-DD hoặc null), `application_type` ("land_registration"|"asset_registration"|"certificate_issuance"|null).
    - `requested_purposes`: ["authority"] nếu chỉ hỏi thẩm quyền; ["procedure"] nếu chỉ hỏi thủ tục; ["procedure", "authority"] nếu hỏi cả hai.
-2. `compare`: Câu hỏi đối chiếu cùng lúc Luật Đất đai 2013 và Luật Đất đai 2024.
+2. `compare`: Câu hỏi yêu cầu rõ đối chiếu cùng lúc Luật Đất đai 2013 và Luật Đất đai 2024 ("theo từng luật", "so sánh", "Luật 2013 và Luật 2024 quy định..."). Không dùng `compare` khi câu hỏi chỉ hỏi một luật mà nhắc luật kia làm bối cảnh, hoặc khi là câu hỏi chuyển tiếp hỏi luật nào điều chỉnh.
    - `facts`: `transaction` ("gift"|"inheritance"|"transfer"|null), `has_certificate` (boolean|null), `inheritance_procedure_on` (YYYY-MM-DD|null).
 3. `registration`: Hỏi loại đăng ký đất đai (lần đầu vs biến động) theo một luật.
    - `facts`: `has_certificate` (boolean|null), `transaction` ("transfer"|"gift"|"inheritance"|null), `land_in_use` (boolean|null), `land_registered` (boolean|null).
    - Bắt buộc trích xuất `legal_version_id` ("V-L24-2024-08-01" nếu câu hỏi nêu Luật 2024, "V-L13-2014-07-01" nếu nêu Luật 2013) hoặc `legal_as_of`.
 4. `certificate`: Hỏi điều kiện cấp Giấy chứng nhận lần đầu (giấy đổi đất theo Điều 137 hoặc đất không có giấy tờ theo Điều 138).
    - `facts`: nếu hỏi giấy đổi đất -> `certificate_topic: "exchange_document_conditions"`, `exchange_document_year` (int|null); nếu đất không có giấy tờ -> `has_land_rights_documents: false`, `stable_use_start_on` (YYYY-MM-DD|null), `stable_use_started_before_year` (int|null).
+   - Chỉ điền `stable_use_start_on` khi đề nêu ngày bắt đầu sử dụng ổn định cụ thể. Nếu đề chỉ nêu "trước năm N" thì điền `stable_use_started_before_year: N` và để `stable_use_start_on: null`; không tự suy ra ngày 01/01/N. Không lấy ngày lập hồ sơ, ngày xác nhận, ngày luật có hiệu lực hoặc ngày dùng để so sánh làm ngày bắt đầu sử dụng. Nếu đề nêu cả ngày cụ thể và giới hạn năm, giữ đúng cả hai như đề (kể cả khi mâu thuẫn để S04 kiểm tra). Với "khoảng năm", "sau năm" hoặc "trước ngày", không quy thành "trước năm N"; để trống và hỏi lại nếu cần.
    - Trích xuất `legal_version_id` hoặc `legal_as_of`.
 5. `limit`: Hỏi hạn mức giao đất nông nghiệp / đất trồng cây hằng năm / đất trồng lúa.
    - `facts`: `province` (tên tỉnh/TP), `region` ("southeast"|"mekong_delta"|"other"|null), `land_type` ("rice"|"specialized_rice"|"annual_crops"|null), `directly_produces_agriculture` (boolean|null).
    - Trích xuất `legal_version_id` hoặc `legal_as_of`.
 6. `sanction`: Hỏi điều khoản xử phạt vi phạm hành chính trong lĩnh vực đất đai.
    - Nếu là hành vi không đăng ký biến động sau tặng cho/chuyển nhượng: `transaction` ("gift"|"transfer"), `has_certificate` (true), `gift_on` hoặc `transfer_on` (YYYY-MM-DD|null), `unregistered_through_on` (YYYY-MM-DD|null).
-   - `sanction_scope`: `classification` khi hỏi điều khoản tại mốc quan sát (ví dụ "với các mốc trên, hành vi thuộc điều khoản nào"); `historical_enforcement` khi hỏi về quyết định xử phạt đã ban hành. Nếu không rõ, đặt `null` để hỏi lại. Chỉ điền `sanction_decision_on` khi đề nêu ngày ban hành quyết định; không lấy từ metadata.
+   - `sanction_scope`: `classification` khi câu hỏi yêu cầu xét hành vi tại mốc quan sát ("chỉ xét tại ngày...", "tại ngày ...", "tính đến ngày ...", "với các mốc trên, hành vi..."); `historical_enforcement` khi đối tượng câu hỏi là quyết định xử phạt đã ban hành/áp dụng. "Với các mốc trên" chỉ là lời dẫn, không tự quyết định mục đích; xét đối tượng thực sự được hỏi. Xác định mục đích từ câu hỏi; ngày quyết định trong tình huống không tự chuyển câu hỏi xét tại mốc quan sát sang `historical_enforcement`. Nếu câu hỏi nhắc quyết định chỉ để loại trừ, vẫn dùng mục đích còn lại. Nếu không rõ, đặt `null` để hỏi lại. Chỉ điền `sanction_decision_on` khi đề nêu ngày ban hành quyết định; không lấy từ metadata.
    - Nếu là hành vi vi phạm khác (ví dụ tự ý chuyển mục đích đất trồng lúa): vẫn chọn `sanction` nhưng KHÔNG gán `transaction` thành gift/transfer.
 7. `parcel_split_area`: Hỏi diện tích tối thiểu của phần còn lại sau khi tách thửa (đất trồng cây lâu năm, cây hằng năm...).
    - `facts`: `land_location`, `land_type`, `parcel_area_m2`, `planned_split_area_m2`, `remaining_area_m2`, `remaining_land_use_unchanged`, `ordinary_minimum_area_rule_assumed`.
@@ -291,6 +292,20 @@ def _detect_law_version_in_question(question: str) -> Optional[str]:
         return "V-L24-2024-08-01"
     if has_2013 and not has_2024:
         return "V-L13-2014-07-01"
+    if has_2024 and has_2013 and not _question_requests_comparison(question):
+        # Single-law question may mention the other law only as background (e.g. "thay thế Luật ...").
+        lead_2024 = re.search(
+            r"(?:theo|áp\s+dụng|đối\s+với|theo\s+quy\s+định\s+của)\s+luật\s*(?:đất\s*đai\s*)?(?:số\s*31/)?2024\b",
+            q_low,
+        )
+        lead_2013 = re.search(
+            r"(?:theo|áp\s+dụng|đối\s+với|theo\s+quy\s+định\s+của)\s+luật\s*(?:đất\s*đai\s*)?(?:số\s*45/)?2013\b",
+            q_low,
+        )
+        if lead_2024 and not lead_2013:
+            return "V-L24-2024-08-01"
+        if lead_2013 and not lead_2024:
+            return "V-L13-2014-07-01"
     return None
 
 
@@ -324,6 +339,296 @@ def _detect_province_and_region(text_low: str) -> Tuple[Optional[str], Optional[
     return None, None
 
 
+def _question_law_years(question: str) -> Tuple[bool, bool]:
+    q_low = question.lower()
+    has_2013 = bool(re.search(r"luật\s*(?:đất\s*đai\s*)?(?:số\s*)?(?:45/)?2013\b|\bluật\s*2013\b", q_low))
+    has_2024 = bool(re.search(r"luật\s*(?:đất\s*đai\s*)?(?:số\s*)?(?:31/)?2024\b|\bluật\s*2024\b", q_low))
+    if not (has_2013 and has_2024):
+        both = re.search(
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:45/)?2013\s*(?:và|hay|hoặc)\s*"
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:31/)?2024\b"
+            r"|(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:31/)?2024\s*(?:và|hay|hoặc)\s*"
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:45/)?2013\b",
+            q_low,
+        )
+        if both and "luật" in q_low:
+            return True, True
+    return has_2013, has_2024
+
+
+def _looks_like_transition(situation: str, question: str) -> bool:
+    full_low = f"{situation}\n{question}".lower()
+    q_low = question.lower()
+    return "chuyển tiếp" in full_low or (
+        "tiếp nhận" in full_low
+        and ("thẩm quyền" in q_low or "thủ tục" in q_low)
+        and "luật" in q_low
+    )
+
+
+def _question_requests_comparison(question: str, situation: str = "") -> bool:
+    """True only when the question asks to compare both law versions, not merely mentions both years."""
+    if _looks_like_transition(situation, question):
+        return False
+    q_low = question.lower()
+    has_2013, has_2024 = _question_law_years(question)
+    explicit = bool(
+        re.search(
+            r"so\s+sánh|đối\s+chiếu|theo\s+từng\s+luật|cả\s+hai\s+luật|khác\s+nhau|khác\s+biệt|giống\s+nhau|khác\s+gì",
+            q_low,
+        )
+    )
+    conjunction = bool(
+        re.search(
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:45/)?2013\s*(?:và|hay|hoặc)\s*"
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:31/)?2024\b"
+            r"|(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:31/)?2024\s*(?:và|hay|hoặc)\s*"
+            r"(?:luật\s*(?:đất\s*đai\s*)?)?(?:số\s*)?(?:45/)?2013\b",
+            q_low,
+        )
+        and "luật" in q_low
+    )
+    if explicit and (has_2013 and has_2024 or "so sánh" in q_low):
+        return True
+    return conjunction
+
+
+def _extract_as_of_from_question(question: str) -> Optional[str]:
+    """Extract the consideration date attached to an observation cue, not contract/decision dates."""
+    pattern = (
+        r"(?:chỉ\s+xét(?:\s+tại)?|tại\s+ngày|xét\s+tại|tính\s+đến\s+ngày)"
+        r"\s*(?:ngày\s*)?(\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})"
+    )
+    match = re.search(pattern, question, flags=re.IGNORECASE)
+    if not match:
+        return None
+    dates = _extract_all_dates(match.group(0))
+    return dates[0][0] if dates else None
+
+
+_LAND_PHRASE = r"(?:\s+(?:(?:thửa|mảnh|khu)\s+)?đất(?:\s+này)?)?"
+_STABLE_USE_CUE_RE = re.compile(
+    r"\b(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+    r"canh tác|trồng trọt|làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\b",
+    flags=re.IGNORECASE,
+)
+_NON_START_USE_EVENT_RE = re.compile(
+    r"\b(?:lập\s+hồ\s+sơ|hồ\s+sơ\s+(?:đã\s+)?(?:được\s+)?lập|"
+    r"nộp\s+(?:hồ\s+sơ|đơn)|(?:hồ\s+sơ|đơn)\s+(?:đã\s+)?(?:được\s+)?nộp|"
+    r"làm\s+đơn|đơn\s+(?:đã\s+)?(?:được\s+)?làm|"
+    r"ký\s+(?:hợp\s+đồng|giấy)|(?:hợp\s+đồng|giấy(?:\s+tờ)?)\s+(?:đã\s+)?(?:được\s+)?(?:lập|ký)|"
+    r"được\s+(?:công\s+chứng|xác\s+nhận|ban\s+hành|ký)|"
+    r"công\s+chứng|xác\s+nhận|ban\s+hành|hết\s+hiệu\s+lực|hiệu\s+lực|hẹn\s+trả|"
+    r"ngày\s+làm\s+đơn)\b",
+    flags=re.IGNORECASE,
+)
+_HYPOTHETICAL_USE_CLAUSE_RE = re.compile(
+    r"\b(?:có\s+thuộc\s+nhóm|thuộc\s+nhóm)\b|^\s*(?:nếu|giả\s+sử)\b",
+    flags=re.IGNORECASE,
+)
+_BEFORE_YEAR_RE = re.compile(r"(?:từ\s+)?trước\s+năm\s*(\d{4})", flags=re.IGNORECASE)
+_DATE_TOKEN = r"(?:\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})"
+_STABLE_START_DATE_PATTERNS = (
+    re.compile(
+        r"(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|canh tác|trồng trọt|"
+        r"làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?|bắt đầu(?:\s+sử dụng" + _LAND_PHRASE + r")?)"
+        r"[^.;!?\n,]{0,80}?(?:từ|kể\s+từ|vào)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")",
+        flags=re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:bắt đầu\s+)?(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"canh tác|trồng trọt|làm nhà(?:\s+ở)?|ở(?:\s+ổn định)?)\s+"
+        r"(?:vào\s+)?ngày\s+(?P<date>" + _DATE_TOKEN + r")",
+        flags=re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:từ|kể\s+từ)\s+(?:ngày\s+)?(?P<date>" + _DATE_TOKEN + r")"
+        r"[^.;!?\n,]{0,60}?(?:sử dụng" + _LAND_PHRASE + r"(?:\s+ổn định)?|sinh sống(?:\s+ổn định)?|"
+        r"canh tác|làm nhà(?:\s+ở)?|ở\s+ổn định)",
+        flags=re.IGNORECASE,
+    ),
+)
+
+
+_BARE_BEFORE_YEAR_CLAUSE_RE = re.compile(
+    r"^\s*(?:(?:và|nhưng|cụ thể|tức|từ)\s+)*trước\s+năm\s*\d{4}\s*$",
+    flags=re.IGNORECASE,
+)
+
+
+def _extract_stable_use_constraints(text: str) -> Dict[str, Any]:
+    """Extract only source-backed stable-use start constraints from situation/question text."""
+    start_entries: List[Tuple[str, str]] = []
+    before_entries: List[Tuple[int, str]] = []
+    for sentence in re.split(r"[.;!?\n]+", text or ""):
+        prev_has_use_cue = False
+        for raw_clause in sentence.split(","):
+            clause = raw_clause.strip()
+            if not clause:
+                continue
+            # Skip non-start events (active/passive) and hypothetical/group-comparison clauses.
+            if _NON_START_USE_EVENT_RE.search(clause) or _HYPOTHETICAL_USE_CLAUSE_RE.search(clause):
+                prev_has_use_cue = False
+                continue
+            has_use_cue = bool(_STABLE_USE_CUE_RE.search(clause))
+            for pattern in _STABLE_START_DATE_PATTERNS:
+                for match in pattern.finditer(clause):
+                    snippet = match.group(0).strip()
+                    dates = _extract_all_dates(match.group("date"))
+                    if dates:
+                        start_entries.append((dates[0][0], snippet))
+            if has_use_cue or (prev_has_use_cue and _BARE_BEFORE_YEAR_CLAUSE_RE.match(clause)):
+                for match in _BEFORE_YEAR_RE.finditer(clause):
+                    before_entries.append((int(match.group(1)), clause))
+            prev_has_use_cue = has_use_cue
+    start_dates = list(dict.fromkeys(iso for iso, _ in start_entries))
+    before_years = list(dict.fromkeys(year for year, _ in before_entries))
+    return {
+        "start_on": start_dates[0] if len(start_dates) == 1 else None,
+        "start_ambiguous": len(start_dates) > 1,
+        "start_sources": [snippet for _, snippet in start_entries],
+        "before_year": before_years[0] if len(before_years) == 1 else None,
+        "before_ambiguous": len(before_years) > 1,
+        "before_sources": [snippet for _, snippet in before_entries],
+    }
+
+
+def _normalize_certificate_use_facts(
+    facts: Dict[str, Any],
+    source_text: str,
+) -> List[Dict[str, Any]]:
+    """Align certificate stable-use facts with source text and keep an auditable note."""
+    extracted = _extract_stable_use_constraints(source_text)
+    src_start = extracted["start_on"]
+    src_before = extracted["before_year"]
+    notes: List[Dict[str, Any]] = []
+
+    model_start = facts.get("stable_use_start_on")
+    if src_start is not None:
+        if model_start != src_start:
+            facts["stable_use_start_on"] = src_start
+            notes.append({
+                "field": "stable_use_start_on",
+                "action": "restored_from_source" if model_start is None else "corrected_to_source_date",
+                "source": "situation/question text",
+                "source_text": extracted["start_sources"][0],
+                "reason": "Chỉ giữ ngày bắt đầu sử dụng ổn định được nêu rõ trong đề.",
+            })
+    elif model_start is not None:
+        del facts["stable_use_start_on"]
+        notes.append({
+            "field": "stable_use_start_on",
+            "action": "removed_unsourced_date",
+            "source": "situation/question text",
+            "source_text": extracted["start_sources"][0] if extracted["start_sources"] else "",
+            "reason": (
+                "Đề nêu nhiều mốc bắt đầu sử dụng khác nhau; không tự chọn một mốc."
+                if extracted["start_ambiguous"]
+                else "Đề không nêu ngày bắt đầu sử dụng ổn định cụ thể; không dùng ngày suy ra, ngày lập hồ sơ hay ngày so sánh."
+            ),
+        })
+
+    model_before = facts.get("stable_use_started_before_year")
+    if src_before is not None:
+        if model_before != src_before:
+            facts["stable_use_started_before_year"] = src_before
+            notes.append({
+                "field": "stable_use_started_before_year",
+                "action": "restored_from_source" if model_before is None else "corrected_to_source_year",
+                "source": "situation/question text",
+                "source_text": extracted["before_sources"][0],
+                "reason": "Đề chỉ nêu giới hạn trước năm N; giữ dạng giới hạn năm thay vì ngày cụ thể.",
+            })
+    elif model_before is not None:
+        del facts["stable_use_started_before_year"]
+        notes.append({
+            "field": "stable_use_started_before_year",
+            "action": "removed_unsourced_year_bound",
+            "source": "situation/question text",
+            "source_text": extracted["before_sources"][0] if extracted["before_sources"] else "",
+            "reason": (
+                "Đề nêu nhiều giới hạn năm khác nhau; không tự chọn một giới hạn."
+                if extracted["before_ambiguous"]
+                else "Đề không nêu giới hạn 'trước năm N' cho việc bắt đầu sử dụng ổn định."
+            ),
+        })
+    return notes
+
+
+def _resolve_sanction_scope(question: str) -> Tuple[Optional[str], Optional[str]]:
+    """Resolve sanction purpose from the question itself (never from situation/case_id alone)."""
+    q_low = question.lower()
+    explicit_observation = bool(re.search(r"chỉ\s+xét", q_low)) and not bool(
+        re.search(r"chỉ\s+xét\s+(?:về\s+)?quyết\s+định", q_low)
+    )
+    negates_decision = bool(
+        re.search(
+            r"(?:không|chưa)\s+(?:xét|hỏi|đối\s+chiếu|tính|lấy|áp\s+dụng)\s+(?:đến\s+)?"
+            r"(?:quyết\s+định|ngày\s+ban\s+hành)"
+            r"|bỏ\s+qua\s+quyết\s+định|loại\s+trừ\s+quyết\s+định",
+            q_low,
+        )
+    )
+    asks_decision = bool(
+        re.search(
+            r"quyết\s+định\s+(?:xử\s+phạt\s+)?(?:đã\s+được\s+|đã\s+|được\s+)?(?:ban\s+hành|áp\s+dụng)"
+            r"|đối\s+chiếu\s+quyết\s+định|quyết\s+định\s+xử\s+phạt",
+            q_low,
+        )
+    ) and not negates_decision
+    observation_cue = bool(
+        re.search(
+            r"chỉ\s+xét|xét\s+tại|tại\s+ngày|tính\s+đến\s+ngày|mốc\s+quan\s+sát|"
+            r"phân\s+loại|với\s+các\s+mốc\s+trên",
+            q_low,
+        )
+    )
+    if explicit_observation:
+        scope = "classification"
+    elif asks_decision:
+        scope = "historical_enforcement"
+    elif observation_cue:
+        scope = "classification"
+    else:
+        scope = None
+    as_of = _extract_as_of_from_question(question) if scope == "classification" else None
+    return scope, as_of
+
+
+COMPARE_FACT_KEYS = {
+    "transaction", "has_certificate", "inheritance_procedure_on", "comparison_topic",
+    "gift_sequence", "asset_type", "house_built", "request_type", "recorded_area_m2",
+    "measured_area_m2", "boundaries_unchanged", "adjacent_boundary_dispute",
+    "comparison_scope", "land_type", "recipient_type",
+    "recipient_directly_produces_agriculture", "legal_stable_long_term_status_assumed",
+    "lawful_transfer_assumed", "land_use_purpose_unchanged_assumed", "asset_ref",
+    "role_for_parcel", "request_asset_registration", "planned_land_certificate_exchange",
+    "actual_inheritance_division_completed_on", "inheritance_divided_on",
+    "court_decision_effective_on", "court_level", "province", "region", "area_m2",
+    "other_rice_area_m2", "no_other_rice_land_to_aggregate_assumed", "locality",
+}
+
+
+_EXPLICIT_INTAKE_DATE_RE = re.compile(
+    r"(?:tiếp\s+)?nhận\s*(?:hồ\s*sơ\s*)?(?:vào\s*)?ngày\s*\d",
+    flags=re.IGNORECASE,
+)
+
+
+def _should_clear_promised_as_accepted(
+    facts: Dict[str, Any],
+    source_text: str,
+) -> bool:
+    accepted_on = facts.get("accepted_by_competent_authority_on")
+    promised_on = facts.get("promised_result_on")
+    return (
+        bool(accepted_on)
+        and bool(promised_on)
+        and accepted_on == promised_on
+        and not _EXPLICIT_INTAKE_DATE_RE.search(source_text or "")
+    )
+
+
 def rule_based_route(
     situation: str,
     question: str,
@@ -336,9 +641,6 @@ def rule_based_route(
     q_low = question.lower()
     sit_low = situation.lower()
 
-    has_2013_q = bool(re.search(r"luật\s*(đất đai\s*)?2013", q_low))
-    has_2024_q = bool(re.search(r"luật\s*(đất đai\s*)?2024", q_low))
-
     payload: Dict[str, Any] = {
         "case_id": case_id,
         "question": question,
@@ -346,28 +648,8 @@ def rule_based_route(
         "facts": {},
     }
 
-    # 1. Compare (explicitly asks about both 2013 and 2024 laws)
-    if (has_2013_q and has_2024_q) or "so sánh" in q_low:
-        payload["intent"] = "compare"
-        tx = _detect_transaction(full_low)
-        facts: Dict[str, Any] = {}
-        if tx is not None:
-            facts["transaction"] = tx
-        has_cert = _detect_has_certificate(full_low)
-        if has_cert is not None:
-            facts["has_certificate"] = has_cert
-        if tx == "inheritance":
-            inh_date = _find_date_near(full_text, r"phân chia di sản|thừa kế")
-            if inh_date:
-                facts["inheritance_procedure_on"] = inh_date
-        payload["facts"] = facts
-        return payload
-
-    # 2. Transition (chuyển tiếp / hồ sơ tiếp nhận trước 01/08/2024 và chưa cấp GCN)
-    if (
-        "chuyển tiếp" in full_low
-        or ("tiếp nhận" in full_low and ("thẩm quyền" in q_low or "thủ tục" in q_low) and "luật" in q_low)
-    ):
+    # 1. Transition (chuyển tiếp / hồ sơ tiếp nhận trước 01/08/2024 và chưa cấp GCN)
+    if _looks_like_transition(situation, question):
         payload["intent"] = "transition"
         purposes: List[str] = []
         if "thủ tục" in q_low:
@@ -379,10 +661,8 @@ def rule_based_route(
 
         accepted_on = _find_date_near(full_text, r"tiếp nhận\s*(?:hồ sơ\s*)?(?:ngày|vào ngày)?")
         promised_on = _find_date_near(full_text, r"hẹn(?:\s*ghi)?\s*(?:ngày\s*)?trả kết quả|phiếu hẹn")
-        # Guard: if accepted_on matched promised_on because "tiếp nhận" is near "hẹn trả", clear accepted_on
-        if accepted_on and promised_on and accepted_on == promised_on and not re.search(
-            r"tiếp nhận\s*(?:vào\s*)?ngày\s*\d", full_low
-        ):
+        # Guard: if accepted_on matched promised_on because intake is near appointment date, clear accepted_on
+        if accepted_on and promised_on and accepted_on == promised_on and not _EXPLICIT_INTAKE_DATE_RE.search(full_low):
             accepted_on = None
 
         issued: Optional[bool] = None
@@ -412,6 +692,23 @@ def rule_based_route(
         payload["facts"] = facts
         return payload
 
+    # 2. Compare (explicitly asks about both 2013 and 2024 laws)
+    if _question_requests_comparison(question, situation):
+        payload["intent"] = "compare"
+        tx = _detect_transaction(full_low)
+        facts: Dict[str, Any] = {}
+        if tx is not None:
+            facts["transaction"] = tx
+        has_cert = _detect_has_certificate(full_low)
+        if has_cert is not None:
+            facts["has_certificate"] = has_cert
+        if tx == "inheritance":
+            inh_date = _find_date_near(full_text, r"phân chia di sản|thừa kế")
+            if inh_date:
+                facts["inheritance_procedure_on"] = inh_date
+        payload["facts"] = facts
+        return payload
+
     # 3. Sanction (xử phạt vi phạm hành chính)
     if "xử phạt" in full_low or "vi phạm hành chính" in full_low:
         payload["intent"] = "sanction"
@@ -437,16 +734,14 @@ def rule_based_route(
                 facts["unregistered_through_on"] = unreg_date
             elif len(all_dates) >= 2:
                 facts["unregistered_through_on"] = all_dates[1][0]
-            # Purpose is read from the question, not the case_id. A decision date only counts
-            # when the text asks about an issued decision (historical_enforcement).
             if decision_date:
                 facts["sanction_decision_on"] = decision_date
-            if re.search(r"quyết định (?:xử phạt )?(?:đã )?(?:ban hành|áp dụng)|đối chiếu quyết định", q_low):
-                facts["sanction_scope"] = "historical_enforcement"
-            elif decision_date:
-                facts["sanction_scope"] = "historical_enforcement"
-            else:
-                facts["sanction_scope"] = "classification"
+            scope, as_of = _resolve_sanction_scope(question)
+            if scope is not None:
+                facts["sanction_scope"] = scope
+            if as_of:
+                payload["legal_as_of"] = as_of
+            # Otherwise leave scope unset so S04 asks sanction_scope (or keeps legacy date behavior).
         else:
             # Other administrative violation (e.g., illegal land-use conversion in PILOT-12)
             facts["violation_type"] = "other_land_violation"
@@ -525,11 +820,10 @@ def rule_based_route(
                 facts["exchange_document_year"] = int(year_match.group(1))
         elif "không có giấy tờ" in full_low:
             facts["has_land_rights_documents"] = False
-            exact_start = _find_date_near(full_text, r"sử dụng (?:ổn định )?(?:từ )?ngày")
-            facts["stable_use_start_on"] = exact_start
-            before_match = re.search(r"trước năm\s*(\d{4})", full_low)
-            if before_match:
-                facts["stable_use_started_before_year"] = int(before_match.group(1))
+            use_constraints = _extract_stable_use_constraints(full_text)
+            facts["stable_use_start_on"] = use_constraints["start_on"]
+            if use_constraints["before_year"] is not None:
+                facts["stable_use_started_before_year"] = use_constraints["before_year"]
         payload["facts"] = facts
         version_id = _detect_law_version_in_question(question)
         if version_id:
@@ -561,11 +855,36 @@ def rule_based_route(
     return payload
 
 
+def _intent_normalization_reason(
+    original: Optional[str],
+    final: Optional[str],
+    question: str,
+    situation: str,
+) -> Optional[str]:
+    if original == final:
+        return None
+    if final == "compare" and _question_requests_comparison(question, situation):
+        return (
+            f"Question explicitly asks to compare Law 2013 and Law 2024; "
+            f"normalized intent {original!r} -> 'compare'."
+        )
+    if original == "compare" and not _question_requests_comparison(question, situation):
+        return (
+            f"Question does not ask for a two-law comparison; "
+            f"normalized intent 'compare' -> {final!r}."
+        )
+    if final == "out_of_scope":
+        return f"Invalid intent {original!r} normalized to 'out_of_scope'."
+    return f"Normalized intent {original!r} -> {final!r}."
+
+
 def _normalize_routed_payload(
     raw: Dict[str, Any],
     *,
     case_id: str,
     question: str,
+    situation: str = "",
+    normalization_notes: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Ensure the routed payload strictly satisfies S04 envelope requirements."""
     intent = raw.get("intent")
@@ -576,6 +895,49 @@ def _normalize_routed_payload(
         raw_facts = {}
     # Keep only explicitly populated facts so absent fields don't trigger `"field" in facts` checks
     facts: Dict[str, Any] = {k: v for k, v in raw_facts.items() if v is not None}
+    outer_version = raw.get("legal_version_id")
+    outer_as_of = raw.get("legal_as_of")
+    requested_purposes = raw.get("requested_purposes")
+
+    wants_compare = _question_requests_comparison(question, situation)
+    if wants_compare and intent != "compare":
+        rule_payload = rule_based_route(situation, question, case_id=case_id)
+        if rule_payload.get("intent") == "compare":
+            merged = {k: v for k, v in facts.items() if k in COMPARE_FACT_KEYS}
+            for key, value in (rule_payload.get("facts") or {}).items():
+                if value is not None:
+                    merged[key] = value
+            intent = "compare"
+            facts = merged
+            outer_version = None
+            outer_as_of = None
+            requested_purposes = None
+    elif intent == "compare" and not wants_compare:
+        rule_payload = rule_based_route(situation, question, case_id=case_id)
+        rule_intent = rule_payload.get("intent")
+        if rule_intent in VALID_INTENTS and rule_intent not in ("compare", "out_of_scope"):
+            intent = rule_intent
+            facts = {k: v for k, v in (rule_payload.get("facts") or {}).items() if v is not None}
+            outer_version = rule_payload.get("legal_version_id")
+            outer_as_of = rule_payload.get("legal_as_of")
+            requested_purposes = rule_payload.get("requested_purposes")
+
+    if intent == "sanction" and facts.get("transaction") in ("gift", "transfer"):
+        scope, as_of = _resolve_sanction_scope(question)
+        if scope is not None:
+            facts["sanction_scope"] = scope
+        if scope == "classification" and as_of:
+            outer_as_of = as_of
+
+    if intent == "certificate" and (
+        facts.get("has_land_rights_documents") is False
+        or "stable_use_start_on" in raw_facts
+        or "stable_use_started_before_year" in raw_facts
+    ):
+        source_text = f"{situation}\n{question}".strip()
+        notes = _normalize_certificate_use_facts(facts, source_text)
+        if normalization_notes is not None:
+            normalization_notes.extend(notes)
 
     payload: Dict[str, Any] = {
         "case_id": case_id,
@@ -583,12 +945,12 @@ def _normalize_routed_payload(
         "intent": intent,
         "facts": facts,
     }
-    if raw.get("legal_version_id") is not None:
-        payload["legal_version_id"] = raw["legal_version_id"]
-    if raw.get("legal_as_of") is not None:
-        payload["legal_as_of"] = raw["legal_as_of"]
-    if intent == "transition" and raw.get("requested_purposes"):
-        purposes = [p for p in raw["requested_purposes"] if p in ("procedure", "authority")]
+    if outer_version is not None:
+        payload["legal_version_id"] = outer_version
+    if outer_as_of is not None:
+        payload["legal_as_of"] = outer_as_of
+    if intent == "transition" and requested_purposes:
+        purposes = [p for p in requested_purposes if p in ("procedure", "authority")]
         if purposes:
             payload["requested_purposes"] = list(dict.fromkeys(purposes))
 
@@ -600,8 +962,26 @@ def _normalize_routed_payload(
         facts.setdefault("transition_date", "2024-08-01")
         facts.setdefault("issued_at_transition", None)
         facts.setdefault("requests_law_2024", None)
-        # If exact intake date is missing but promised_result_on is before transition_date,
-        # keep accepted_before_transition if LLM set it.
+        combined_text = f"{situation}\n{question}"
+        if _should_clear_promised_as_accepted(facts, combined_text):
+            promised_on = facts.get("promised_result_on")
+            facts["accepted_by_competent_authority_on"] = None
+            if normalization_notes is not None:
+                normalization_notes.append({
+                    "field": "accepted_by_competent_authority_on",
+                    "action": "cleared_promised_date_as_accepted",
+                    "source": "situation/question text",
+                    "source_text": promised_on,
+                    "reason": "Ngày hẹn trả kết quả không phải ngày tiếp nhận thực tế khi đề không nêu ngày tiếp nhận.",
+                })
+            sit_low = situation.lower()
+            if (
+                promised_on
+                and promised_on < facts["transition_date"]
+                and "đã được" in sit_low
+                and "tiếp nhận" in sit_low
+            ):
+                facts.setdefault("accepted_before_transition", True)
     elif intent == "certificate" and facts.get("has_land_rights_documents") is False:
         facts.setdefault("stable_use_start_on", None)
 
@@ -632,11 +1012,25 @@ def classify_and_extract(
                 schema=ROUTER_JSON_SCHEMA,
                 temperature=0.0,
             )
-            payload = _normalize_routed_payload(raw, case_id=case_id, question=question)
+            raw_intent = raw.get("intent")
+            fact_notes: List[Dict[str, Any]] = []
+            payload = _normalize_routed_payload(
+                raw,
+                case_id=case_id,
+                question=question,
+                situation=situation,
+                normalization_notes=fact_notes,
+            )
             return {
                 "payload": payload,
                 "router_source": "llm",
                 "model": getattr(llm_client, "model", None),
+                "intent_original": raw_intent,
+                "intent_final": payload.get("intent"),
+                "intent_normalization_reason": _intent_normalization_reason(
+                    raw_intent, payload.get("intent"), question, situation
+                ),
+                "fact_normalization": fact_notes,
                 "missing_fact_hints": raw.get("missing_fact_hints", []),
                 "reasoning": raw.get("reasoning", ""),
                 "error": None,
@@ -647,6 +1041,10 @@ def classify_and_extract(
                     "payload": None,
                     "router_source": "llm_error",
                     "model": getattr(llm_client, "model", None),
+                    "intent_original": None,
+                    "intent_final": None,
+                    "intent_normalization_reason": None,
+                    "fact_normalization": [],
                     "missing_fact_hints": [],
                     "reasoning": "",
                     "error": str(exc),
@@ -656,6 +1054,10 @@ def classify_and_extract(
                 "payload": fallback_payload,
                 "router_source": "rule_fallback",
                 "model": getattr(llm_client, "model", None),
+                "intent_original": fallback_payload.get("intent"),
+                "intent_final": fallback_payload.get("intent"),
+                "intent_normalization_reason": None,
+                "fact_normalization": [],
                 "missing_fact_hints": [],
                 "reasoning": f"LLM router fallback due to: {exc}",
                 "error": str(exc),
@@ -666,6 +1068,10 @@ def classify_and_extract(
         "payload": payload,
         "router_source": "rule_based",
         "model": None,
+        "intent_original": payload.get("intent"),
+        "intent_final": payload.get("intent"),
+        "intent_normalization_reason": None,
+        "fact_normalization": [],
         "missing_fact_hints": [],
         "reasoning": "Deterministic rule-based routing.",
         "error": None,

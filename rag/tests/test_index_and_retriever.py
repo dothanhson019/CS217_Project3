@@ -52,6 +52,16 @@ class _FakeDenseEncoder:
         return self._vec(query)
 
 
+class _CountingDenseEncoder(_FakeDenseEncoder):
+    def __init__(self) -> None:
+        super().__init__()
+        self.query_calls = 0
+
+    def encode_query(self, query: str) -> np.ndarray:
+        self.query_calls += 1
+        return super().encode_query(query)
+
+
 class IndexAndRetrieverTests(unittest.TestCase):
     def test_approved_corpus_sha256(self) -> None:
         sha, ids = _source_expectations()
@@ -139,6 +149,80 @@ class IndexAndRetrieverTests(unittest.TestCase):
         retriever = ClauseRetriever(index=idx, project_root=PROJECT_ROOT)
         with self.assertRaises(IndexValidationError):
             retriever.retrieve("hạn mức đất", required_evidence_ids=["L24-DOES-NOT-EXIST"])
+
+    def test_retrieval_backend_matrix(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lex_dir = Path(tmp) / "lexical"
+            hyb_dir = Path(tmp) / "hybrid"
+            build_index(project_root=PROJECT_ROOT, output_dir=lex_dir, backend="lexical", save=True)
+            build_index(
+                project_root=PROJECT_ROOT,
+                output_dir=hyb_dir,
+                backend="hybrid",
+                save=True,
+                encoder=_FakeDenseEncoder(),
+            )
+
+            # lexical requested on lexical index: BM25 only, no encoder call
+            enc = _CountingDenseEncoder()
+            lex_retriever = ClauseRetriever(
+                index_dir=lex_dir,
+                project_root=PROJECT_ROOT,
+                retrieval_backend="lexical",
+                encoder=enc,
+            )
+            hits = lex_retriever.retrieve("hạn mức giao đất trồng lúa Cà Mau", top_k=5)
+            self.assertTrue(hits)
+            self.assertEqual(enc.query_calls, 0)
+            self.assertTrue(all(h["dense_score"] is None for h in hits))
+
+            # hybrid requested on hybrid index: both branches run
+            enc = _CountingDenseEncoder()
+            hyb_retriever = ClauseRetriever(
+                index_dir=hyb_dir,
+                project_root=PROJECT_ROOT,
+                retrieval_backend="hybrid",
+                encoder=enc,
+            )
+            hits = hyb_retriever.retrieve("hạn mức giao đất trồng lúa Cà Mau", top_k=5)
+            self.assertTrue(hits)
+            self.assertEqual(enc.query_calls, 1)
+            self.assertTrue(any(h["dense_score"] is not None for h in hits))
+
+            # lexical requested on hybrid index: reject via index_dir and direct index, no encoder call
+            enc = _CountingDenseEncoder()
+            with self.assertRaises(IndexValidationError) as ctx:
+                ClauseRetriever(
+                    index_dir=hyb_dir,
+                    project_root=PROJECT_ROOT,
+                    retrieval_backend="lexical",
+                    encoder=enc,
+                )
+            self.assertIn("'lexical'", str(ctx.exception))
+            self.assertIn("'hybrid'", str(ctx.exception))
+            self.assertEqual(enc.query_calls, 0)
+
+            enc = _CountingDenseEncoder()
+            with self.assertRaises(IndexValidationError):
+                ClauseRetriever(
+                    index=load_index(hyb_dir),
+                    project_root=PROJECT_ROOT,
+                    retrieval_backend="lexical",
+                    encoder=enc,
+                )
+            self.assertEqual(enc.query_calls, 0)
+
+            # hybrid requested on lexical index: reject, no encoder call
+            enc = _CountingDenseEncoder()
+            with self.assertRaises(IndexValidationError) as ctx:
+                ClauseRetriever(
+                    index_dir=lex_dir,
+                    project_root=PROJECT_ROOT,
+                    retrieval_backend="hybrid",
+                    encoder=enc,
+                )
+            self.assertIn("Hybrid retrieval requested", str(ctx.exception))
+            self.assertEqual(enc.query_calls, 0)
 
 
 class IndexValidationTests(unittest.TestCase):
