@@ -135,3 +135,48 @@ This section supersedes section 3 for the latest handover; prior logs stay prese
 - `PILOT-04`: lexical rule path extracts only `stable_use_started_before_year=1982`, `stable_use_start_on=null`, `state=need_clarification`, `missing_facts=["stable_use_start_on"]`, evidence `L24-D138-K1`/`L24-D138-K2`, and asks the two-range clarifying question. Hybrid live LLM returned the same correct bound/null fields; zero normalization notes were needed. Mocked-LLM replay modes (both fields with synthetic `1982-01-01`, date-only, bound-only) are normalized with `rag_trace.router.fact_normalization` audit notes and all yield the same expected clarification.
 - `PILOT-08`: lexical and hybrid both return `need_clarification`, `missing_facts=["requests_law_2024"]`, `applicable_versions={procedure: null, authority: "V-L24-2024-08-01"}`, evidence/citations `L43_2024-D1-K2` and `L24-D256-K2`. In the live hybrid answer_text both IDs are cited; `citation_check` and `final_citation_check` report `all_valid=true`, `missing_required_ids=[]`. Mocked partial answer citing only `L24-D256-K2` falls back to the complete verified template (`template_fallback_incomplete_citations`); zero/outside-allowlist IDs keep invalid-citation fallback behavior; no top-k ID is added to the allowlist.
 - `PILOT-05/06/11/12`: unchanged expected outcomes; `PILOT-12` remains `no_evidence`, `citations=[]`, `deterministic_guard`, with `pending_actual_index` until Việt confirms grading index.
+
+
+---
+
+## 5. Re-run 2026-12-23 — PILOT-04 B01–B05 event binding + PILOT-08 intake-date guard (commit `533c024`)
+
+This section supersedes section 4 for the final B4B handover; earlier logs remain preserved and separately labelled. Run SHA is `533c02489cca7da275bd4b9384093dacd4c7150d` (includes `532e9aa20bd494bcdee0df754322880868fbf653` for PILOT-04 B01–B05); this docs update is a separate commit on top of `533c024`.
+
+**Corpus:** `data/legal/clauses.jsonl` (55 clauses, SHA-256 `dd59a702dbff8548c07a39ff480e33f7a112857d839121a8b668d0d050877a6d`)
+**Config:** `rag/configs/default.json`, SHA-256 `8B148782B5CF5BB6096D0705012A2F2935048EDE33D6D14BAA648D42176F15B9`
+**Pilot input:** `data/cases/batches/son/pilot12.jsonl`, SHA-256 `4998BFFA1F6917E74D08140147D03288441FCA8DD70A6C22FB86465DAD3DBA89`
+**Tests:** `legal/tests/` 176/176 PASS; `rag/tests/` 47/47 PASS (44 + 3 new methods covering B01–B05 `5×2`, 4 mocked-LLM negative/recovery controls, and PILOT-08 intake-date guard + 2 positive intake-phrase controls); B01–B05 repro script `2/10` → `10/10` (exit `0`).
+**Run:** clean pushed SHA `533c02489cca7da275bd4b9384093dacd4c7150d`, Python 3.12.5, fresh temp dir outside Git (`CS217-P04-8df0453fa7d047e2a246824eaebd1c28`). Lexical built `2026-12-23T02:14:07Z`; hybrid built `2026-12-23T02:15:08Z`.
+
+| Mode | State / versions / evidence / missing_facts match | Router | Synthesis | Notes |
+| --- | --- | --- | --- | --- |
+| lexical offline (`--no-llm`) | **12/12** | rule_based 12 (`norm=0`) | template 11 + deterministic_guard 1 | final citation check `all_valid=True`, `missing_required_ids=[]` (12/12) |
+| hybrid + live Gemini | **12/12** | llm 12 (`norm=1` on `PILOT-08`) | llm 11 + deterministic_guard 1 | `draft_ok=True`, `final_ok=True`, `missing_required_ids=[]` (12/12) |
+
+**Files and SHA-256 from the final run (`533c024`):**
+
+| File | SHA-256 |
+| --- | --- |
+| `lexical/manifest.json` | `7F89617A2ECDDFDB521DE7D4653C2642640A980FA430AEE62CC51AE7206250BC` |
+| `hybrid/manifest.json` | `8406A50A9D4147DAC5A9FCB19682214C79B1A1673027D85AA3D13912E0F02FE9` |
+| `pilot-lexical.jsonl` | `4722112862A8DFD41D2DFCF26BB9FB8172DBF9FF09E7353E73DD11C1C8663277` |
+| `pilot-hybrid.jsonl` | `66B0FCF8069B4F0B203787BB31C450DEB4D442169CFCB78E8EECE0D8B817E419` |
+
+**Milestones (separate logs, never re-labelled):**
+
+| Commit / tree | Lexical | Hybrid + Gemini | Log note |
+| --- | ---: | ---: | --- |
+| `6183794` | 12/12 | 12/12 | Earlier run sent to Sơn; kept as historical |
+| after T1–T3 before final T2 | 12/12 | 11/12 | Old log SHA-256 `68414F16C9832F9B6186E4270BD55471C658DA25AC72B3FB8CF92B989EF4F3EF` (kept separately, label "trước tiểu chỉnh cuối T2") |
+| `2989006` | 12/12 | Not independently confirmed | Offline checks only |
+| `162838b9c4d3ab29cb7297dd8db03e6b2a64e8ca` | 12/12 | 11/12 | Prior run; `PILOT-04` live `invalid_input` kept; hashed in section 3 |
+| `44e5a9ee2026bf963cd20e61a01cba11aae047c0` | 12/12 | 12/12 | Prior run; hashed in section 4 |
+| `533c02489cca7da275bd4b9384093dacd4c7150d` | 12/12 | 12/12 | Final accepted run (B01–B05 + PILOT-08 intake guard); hashed above |
+
+**Per-case notes on the `533c024` run:**
+- `PILOT-04`: `stable_use_start_on=null`, `stable_use_started_before_year=1982`, `norm=[]`, `need_clarification`, evidence `L24-D138-K1`/`L24-D138-K2`. B01–B05 clause/event-binding variants pass `10/10` on both `rule_based` and mocked `llm` paths, with 4 separate mocked-LLM negative/recovery controls passing.
+- `PILOT-08`: both modes return `promised_result_on="2024-07-03"`, `accepted_by_competent_authority_on=null`, `accepted_before_transition=true`, `applicable_versions={procedure: null, authority: "V-L24-2024-08-01"}`, `missing_facts=["requests_law_2024"]`, and `answer_text`/`citations` contain both `L43_2024-D1-K2` and `L24-D256-K2`. On the live hybrid run, the transition intake-date guard triggered and logged `cleared_promised_date_as_accepted` for `2024-07-03` in `rag_trace.router.fact_normalization`.
+- `PILOT-11`: `unregistered_through_on="2026-04-10"`, `sanction_scope="classification"`, `answer`, all 4 expected IDs.
+- `PILOT-12`: `no_evidence`, `citations=[]`, `deterministic_guard`, `"Không biết / Không có dữ liệu"`, `pending_actual_index` until V05 check.
+- Known scope limit (agreed with Sơn): current router scope handles **one application per situation**; sentences combining multiple applications or multiple distinct dates may still misbind a date and are deferred from this handover.
