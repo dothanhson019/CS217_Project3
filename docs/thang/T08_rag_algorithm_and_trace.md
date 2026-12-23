@@ -1,9 +1,9 @@
 ﻿# T08 — Sơ đồ RAG, thuật giải và ví dụ có vết
 
-**Ngày:** 2026-12-19  
+**Ngày:** 2026-12-19 (cập nhật 2026-12-23 cho B4B, 55 điều khoản; lượt xác nhận cuối tại `533c024`)
 **Người phụ trách:** Phan Vũ Quốc Thắng (`rag/`, `docs/thang/`)  
 **Mục tiêu T08 (kế hoạch):** Giao sơ đồ RAG và vết minh họa (18/12), đồng thời chuẩn bị biên bản thử bản chạy trên máy thứ hai khi nhận gói V08 của Việt (22/12).  
-**Đầu vào đã có:** T05 (pipeline đã khóa), T06 (pilot test), `evaluation/results/pilot12_rag_out.jsonl` (12 pilot, chạy live Gemini + hybrid index).
+**Đầu vào đã có:** T05 (pipeline đã khóa), T06 (pilot test), chạy xác nhận 2026-12-23 trên kho 55 điều khoản (`dd59a7…877a6d`, nhánh `thang/b4b-integration` commit `533c02489cca7da275bd4b9384093dacd4c7150d`, gồm `532e9aa` sửa B01–B05 và `533c024` thêm guard ngày tiếp nhận chuyển tiếp): legal 176/176, RAG 47/47, B01–B05 10/10, lexical offline 12/12, hybrid + Gemini live 12/12 (Sơn đã xác nhận chốt); các ví dụ mục 4 vẫn lấy từ lần chạy 15 điều khoản 2026-12-19 (`evaluation/results/pilot12_rag_out.jsonl`) và được ghi rõ phiên bản. Tài liệu cập nhật sau lượt chạy, nên SHA tài liệu là commit riêng sau `533c024`.
 
 ## 1. Phạm vi hoàn thành trong tài liệu này
 
@@ -14,29 +14,33 @@
 
 ```mermaid
 flowchart TD
-    A["Input case<br/>case_id, situation, question"] --> B["corpus.py<br/>Nạp config + dữ liệu pháp lý<br/>clauses/sources/versions/comparison"]
-    B --> C["router.py<br/>Gemini structured JSON<br/>trích intent + facts + requested_purposes"]
+    A["Input case<br/>case_id, situation, question"] --> B["corpus.py<br/>Nạp config + dữ liệu pháp lý"]
+    B --> V["retriever.py validate_index()<br/>đối chiếu SHA/count/order/BM25/embeddings<br/>từ chối chỉ mục cũ trước truy xuất"]
+    V --> C["router.py<br/>Gemini structured JSON (không đưa case_id vào prompt)<br/>intent + facts + requested_purposes"]
     C -->|"fallback nếu LLM lỗi"| C2["rule_based_route()<br/>heuristic tiếng Việt"]
-    C --> D["Chuẩn hóa payload<br/>contracts/io_schema.md"]
+    C --> D["Chuẩn hóa payload (giữ null khi chưa biết)<br/>contracts/io_schema.md"]
     C2 --> D
 
-    D --> E["legal/service.py<br/>resolve_case() (S04)<br/>version/transition rules + trace"]
-    E --> F{"S04 state"}
+    D --> P{"intent=transition và<br/>issued_at_transition chưa biết?"}
+    P -->|"có"| Q["Pipeline trả need_clarification<br/>missing_facts=[issued_at_transition]"]
+    P -->|"không"| E["legal/service.py resolve_case() (S04)<br/>version/transition rules + trace"]
+    E --> F["retriever.py retrieve_for_legal_result()<br/>hybrid E5 + BM25, lọc theo applicable_versions,<br/>pin evidence_ids của S04"]
+    Q --> F
+    F --> I["synthesize_answer()"]
 
-    F -->|"need_clarification / no_evidence"| G["answer.py guard<br/>không bịa căn cứ<br/>không bịa dữ kiện thiếu"]
-    F -->|"answer / có evidence"| H["retriever.py + index.py<br/>Hybrid retrieval<br/>E5 dense + Vietnamese BM25"]
+    I --> G{"state"}
+    G -->|"no_evidence"| G1["guard cố định:<br/>'Không biết / Không có dữ liệu', citations=[]"]
+    G -->|"error"| G2["error passthrough<br/>error_type"]
+    G -->|"need_clarification"| G3["giữ phần đã xác định +<br/>missing_facts / clarifying_question"]
+    G -->|"answer"| G4["LLM grounded hoặc template"]
 
-    H --> H1["Lọc ứng viên còn lại<br/>theo applicable_versions"]
-    H --> H2["Pin evidence_ids của S04<br/>(luôn giữ, kể cả khác version)"]
-    H1 --> H3["Xếp hạng + gộp<br/>pinned + top-k hits + citation metadata"]
-    H2 --> H3
-
-    G --> I["synthesize_answer()<br/>LLM grounded hoặc template"]
-    H3 --> I
-    E --> I
-
-    I --> J["verify_citations()<br/>chỉ chấp nhận clause_id trong tập evidence cho phép"]
-    J --> K["Final output<br/>contract fields + answer_text<br/>+ citations + retrieved_clauses + rag_trace"]
+    G1 --> J["verify_citations()<br/>tách nhóm [A, B], kiểm từng ID,<br/>cờ missing_citations + required coverage"]
+    G2 --> K["Final output<br/>contract fields + answer_text<br/>+ citations + retrieved_clauses + rag_trace"]
+    G3 --> J
+    G4 --> J
+    J -->|"ID sai hoặc thiếu trích dẫn"| T["template fallback"]
+    J --> K
+    T --> K
 ```
 
 
@@ -48,35 +52,42 @@ flowchart TD
   - Dense embedding: `intfloat/multilingual-e5-small` (query/passage prefix, mean pooling + L2 norm).
   - Lexical: BM25 tiếng Việt (có biến thể bỏ dấu để tăng recall).
   - Trọng số mặc định: dense `0.65`, lexical `0.35`.
-- `rag/retriever.py` nạp index, tính điểm hợp nhất, lọc theo `version_id`, và hỗ trợ pin `evidence_ids` (dùng cho ca chuyển tiếp).
+- `rag/retriever.py` nạp index và **kiểm tra trước truy xuất** (`validate_index`): `manifest.corpus_sha256`, `clause_count`, thứ tự và tính duy nhất của `clause_id` giữa corpus / manifest / records, `doc_count` của hai BM25, số hàng embedding; báo lỗi kèm đường dẫn, giá trị kỳ vọng/thực tế và lệnh dựng lại. Yêu cầu hybrid nhưng chỉ mục là lexical cũng bị từ chối (`--retrieval-backend lexical` để chọn lexical rõ ràng). `rag/index_store/` không còn đưa vào Git.
+- B4B: corpus 55 điều khoản, SHA-256 `dd59a702dbff8548c07a39ff480e33f7a112857d839121a8b668d0d050877a6d`; chỉ mục phải dựng mới trong thư mục tạm/riêng.
 
 ### 3.2. Phân loại và trích xuất (T02)
-- `rag/router.py` gọi Gemini (`rag/llm.py`) với JSON schema có cấu trúc để trích: `intent`, `facts`, `requested_purposes`, `legal_version_id/legal_as_of` (khi có), và lý do ngắn.
-- Intent hỗ trợ: `transition`, `registration`, `certificate`, `compare`, `limit`, `sanction`.
-- Nếu LLM lỗi/không hợp lệ: fallback `rule_based_route()` (heuristic tiếng Việt) để không chặn pipeline.
+- `rag/router.py` gọi Gemini (`rag/llm.py`) với JSON schema có cấu trúc để trích: `intent`, `facts`, `requested_purposes`, `legal_version_id/legal_as_of` (khi có), và lý do ngắn. `case_id` **không** được đưa vào prompt; mã ca chỉ ghép ở tầng điều phối.
+- Intent hỗ trợ (B4B): `transition`, `registration`, `certificate`, `compare`, `limit`, `sanction`, `parcel_split_area`, `annual_land_use_plan`, `out_of_scope`.
+- `sanction`: router tách `sanction_scope` (`classification` cho mốc quan sát vs `historical_enforcement` cho quyết định đã ban hành) từ đối tượng câu hỏi; ngày quyết định trong tình huống không tự đổi mục đích của câu hỏi xét tại mốc quan sát. “Với các mốc trên” chỉ là lời dẫn; “tại ngày”, “tính đến ngày”, “chỉ xét tại ngày” được nhận diện là mốc xét hành vi, còn câu hỏi về quyết định đã ban hành dùng `sanction_decision_on`; mệnh đề loại trừ quyết định được tôn trọng. Chỉ điền `sanction_decision_on` khi đề nêu ngày quyết định, không lấy từ metadata/hồ sơ đối chứng.
+- `compare`: chỉ nhận diện khi câu hỏi thực sự yêu cầu đối chiếu hai luật (dấu hiệu so sánh rõ hoặc hỏi cả hai luật); kiểm tra chuyển tiếp trước compare để câu hỏi chuyển tiếp nhắc cả hai năm không bị ghim thành `compare`. Sau khi nhận JSON của LLM, nếu câu hỏi yêu cầu so sánh rõ mà LLM chọn nhánh một luật thì chuẩn hóa về `compare` với facts tương thích (bỏ `legal_version_id`/`legal_as_of`); có bước chặn ngược đưa câu một luật/chuyển tiếp bị gắn nhầm `compare` về mục đích thực tế. Trace `rag_trace.router` ghi `intent_original`, `intent_final`, `intent_normalization_reason`.
+- Nếu LLM lỗi/không hợp lệ: fallback `rule_based_route()` (heuristic tiếng Việt) để không chặn pipeline; nguồn router được ghi trong `rag_trace.router.source` (`llm`, `rule_based`, `rule_fallback`).
+- `certificate`: chỉ giữ `stable_use_start_on` khi đề nêu ngày bắt đầu sử dụng ổn định cụ thể; nếu chỉ có “trước năm N” thì giữ `stable_use_started_before_year=N` và để `stable_use_start_on=null`, không tự suy ra `YYYY-01-01`; không lấy ngày lập hồ sơ/xác nhận/hiệu lực/so sánh làm ngày bắt đầu. Bản `532e9aa` tách ranh giới câu/vế (`[.;!?\n]+` và `,`), hỗ trợ thể bị động cho sự kiện không phải bắt đầu sử dụng (`hồ sơ được lập`, `đơn được nộp`, ...), bỏ qua mệnh đề giả định/so sánh nhóm (`có thuộc nhóm`, `nếu`, ...), và hỗ trợ dạng `sử dụng đất ổn định ngày...` (B01–B05 đạt `10/10` trên cả đường luật và LLM). Giữ cả ngày cụ thể và giới hạn năm khi đề nêu cả hai (kể cả mâu thuẫn để S04 tự bắt `invalid_input`, kể cả mệnh đề giới hạn ngắn sau dấu phẩy); “khoảng năm”, “sau năm”, “trước ngày” không bị quy thành “trước năm N”. Các sửa facts sau router LLM được ghi vào `rag_trace.router.fact_normalization` (field/action/source/reason).
+- `transition`: bản `533c024` dùng chung kiểm tra ngày tiếp nhận tường minh (`(?:tiếp\s+)?nhận\s*(?:hồ\s*sơ\s*)?(?:vào\s*)?ngày\s*\d`) cho cả đường luật và chuẩn hóa LLM; nếu LLM chép `promised_result_on` vào `accepted_by_competent_authority_on` khi đề không nêu ngày tiếp nhận thực tế thì đặt `accepted_by_competent_authority_on=null`, ghi vết `cleared_promised_date_as_accepted` trong `fact_normalization` và giữ `accepted_before_transition=true` khi đủ điều kiện.
 - Dữ liệu đầu vào pipeline chỉ dùng `case_id`, `situation`, `question` (không dùng `expected/review`).
 
 ### 3.3. Suy diễn pháp lý có căn cứ (S04, T05)
 - `LegalRAGPipeline` gửi payload đã chuẩn hóa vào `legal.service.resolve_case(...)`.
 - S04 quyết định `state` (`answer` / `need_clarification` / `no_evidence` / `error`), `applicable_versions`, `evidence_ids`, `missing_facts`, `clarifying_question`, và `trace`.
 - Với ca chuyển tiếp, quy tắc chọn luật theo mục đích (`procedure`/`authority`) và giữ căn cứ chuyển tiếp được pin trong `evidence_ids`.
+- Nếu router không xác định được `issued_at_transition` (giữ `null`, không ép `False`), pipeline trả `need_clarification` với `missing_facts=["issued_at_transition"]` trước khi gọi S04.
 
 ### 3.4. Truy xuất điều khoản (T03/T05)
-- Truy xuất theo mục đích (`procedure`, `authority`, hoặc hợp nhất) dựa trên `applicable_versions` và câu hỏi/situation.
-- Lọc ứng viên theo phiên bản áp dụng; luôn giữ các điều khoản evidence đã pin.
+- Truy xuất theo mục đích (`procedure`, `authority`, hoặc hợp nhất) dựa trên `applicable_versions` và câu hỏi/situation; pipeline vẫn truy xuất trước bước tổng hợp cho cả ca `need_clarification`/`no_evidence` để ghi log chẩn đoán T07.
+- Lọc ứng viên theo phiên bản áp dụng; luôn giữ các điều khoản evidence đã pin; ID pin thiếu trong chỉ mục gây lỗi rõ ràng thay vì bỏ qua.
 - Kết quả trả về top-k hit gồm `clause_id`, điểm dense/lexical/fused, `version_id`, trích văn, và metadata trích dẫn (`source_id`, số hiệu văn bản, URL/PDF path/page).
 
 ### 3.5. Tổng hợp câu trả lời và kiểm soát an toàn (T04/T05)
 - `rag/answer.py` sinh `answer_text`:
   - Nếu S04 `no_evidence`: trả lời xác định “Không biết / Không có dữ liệu” + lý do, `citations=[]` (guard chống bịa).
   - Nếu S04 `need_clarification`: giữ trạng thái hỏi làm rõ, nêu dữ kiện thiếu/câu hỏi làm rõ, chỉ dẫn chứng cho phần đã xác định.
+  - Nếu S04 `error`: passthrough `error_type`/lý do, không gọi LLM tổng hợp.
   - Nếu có căn cứ: tổng hợp tiếng Việt có trích dẫn `[clause_id]` (LLM hoặc template fallback).
-- `verify_citations()` kiểm tra mọi `[clause_id]` trong câu trả lời nằm trong tập evidence/hit được phép; kết quả ghi vào `rag_trace.synthesis.citation_check`.
+- `verify_citations()` tách cả cụm nhóm `[A, B]` thành từng ID, kiểm từng ID thuộc đúng danh sách `citations` đã đưa vào prompt (không dùng ID truy xuất ngoài danh sách hiển thị), đánh cờ `missing_citations`, và kiểm riêng độ phủ `required_cited_ids`/`missing_required_ids` so với `evidence_ids` của S04. Allowlist không bao giờ được mở rộng từ top-k hay ID truy xuất thêm. LLM trả lời thiếu trích dẫn, có ID sai, hoặc thiếu căn cứ bắt buộc đều rơi về template đã kiểm chứng (`template_fallback_invalid_citation` hoặc `template_fallback_incomplete_citations`). `citation_check` là kiểm tra trên bản nháp LLM, `final_citation_check` là kiểm tra lại trên `answer_text` cuối sau fallback; cả hai ghi trong `rag_trace.synthesis`.
 - Output cuối giữ đủ trường contract và bổ sung `answer_text`, `citations`, `retrieved_clauses`, `rag_trace` (config/index/corpus SHA-256, router, retrieval_by_purpose, synthesis, latency).
 
 ## 4. Ví dụ có vết (từ log chạy thật)
 
-Nguồn: `evaluation/results/pilot12_rag_out.jsonl` (chạy live với `gemini-3.5-flash-lite`, index hybrid `idx-s05-v1.0`).
+Nguồn: `evaluation/results/pilot12_rag_out.jsonl` (lần chạy 2026-12-19 trên kho 15 điều khoản, live `gemini-3.5-flash-lite`, index hybrid `idx-s05-v1.0`). Kết quả xác nhận B4B trên kho 55 điều khoản (commit `533c02489cca7da275bd4b9384093dacd4c7150d`) được ghi riêng ở `T06_pilot_retrieval_report.md` mục 5: legal 176/176, RAG 47/47, B01–B05 10/10, lexical 12/12, hybrid + Gemini live 12/12 (PILOT-04 giữ giới hạn `trước năm 1982` và `stable_use_start_on=null`; PILOT-08 xóa ngày hẹn bị chép nhầm vào ngày tiếp nhận qua guard `cleared_promised_date_as_accepted` và trích đủ `L43_2024-D1-K2` cùng `L24-D256-K2`), `PILOT-11` trả `answer` theo `sanction_scope="classification"`. Các ví dụ dưới đây giữ nguyên để đối chiếu lịch sử, không thay bằng số liệu 55 điều khoản.
 
 ### 4.1. PILOT-08 — Chuyển tiếp, cần làm rõ (`need_clarification`)
 
@@ -140,36 +151,41 @@ Nguồn: `evaluation/results/pilot12_rag_out.jsonl` (chạy live với `gemini-3
 ## 5. Lệnh tái hiện (local)
 
 ```powershell
-# 1) Kiểm thử RAG
+# 1) Kiểm thử RAG (47/47: 44 cũ + B01–B05 5×2 + 4 đối chứng mock + guard PILOT-08)
 python -B -m unittest discover -s rag/tests -p "test_*.py" -v
 
-# 2) Kiểm thử pháp lý S04 (phụ thuộc)
+# 2) Kiểm thử pháp lý S04 (176/176; cần bản sửa strftime trên Windows trong legal/transition_rules.py:27)
 python -B -m unittest discover -s legal/tests -p "test_*.py" -v
 
-# 3) Dựng lại chỉ mục hybrid (mặc định)
-python -m rag.index --config rag/configs/default.json --output-dir rag/index_store
+# 3) Dựng chỉ mục mới trong thư mục tạm ngoài repo (B4B 55 điều khoản)
+$run = Join-Path $env:TEMP ('CS217-T05-' + [guid]::NewGuid().ToString('N'))
+python -B -m rag.index --config rag/configs/default.json --output-dir (Join-Path $run 'hybrid')
 
-# 3b) Dựng chỉ mục lexical-only (offline/nhanh)
-python -m rag.index --config rag/configs/default.json --output-dir rag/index_store --lexical-only
+# 3b) Chỉ mục lexical-only (offline/nhanh)
+python -B -m rag.index --config rag/configs/default.json --output-dir (Join-Path $run 'lexical') --lexical-only
 
 # 4) Chạy một ca (CLI)
-python -m rag.pipeline --case-id PILOT-08 --situation "..." --question "..."
+python -B -m rag.pipeline --config rag/configs/default.json --index-dir (Join-Path $run 'hybrid') --case-id PILOT-08 --situation "..." --question "..."
 
-# 5) Chạy batch pilot12
-python -m rag.pipeline --jsonl data/cases/batches/son/pilot12.jsonl --output evaluation/results/pilot12_rag_out.jsonl
+# 5) Chạy batch pilot12 (hybrid + LLM)
+python -B -m rag.pipeline --config rag/configs/default.json --index-dir (Join-Path $run 'hybrid') --jsonl data/cases/batches/son/pilot12.jsonl --output (Join-Path $run 'pilot-hybrid.jsonl')
 
-# 5b) Batch pilot12 không gọi LLM (deterministic)
-python -m rag.pipeline --jsonl data/cases/batches/son/pilot12.jsonl --output evaluation/results/pilot12_rag_out.jsonl --no-llm --lexical-only
+# 5b) Batch pilot12 không gọi LLM (deterministic, lexical)
+python -B -m rag.pipeline --config rag/configs/default.json --index-dir (Join-Path $run 'lexical') --lexical-only --no-llm --jsonl data/cases/batches/son/pilot12.jsonl --output (Join-Path $run 'pilot-lexical.jsonl')
 ```
+
+Ghi chú: `--lexical-only` (hoặc `--retrieval-backend lexical`) phải được truyền rõ khi dùng chỉ mục lexical; mặc định config yêu cầu hybrid và `validate_index` sẽ từ chối chỉ mục cũ (15 điều khoản), yêu cầu hybrid với chỉ mục lexical, hoặc yêu cầu lexical tường minh với chỉ mục hybrid.
 
 Ghi chú môi trường: cần Python 3.12+ và các gói trong code (`google-genai`, `httpx2`, `transformers`, `torch`, `numpy`, `python-dotenv`). Mặc định Gemini lấy từ `.env` (`GEMINI_API_KEY`, `GEMINI_MODEL`).
 
 ## 6. Hạn chế đã biết (để ghi vào báo cáo/Q&A)
 
-- Corpus hiện có 15 điều khoản đã rà (`data/legal/clauses.jsonl`), đủ cho pilot đã khóa nhưng chưa phải độ phủ đầy đủ cho toàn bộ 100 ca.
-- `PILOT-11`: nếu thiếu `sanction_decision_on` trong raw situation/question, hệ thống đúng ra `need_clarification` (không tự bịa ngày xử phạt).
-- `PILOT-12`: truy xuất semantic vẫn có thể trả về điều khoản gần nghĩa, nhưng lớp guard + S04 chặn kết luận sai căn cứ.
-- Kết quả live LLM phụ thuộc model/API key/network; cần ghi `config_version`, `index_version`, `corpus_sha256`, model trong log khi benchmark.
+- Corpus B4B hiện có 55 điều khoản đã rà (`data/legal/clauses.jsonl`), SHA-256 `dd59a7…877a6d`; chưa phải độ phủ đầy đủ cho toàn bộ 100 ca (PILOT-12 vẫn ngoài phạm vi kho).
+- `PILOT-11`: theo hợp đồng B4B, router tách `sanction_scope`; đề gốc (mốc quan sát) trả `answer` với `select_sanction_at_observation`. Khi hỏi về quyết định đã ban hành mà thiếu ngày, S04 hỏi `sanction_decision_on`; khi chưa rõ mục đích, hỏi `sanction_scope`.
+- `PILOT-12`: truy xuất semantic vẫn có thể trả về điều khoản gần nghĩa, nhưng lớp guard + S04 chặn kết luận sai căn cứ; `L24-D121-K1-b` và `ND123_2024-D8-K2-a` không có trong kho 55 điều khoản.
+- Chuỗi chuyển tiếp có thể yêu cầu `issued_at_transition` là Boolean; router giữ `null` khi đề không nói và pipeline trả `need_clarification` thay vì suy diễn.
+- Kết quả live LLM phụ thuộc model/API key/network; cần ghi `config_version`, `index_version`, `corpus_sha256`, model, commit và lượt fallback trong log khi benchmark. Lượt `162838b` từng có `PILOT-04` bị LLM trích đồng thời `stable_use_start_on="1982-01-01"` và `stable_use_started_before_year=1982` dẫn tới S04 `invalid_input`; log cũ giữ nguyên 11/12. Lượt `44e5a9e` đã thêm chuẩn hóa facts và kiểm độ phủ căn cứ (RAG 44/44). Lượt `533c024` (gồm `532e9aa`) bổ sung gắn mốc theo mệnh đề sự kiện cho B01–B05 (`10/10`) và guard chặn chép ngày hẹn sang ngày tiếp nhận cho `PILOT-08`; kết quả legal 176/176, RAG 47/47, lexical 12/12 và hybrid + Gemini live 12/12 (đã được Sơn xác nhận).
+- **Giới hạn một hồ sơ mỗi tình huống:** phạm vi hiện tại xử lý **một hồ sơ trong mỗi tình huống**. Trường hợp một câu chứa nhiều hồ sơ hoặc nhiều ngày khác nhau thì router vẫn có thể gắn nhầm mốc; chưa mở rộng thêm nhánh nghiệp vụ này ở bản hiện tại.
 
 ## 7. T08-B — Mẫu biên bản thử máy thứ hai (chờ gói V08 của Việt)
 

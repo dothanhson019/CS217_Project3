@@ -6,4 +6,5 @@ __pycache__/
 *.pyc
 .env
 .env.*
+rag/index_store/
 !.env.example

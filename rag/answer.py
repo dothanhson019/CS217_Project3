@@ -10,7 +10,7 @@ from .llm import BaseLLMClient, LLMServiceError
 
 
 NO_EVIDENCE_CONCLUSION = "Không biết / Không có dữ liệu"
-_BRACKET_CITATION_RE = re.compile(r"\[([A-Za-z0-9_\-]+)\]")
+_BRACKET_GROUP_RE = re.compile(r"\[([^\[\]]+)\]")
 
 SYNTHESIS_SYSTEM_INSTRUCTION = """Bạn là trợ lý pháp lý về Luật Đất đai 2013 và 2024 (CS217).
 
@@ -18,27 +18,42 @@ Nhiệm vụ: Tổng hợp câu trả lời rõ ràng, ngắn gọn, chính xác
 
 QUY TẮC BẮT BUỘC:
 1. Chỉ trích dẫn các mã điều khoản có trong danh sách `ALLOWED_EVIDENCE_IDS` bằng cú pháp `[clause_id]`. TUYỆT ĐỐI không tự bịa mã điều khoản hoặc số điều luật không có trong ngữ cảnh.
-2. Không mâu thuẫn với `conclusion`, `state`, `applicable_versions`, và `trace` của mô-đun pháp lý.
-3. Nếu `state == "need_clarification"`:
+2. Phải trích dẫn đủ mọi mã trong `REQUIRED_EVIDENCE_IDS` (nếu có) để giải thích kết luận; không bỏ sót căn cứ và không tự thêm mã ngoài allowlist.
+3. Không mâu thuẫn với `conclusion`, `state`, `applicable_versions`, và `trace` của mô-đun pháp lý.
+4. Nếu `state == "need_clarification"`:
    - Nêu rõ phần đã xác định (nếu có) kèm căn cứ.
    - Nêu rõ dữ kiện còn thiếu và đặt đúng câu hỏi làm rõ (`clarifying_question`).
-4. Không suy diễn vượt quá các điều khoản đã cung cấp.
+5. Không suy diễn vượt quá các điều khoản đã cung cấp.
 """
 
 
 def extract_cited_ids(text: str) -> List[str]:
-    return list(dict.fromkeys(_BRACKET_CITATION_RE.findall(text or "")))
+    ids: List[str] = []
+    for group in _BRACKET_GROUP_RE.findall(text or ""):
+        for token in re.split(r"[,;\s]+", group.strip()):
+            if token:
+                ids.append(token)
+    return list(dict.fromkeys(ids))
 
 
-def verify_citations(text: str, allowed_ids: Sequence[str]) -> Dict[str, Any]:
+def verify_citations(
+    text: str,
+    allowed_ids: Sequence[str],
+    required_ids: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
     allowed_set = set(allowed_ids)
     mentioned = extract_cited_ids(text)
+    mentioned_set = set(mentioned)
     valid = [cid for cid in mentioned if cid in allowed_set]
     invalid = [cid for cid in mentioned if cid not in allowed_set]
+    required = list(dict.fromkeys(required_ids or []))
     return {
         "valid_cited_ids": valid,
         "invalid_cited_ids": invalid,
         "all_valid": len(invalid) == 0,
+        "missing_citations": bool(allowed_set) and len(mentioned) == 0,
+        "required_cited_ids": [cid for cid in required if cid in mentioned_set],
+        "missing_required_ids": [cid for cid in required if cid not in mentioned_set],
     }
 
 
@@ -107,6 +122,7 @@ def _format_llm_synthesis_prompt(
     question: str,
     legal_result: Dict[str, Any],
     citations: List[Dict[str, Any]],
+    required_ids: Sequence[str] = (),
 ) -> str:
     allowed_ids = [c["clause_id"] for c in citations]
     evidence_blocks = []
@@ -135,6 +151,7 @@ def _format_llm_synthesis_prompt(
         f"- comparison_by_version: {legal_result.get('comparison_by_version')}\n\n"
         f"Vết suy diễn:\n" + ("\n".join(trace_lines) if trace_lines else "(trống)") + "\n\n"
         f"ALLOWED_EVIDENCE_IDS: {allowed_ids}\n"
+        f"REQUIRED_EVIDENCE_IDS: {list(required_ids)}\n"
         f"Các điều khoản căn cứ:\n" + ("\n".join(evidence_blocks) if evidence_blocks else "(không có)") + "\n\n"
         "Hãy viết câu trả lời grounded ngắn gọn, rõ ràng bằng tiếng Việt và trích dẫn đúng mã [clause_id]."
     )
@@ -153,6 +170,7 @@ def synthesize_answer(
 ) -> Dict[str, Any]:
     """T04 entry point: produce grounded answer, verified citations, and preserved S04 contract."""
     state = legal_result["state"]
+    empty_check = verify_citations("", [], [])
 
     # Hard guard: no_evidence and error never invoke LLM synthesis to avoid hallucination
     if state == "no_evidence":
@@ -162,11 +180,8 @@ def synthesize_answer(
             "conclusion": NO_EVIDENCE_CONCLUSION,
             "answer_text": explanation,
             "citations": [],
-            "citation_check": {
-                "valid_cited_ids": [],
-                "invalid_cited_ids": [],
-                "all_valid": True,
-            },
+            "citation_check": empty_check,
+            "final_citation_check": empty_check,
             "synthesis_source": "deterministic_guard",
             "model": None,
             "error": None,
@@ -179,11 +194,8 @@ def synthesize_answer(
             "conclusion": None,
             "answer_text": explanation,
             "citations": [],
-            "citation_check": {
-                "valid_cited_ids": [],
-                "invalid_cited_ids": [],
-                "all_valid": True,
-            },
+            "citation_check": empty_check,
+            "final_citation_check": empty_check,
             "synthesis_source": "error_passthrough",
             "model": None,
             "error": legal_result.get("reason"),
@@ -194,30 +206,53 @@ def synthesize_answer(
     retrieved_ids = [h["clause_id"] for h in retrieved_hits if h.get("clause_id")]
     # For citation display, prioritize S04 verified evidence_ids (or top retrieved if S04 had none)
     primary_evidence_ids = legal_evidence_ids if legal_evidence_ids else retrieved_ids
-    allowed_ids = list(dict.fromkeys([*legal_evidence_ids, *retrieved_ids]))
     citations = _build_citation_objects(primary_evidence_ids, corpus)
+    # Prompt and verification must share the exact citation allowlist shown to the model.
+    allowed_ids = [c["clause_id"] for c in citations]
+    # Coverage is required for S04 conclusions, never for arbitrary top-k retrieval extras.
+    required_ids = [cid for cid in legal_evidence_ids if cid in allowed_ids]
 
     if use_llm and llm_client is not None:
-        prompt = _format_llm_synthesis_prompt(situation, question, legal_result, citations)
+        prompt = _format_llm_synthesis_prompt(
+            situation, question, legal_result, citations, required_ids=required_ids
+        )
         try:
             answer_text = llm_client.generate_text(
                 system_instruction=SYNTHESIS_SYSTEM_INSTRUCTION,
                 user_prompt=prompt,
                 temperature=0.0,
             )
-            check = verify_citations(answer_text, allowed_ids)
-            if not check["all_valid"] and fallback_to_template:
-                # Reject hallucinated citations and fall back to verified template
+            check = verify_citations(answer_text, allowed_ids, required_ids)
+            needs_fallback = (
+                not check["all_valid"]
+                or check["missing_citations"]
+                or bool(check["missing_required_ids"])
+            )
+            if needs_fallback and fallback_to_template:
+                # Reject hallucinated, absent, or incomplete citations and use the verified template.
                 template_text = _template_explanation(legal_result, citations, corpus)
+                final_check = verify_citations(template_text, allowed_ids, required_ids)
+                invalid_or_absent = not check["all_valid"] or check["missing_citations"]
+                if invalid_or_absent:
+                    source = "template_fallback_invalid_citation"
+                    error = (
+                        f"LLM cited unknown clause IDs: {check['invalid_cited_ids']}"
+                        if not check["all_valid"]
+                        else "LLM answer had no clause citations"
+                    )
+                else:
+                    source = "template_fallback_incomplete_citations"
+                    error = f"LLM answer omitted required clause IDs: {check['missing_required_ids']}"
                 return {
                     "state": state,
                     "conclusion": legal_result.get("conclusion"),
                     "answer_text": template_text,
                     "citations": citations,
                     "citation_check": check,
-                    "synthesis_source": "template_fallback_invalid_citation",
+                    "final_citation_check": final_check,
+                    "synthesis_source": source,
                     "model": getattr(llm_client, "model", None),
-                    "error": f"LLM cited unknown clause IDs: {check['invalid_cited_ids']}",
+                    "error": error,
                 }
             return {
                 "state": state,
@@ -225,6 +260,7 @@ def synthesize_answer(
                 "answer_text": answer_text,
                 "citations": citations,
                 "citation_check": check,
+                "final_citation_check": check,
                 "synthesis_source": "llm",
                 "model": getattr(llm_client, "model", None),
                 "error": None,
@@ -237,34 +273,35 @@ def synthesize_answer(
                     "conclusion": None,
                     "answer_text": f"Lỗi gọi mô hình tổng hợp: {exc}",
                     "citations": [],
-                    "citation_check": {
-                        "valid_cited_ids": [],
-                        "invalid_cited_ids": [],
-                        "all_valid": True,
-                    },
+                    "citation_check": empty_check,
+                    "final_citation_check": empty_check,
                     "synthesis_source": "llm_error",
                     "model": getattr(llm_client, "model", None),
                     "error": str(exc),
                 }
             template_text = _template_explanation(legal_result, citations, corpus)
+            final_check = verify_citations(template_text, allowed_ids, required_ids)
             return {
                 "state": state,
                 "conclusion": legal_result.get("conclusion"),
                 "answer_text": template_text,
                 "citations": citations,
-                "citation_check": verify_citations(template_text, allowed_ids),
+                "citation_check": final_check,
+                "final_citation_check": final_check,
                 "synthesis_source": "template_fallback",
                 "model": getattr(llm_client, "model", None),
                 "error": str(exc),
             }
 
     template_text = _template_explanation(legal_result, citations, corpus)
+    final_check = verify_citations(template_text, allowed_ids, required_ids)
     return {
         "state": state,
         "conclusion": legal_result.get("conclusion"),
         "answer_text": template_text,
         "citations": citations,
-        "citation_check": verify_citations(template_text, allowed_ids),
+        "citation_check": final_check,
+        "final_citation_check": final_check,
         "synthesis_source": "template",
         "model": None,
         "error": None,
