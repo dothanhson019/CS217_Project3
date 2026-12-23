@@ -609,6 +609,26 @@ COMPARE_FACT_KEYS = {
 }
 
 
+_EXPLICIT_INTAKE_DATE_RE = re.compile(
+    r"(?:tiếp\s+)?nhận\s*(?:hồ\s*sơ\s*)?(?:vào\s*)?ngày\s*\d",
+    flags=re.IGNORECASE,
+)
+
+
+def _should_clear_promised_as_accepted(
+    facts: Dict[str, Any],
+    source_text: str,
+) -> bool:
+    accepted_on = facts.get("accepted_by_competent_authority_on")
+    promised_on = facts.get("promised_result_on")
+    return (
+        bool(accepted_on)
+        and bool(promised_on)
+        and accepted_on == promised_on
+        and not _EXPLICIT_INTAKE_DATE_RE.search(source_text or "")
+    )
+
+
 def rule_based_route(
     situation: str,
     question: str,
@@ -641,10 +661,8 @@ def rule_based_route(
 
         accepted_on = _find_date_near(full_text, r"tiếp nhận\s*(?:hồ sơ\s*)?(?:ngày|vào ngày)?")
         promised_on = _find_date_near(full_text, r"hẹn(?:\s*ghi)?\s*(?:ngày\s*)?trả kết quả|phiếu hẹn")
-        # Guard: if accepted_on matched promised_on because "tiếp nhận" is near "hẹn trả", clear accepted_on
-        if accepted_on and promised_on and accepted_on == promised_on and not re.search(
-            r"tiếp nhận\s*(?:vào\s*)?ngày\s*\d", full_low
-        ):
+        # Guard: if accepted_on matched promised_on because intake is near appointment date, clear accepted_on
+        if accepted_on and promised_on and accepted_on == promised_on and not _EXPLICIT_INTAKE_DATE_RE.search(full_low):
             accepted_on = None
 
         issued: Optional[bool] = None
@@ -944,8 +962,26 @@ def _normalize_routed_payload(
         facts.setdefault("transition_date", "2024-08-01")
         facts.setdefault("issued_at_transition", None)
         facts.setdefault("requests_law_2024", None)
-        # If exact intake date is missing but promised_result_on is before transition_date,
-        # keep accepted_before_transition if LLM set it.
+        combined_text = f"{situation}\n{question}"
+        if _should_clear_promised_as_accepted(facts, combined_text):
+            promised_on = facts.get("promised_result_on")
+            facts["accepted_by_competent_authority_on"] = None
+            if normalization_notes is not None:
+                normalization_notes.append({
+                    "field": "accepted_by_competent_authority_on",
+                    "action": "cleared_promised_date_as_accepted",
+                    "source": "situation/question text",
+                    "source_text": promised_on,
+                    "reason": "Ngày hẹn trả kết quả không phải ngày tiếp nhận thực tế khi đề không nêu ngày tiếp nhận.",
+                })
+            sit_low = situation.lower()
+            if (
+                promised_on
+                and promised_on < facts["transition_date"]
+                and "đã được" in sit_low
+                and "tiếp nhận" in sit_low
+            ):
+                facts.setdefault("accepted_before_transition", True)
     elif intent == "certificate" and facts.get("has_land_rights_documents") is False:
         facts.setdefault("stable_use_start_on", None)
 

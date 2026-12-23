@@ -1105,6 +1105,68 @@ class PipelineAndPilotTests(unittest.TestCase):
                 notes = out["rag_trace"]["router"]["fact_normalization"]
                 self.assertTrue(any(n["field"] == "stable_use_start_on" for n in notes))
 
+    def test_pilot_08_llm_does_not_reuse_promised_date_as_accepted(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-08")
+        out = self._run_with_llm(
+            case["situation"],
+            case["question"],
+            json_reply={
+                "intent": "transition",
+                "requested_purposes": ["procedure", "authority"],
+                "facts": {
+                    "accepted_by_competent_authority_on": "2024-07-03",
+                    "promised_result_on": "2024-07-03",
+                    "transition_date": "2024-08-01",
+                    "issued_at_transition": False,
+                    "requests_law_2024": None,
+                    "application_type": "certificate_issuance",
+                },
+            },
+            text_reply="Căn cứ [L43_2024-D1-K2] và [L24-D256-K2].",
+            case_id="TECH-P08-GUARD",
+        )
+        rt = out["rag_trace"]["router"]
+        facts = rt["payload"]["facts"]
+        self.assertIsNone(facts.get("accepted_by_competent_authority_on"))
+        self.assertEqual(facts.get("promised_result_on"), "2024-07-03")
+        self.assertIs(facts.get("accepted_before_transition"), True)
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["applicable_versions"], {"procedure": None, "authority": "V-L24-2024-08-01"})
+        self.assertEqual(out["missing_facts"], ["requests_law_2024"])
+        self.assertEqual(set(out["evidence_ids"]), {"L43_2024-D1-K2", "L24-D256-K2"})
+        self.assertTrue(any(
+            n["field"] == "accepted_by_competent_authority_on"
+            and n["action"] == "cleared_promised_date_as_accepted"
+            for n in rt["fact_normalization"]
+        ))
+
+        for label, intake_sit in (
+            ("tiep_nhan", "Hồ sơ xin cấp Giấy chứng nhận lần đầu đã được tiếp nhận vào ngày 03/07/2024. Phiếu hẹn ghi ngày trả kết quả là 03/07/2024. Đến đầu tháng 10/2024 vẫn chưa được cấp Giấy chứng nhận."),
+            ("nhan_ho_so", "Hồ sơ xin cấp Giấy chứng nhận lần đầu đã được nhận hồ sơ ngày 03/07/2024. Phiếu hẹn ghi ngày trả kết quả là 03/07/2024. Đến đầu tháng 10/2024 vẫn chưa được cấp Giấy chứng nhận."),
+        ):
+            with self.subTest(intake_phrase=label):
+                pos = self._run_with_llm(
+                    intake_sit,
+                    case["question"],
+                    json_reply={
+                        "intent": "transition",
+                        "requested_purposes": ["procedure", "authority"],
+                        "facts": {
+                            "accepted_by_competent_authority_on": "2024-07-03",
+                            "promised_result_on": "2024-07-03",
+                            "transition_date": "2024-08-01",
+                            "issued_at_transition": False,
+                            "requests_law_2024": None,
+                            "application_type": "certificate_issuance",
+                        },
+                    },
+                    text_reply="Căn cứ [L43_2024-D1-K2] và [L24-D256-K2].",
+                    case_id=f"TECH-P08-POS-{label}",
+                )
+                pos_rt = pos["rag_trace"]["router"]
+                self.assertEqual(pos_rt["payload"]["facts"].get("accepted_by_competent_authority_on"), "2024-07-03")
+                self.assertEqual(pos_rt["fact_normalization"], [])
+
     def test_verify_citations_required_coverage_is_separate(self) -> None:
         a, b, c = "L24-D138-K1", "L24-D138-K2", "L24-D176-K1-b"
         grouped = verify_citations(f"Căn cứ [{a}, {b}].", [a, b], [a, b])
