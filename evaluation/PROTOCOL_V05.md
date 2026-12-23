@@ -9,7 +9,7 @@
 
 Trần sinh của B khác A/R/H. Không coi ngân sách token là bằng nhau.
 
-- Timeout 120 giây. Cách nhau 5 giây giữa các lượt, chờ 5 giây trước retry. Không đổi giữa lô.
+- Timeout 120 giây. Cách nhau 10 giây giữa các lần bắt đầu lượt (giới hạn token mỗi phút của Groq), chờ 30 giây trước retry. Không đổi giữa lô.
 - Thử lại tối đa một lần ở tầng runner với timeout hoặc HTTP 408, 429, 500, 502, 503, 504. Lưu cả hai lần, chọn lần hợp lệ đầu tiên. Không retry vì điểm kém hoặc bị giới hạn sinh.
 - 70 ca giữ riêng x 4 hệ = 280 cặp. Một máy điều phối, một lô. Không bật `--offline-full`.
 - Cờ áp dụng khóa trước khi xem đầu ra, dùng chung bốn hệ.
