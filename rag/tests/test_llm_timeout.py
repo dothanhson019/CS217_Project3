@@ -1,6 +1,7 @@
 import threading
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from rag.llm import GeminiLLMClient, LLMServiceError
 
@@ -14,13 +15,13 @@ class HardTimeoutTests(unittest.TestCase):
         with self.assertRaises(LLMServiceError):
             client.generate_text(system_instruction="s", user_prompt="u")
 
-    def test_only_server_errors_are_retried_once(self):
-        def calls_made(status):
+    def test_server_errors_and_short_rate_limits_are_retried_once(self):
+        def calls_made(status, text=""):
             calls = []
 
             def create(**kwargs):
                 calls.append(1)
-                error = RuntimeError(str(status))
+                error = RuntimeError(text)
                 error.status_code = status
                 raise error
 
@@ -31,7 +32,10 @@ class HardTimeoutTests(unittest.TestCase):
                 client.generate_text(system_instruction="s", user_prompt="u")
             return len(calls)
 
-        self.assertEqual((calls_made(503), calls_made(429)), (2, 1))
+        with mock.patch("rag.llm.time.sleep"):
+            self.assertEqual((calls_made(503), calls_made(429)), (2, 1))
+            self.assertEqual(calls_made(429, "Please retry in 7s or upgrade"), 2)
+            self.assertEqual(calls_made(429, "Please retry in 16h46m2s or upgrade"), 1)
 
 
 if __name__ == "__main__":

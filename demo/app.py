@@ -12,7 +12,7 @@ from rag.corpus import DEFAULT_CONFIG_PATH
 from rag.pipeline import LegalRAGPipeline
 
 from evaluation.case_data import PILOT_FILE, PROJECT_ROOT, case_input, read_cases
-from evaluation.run_pilots import checked_retriever
+from evaluation.run_pilots import baseline_answer, checked_retriever
 
 
 ASSETS = Path(__file__).parent / "assets"
@@ -71,8 +71,18 @@ def scenario_checks(pipeline):
     return reports
 
 
+def chat_answer(pipeline, case, mode):
+    """H is the full pipeline; R is the evaluated basic RAG (top 5, no rules, no judge)."""
+    if mode == "H":
+        return pipeline.run(**case)
+    result = baseline_answer(pipeline.llm_client, case, retriever=pipeline.retriever)
+    result["citations"] = [
+        pipeline.retriever.corpus.format_citation(hit["clause_id"]) for hit in result.get("retrieved_clauses", [])
+    ]
+    return result
+
+
 def serve(pipeline, port, live_requested):
-    examples = scenarios()
     pipeline_lock = Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -93,7 +103,6 @@ def serve(pipeline, port, live_requested):
                 self.send_body(HTTPStatus.OK, "text/html; charset=utf-8", (ASSETS / "index.html").read_bytes())
             elif self.path == "/api/scenarios":
                 self.send_json(HTTPStatus.OK, {
-                    "scenarios": examples,
                     "live_requested": live_requested,
                     "backend": pipeline.retriever.index.manifest["backend"],
                 })
@@ -114,14 +123,19 @@ def serve(pipeline, port, live_requested):
                 payload = json.loads(self.rfile.read(length))
                 if not isinstance(payload, dict):
                     raise ValueError("Cần một đối tượng JSON.")
-                case = case_input(payload)
+                case = case_input({**payload, "case_id": "DEMO-CHAT"})
+                mode = payload.get("mode", "H")
+                if mode not in ("H", "R"):
+                    raise ValueError("Chế độ phải là H hoặc R.")
+                if mode == "R" and not live_requested:
+                    raise ValueError("Chế độ R cần chạy demo với --live.")
             except (UnicodeError, ValueError) as error:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
                 return
 
             try:
                 with pipeline_lock:
-                    result = pipeline.run(**case)
+                    result = chat_answer(pipeline, case, mode)
             except Exception as error:
                 self.log_error("%s: %s", type(error).__name__, error)
                 self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {

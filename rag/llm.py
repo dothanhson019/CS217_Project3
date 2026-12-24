@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -129,9 +130,15 @@ class GeminiLLMClient(BaseLLMClient):
         except LLMServiceError:
             raise
         except Exception as exc:
-            if getattr(exc, "status_code", None) not in (500, 502, 503, 504):
+            status = getattr(exc, "status_code", None)
+            # The per-minute limit says "retry in 7s"; a spent daily quota says hours and must fail fast.
+            wait = re.search(r"retry in (\d+(?:\.\d+)?)s\b", str(exc)) if status == 429 else None
+            if wait and float(wait[1]) <= 60:
+                time.sleep(float(wait[1]) + 1)
+            elif status in (500, 502, 503, 504):
+                time.sleep(self.transient_retry_delay)  # "high demand" errors usually clear at once
+            else:
                 raise
-            time.sleep(self.transient_retry_delay)  # "high demand" errors usually clear at once
             return self._create_once(client, **kwargs)
 
     def _create_once(self, client, **kwargs):

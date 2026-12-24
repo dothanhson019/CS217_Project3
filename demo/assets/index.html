@@ -77,44 +77,42 @@
     .num { font: 600 13px ui-monospace, Consolas, monospace; color: var(--spark); }
 
     .studio { margin-top: 24px; background: var(--subtle); border: 1px solid var(--line); border-radius: 16px; padding: clamp(12px, 2vw, 20px); }
-    fieldset { border: 0; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    legend { float: left; font-size: 14px; font-weight: 600; margin-right: 8px; padding: 0; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
     .choices { display: flex; flex-wrap: wrap; gap: 8px; }
     button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); color: var(--accent); }
-    #mode { margin-left: auto; font-size: 12px; color: var(--muted); }
-    .columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(16px, 2.4vw, 24px); }
-    .panel h3 { font-size: 19px; font-weight: 700; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px; }
-    textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--surface); font-size: 15px; resize: vertical; }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+    #mode { font-size: 12px; color: var(--muted); margin-right: auto; }
+    #log { display: flex; flex-direction: column; gap: 12px; height: min(62vh, 640px); min-height: 320px; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(12px, 2vw, 20px); }
+    .msg { max-width: min(100%, 760px); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; overflow-wrap: anywhere; min-width: 0; flex: none; }
+    .msg.user { align-self: flex-end; background: var(--tint); border-color: var(--accent); white-space: pre-wrap; max-width: min(85%, 640px); }
+    .msg.bot { align-self: flex-start; background: var(--subtle); }
+    .msg p { white-space: pre-wrap; }
+    .msg p + p { margin-top: 12px; }
+    .msg .lead { font-weight: 500; }
     .hint { color: var(--muted); font-size: 13px; }
+    #log > .hint { margin: auto; text-align: center; max-width: 34em; }
+    #chat-form { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+    textarea { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 10px; background: var(--surface); font-size: 15px; resize: vertical; }
+    #chat-form + .hint { margin-top: 8px; }
 
-    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    #status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-    #status[data-tone] { border: 1px solid currentColor; border-radius: 999px; padding: 2px 12px; color: var(--tone); }
+    .badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid currentColor; border-radius: 999px; padding: 2px 12px; color: var(--tone, var(--muted)); }
     [data-tone="ok"] { --tone: var(--ok); } [data-tone="warn"] { --tone: var(--warn); }
     [data-tone="none"] { --tone: var(--none); } [data-tone="bad"] { --tone: var(--bad); }
-    #answer { margin-top: 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
-    #answer .lead { font-size: 18px; font-weight: 500; line-height: 1.6; }
-    #answer p + p { margin-top: 12px; }
-    #clarification { margin-top: 16px; padding: 16px; border: 1px solid var(--warn); border-radius: 8px; }
-    #clarification button { margin-top: 12px; }
-    .block { margin-top: 24px; }
-    .block > h3 { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-    #versions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    #versions dl div { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--tint); padding: 10px 16px; }
+    .ask { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--warn); border-radius: 8px; }
+    .block { margin-top: 8px; }
+    .versions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+    .versions dl div { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--tint); padding: 8px 14px; }
     dt { font-size: 12px; color: var(--muted); }
     dd { font-weight: 600; }
     dd small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
-    #sources ol { list-style: none; padding: 0; display: grid; gap: 8px; }
-    #sources li { background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
-    .cite { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; font-size: 15px; }
+    .block > ol { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 8px; }
+    .sources li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+    .cite { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; font-size: 14px; }
     code { font: 12px/1.6 ui-monospace, Consolas, monospace; color: var(--accent); background: var(--tint); border-radius: 999px; padding: 0 10px; overflow-wrap: anywhere; }
     summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding-block: 6px 0; }
     blockquote { margin-top: 8px; padding: 12px 16px; background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; white-space: pre-wrap; max-height: 300px; overflow: auto; font-size: 14px; }
-    #trace ol { padding-left: 24px; margin-top: 8px; font-size: 14px; }
-    #trace li { margin-bottom: 8px; }
+    .block.trace > ol { list-style: decimal; padding-left: 24px; font-size: 14px; }
 
     .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
     .limits ul { list-style: none; padding: 0; display: grid; gap: 8px; }
@@ -123,11 +121,11 @@
     footer { border-top: 1px solid var(--line); background: var(--subtle); color: var(--muted); font-size: 13px; }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 24px; }
     [hidden] { display: none !important; }
-    @media (max-width: 860px) { .columns, .limits { grid-template-columns: minmax(0, 1fr); } nav { display: none; } #mode { margin-left: 0; width: 100%; } }
+    @media (max-width: 860px) { .limits { grid-template-columns: minmax(0, 1fr); } nav { display: none; } #mode { width: 100%; order: 3; } }
   </style>
 </head>
 <body>
-  <a class="skip" href="#tra-cuu">Đến phần đặt câu hỏi</a>
+  <a class="skip" href="#tra-cuu">Đến khung trò chuyện</a>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5"/></svg></span>Luật Đất đai QA</a>
@@ -153,50 +151,22 @@
 
     <section class="band wrap" id="tra-cuu">
       <span class="pill">Tra cứu</span>
-      <h2>Đặt tình huống, nhận kết luận kèm căn cứ</h2>
+      <h2>Trò chuyện về tình huống đất đai</h2>
       <div class="studio">
-        <fieldset>
-          <legend>Tình huống mẫu</legend>
-          <div class="choices" id="scenarios"></div>
+        <div class="bar">
+          <div class="choices" role="group" aria-label="Chế độ trả lời">
+            <button type="button" data-mode="H" aria-pressed="true">H · Đầy đủ</button>
+            <button type="button" data-mode="R" aria-pressed="false">R · RAG cơ bản</button>
+          </div>
           <span id="mode">Đang nạp cấu hình</span>
-        </fieldset>
-        <div class="columns">
-    <form class="panel" id="question-form">
-      <h3>Đặt câu hỏi</h3>
-      <label for="situation">Tình huống</label>
-      <textarea id="situation" rows="7" required maxlength="12000"></textarea>
-      <label for="question">Câu hỏi</label>
-      <textarea id="question" rows="5" required maxlength="4000"></textarea>
-      <div class="actions">
-        <button type="submit" class="primary" id="submit">Gửi câu hỏi</button>
-        <span class="hint">Hoặc nhấn Ctrl + Enter</span>
-      </div>
-    </form>
-    <section class="panel" id="result" tabindex="-1" aria-labelledby="result-heading">
-      <div class="head">
-        <h3 id="result-heading">Kết quả</h3>
-        <p role="status" id="status">Chưa có kết quả</p>
-      </div>
-      <div id="answer" hidden></div>
-      <aside id="clarification" hidden aria-label="Dữ kiện cần làm rõ">
-        <h3>Cần bạn cho biết thêm</h3>
-        <p id="follow-up"></p>
-        <button id="edit" type="button">Bổ sung vào tình huống</button>
-      </aside>
-      <div class="block" id="versions" hidden>
-        <h3>Phiên bản áp dụng</h3>
-        <dl></dl>
-      </div>
-      <div class="block" id="sources" hidden>
-        <h3>Căn cứ pháp lý</h3>
-        <ol></ol>
-      </div>
-      <details class="block" id="trace" hidden>
-        <summary>Các bước suy diễn</summary>
-        <ol></ol>
-      </details>
-    </section>
+          <button type="button" id="new-chat">Cuộc trò chuyện mới</button>
         </div>
+        <div id="log" role="log" aria-label="Nội dung trò chuyện" tabindex="0"></div>
+        <form id="chat-form">
+          <textarea id="message" rows="2" required maxlength="4000" aria-label="Tin nhắn" placeholder="Mô tả tình huống và đặt câu hỏi…"></textarea>
+          <button type="submit" class="primary" id="submit">Gửi</button>
+        </form>
+        <p class="hint">Enter để gửi, Shift + Enter để xuống dòng. Đổi chủ đề thì bấm "Cuộc trò chuyện mới".</p>
       </div>
     </section>
 
@@ -234,12 +204,11 @@
       if (text) node.textContent = text;
       return node;
     };
-    const form = byId("question-form");
-    const situation = byId("situation");
-    const question = byId("question");
-    const status = byId("status");
+    const form = byId("chat-form");
+    const message = byId("message");
     const submit = byId("submit");
-    const resultPanels = ["answer", "clarification", "versions", "sources", "trace"];
+    const log = byId("log");
+    const newChat = byId("new-chat");
     const STATES = {
       answer: ["ok", "✓", "Đã trả lời"],
       need_clarification: ["warn", "?", "Cần làm rõ"],
@@ -248,46 +217,51 @@
       error: ["bad", "!", "Lỗi xử lý"],
     };
     const LAWS = {L13: "Luật Đất đai 2013", L24: "Luật Đất đai 2024"};
-    let currentCase = "DEMO-TU-NHAP";
+    let mode = "H";
+    let facts = [];     // những gì người dùng đã kể trong cuộc trò chuyện này
+    let pending = null; // câu hỏi H đang chờ bổ sung dữ kiện
 
-    function setStatus(text, tone, icon) {
-      status.textContent = "";
-      if (tone) status.dataset.tone = tone;
-      else delete status.dataset.tone;
+    function badge(text, tone, icon) {
+      const node = el("p");
+      node.className = "badge";
+      if (tone) node.dataset.tone = tone;
       if (icon) {
         const mark = el("span", icon);
         mark.setAttribute("aria-hidden", "true");
-        status.append(mark);
+        node.append(mark);
       }
-      status.append(text);
+      node.append(text);
+      return node;
     }
 
-    function clearResult(message) {
-      setStatus(message);
-      for (const id of resultPanels) byId(id).hidden = true;
-      byId("trace").open = false;
+    function addMessage(kind, ...children) {
+      log.querySelector(":scope > .hint")?.remove();
+      const node = el("div");
+      node.className = `msg ${kind}`;
+      node.append(...children);
+      log.append(node);
+      return node;
     }
 
-    function setScenario(item, button) {
-      currentCase = item.case_id;
-      situation.value = item.situation;
-      question.value = item.question;
-      for (const choice of byId("scenarios").children) {
-        choice.setAttribute("aria-pressed", String(choice === button));
-      }
-      clearResult("Chưa có kết quả");
+    function resetChat() {
+      facts = [];
+      pending = null;
+      const hint = el("p", "Hãy kể tình huống và đặt câu hỏi. Chế độ H sẽ hỏi lại nếu còn thiếu dữ kiện.");
+      hint.className = "hint";
+      log.replaceChildren(hint);
     }
 
-    function fillList(id, items, render) {
-      const panel = byId(id);
-      const list = panel.querySelector("ol");
-      list.replaceChildren();
+    function listBlock(className, title, items, render) {
+      const block = el("details");
+      block.className = `block ${className}`;
+      const list = el("ol");
       for (const item of items) {
         const row = el("li");
         render(row, item);
         list.append(row);
       }
-      panel.hidden = items.length === 0;
+      block.append(el("summary", title), list);
+      return block;
     }
 
     function renderSource(row, citation) {
@@ -348,88 +322,116 @@
       return p;
     }
 
-    function renderResult(data) {
+    function renderReply(bubble, data, usedMode) {
+      const citations = data.citations || [];
+      if (usedMode === "R") {
+        const failed = data.state === "error";
+        bubble.replaceChildren(badge(failed ? "R · Lỗi xử lý" : "R · RAG cơ bản", failed ? "bad" : "", ""),
+          paragraph(data.answer_text || data.reason || "Không có câu trả lời."));
+        if (citations.length) bubble.append(listBlock("sources", `Đoạn luật đã truy xuất (${citations.length})`, citations, renderSource));
+        return;
+      }
       const [tone, icon, label] = STATES[data.state] || ["none", "", data.state];
       const trace = data.rag_trace || {};
       const fallback = trace.router?.source === "rule_fallback" || trace.synthesis?.source?.startsWith("template_fallback");
-      setStatus(label + (fallback ? " · chế độ dự phòng" : ""), tone, icon);
+      bubble.replaceChildren(badge(`H · ${label}${fallback ? " · chế độ dự phòng" : ""}`, tone, icon));
 
-      const answer = byId("answer");
       const written = ["llm", "llm_judge", "llm_judge_repaired"].includes(trace.synthesis?.source);
-      answer.replaceChildren(...answerParts(data, written).map((text, i) => {
+      bubble.append(...answerParts(data, written).map((text, i) => {
         const p = paragraph(text);
         if (i === 0 && !written) p.className = "lead";
         return p;
       }));
-      answer.hidden = !answer.children.length;
-      byId("follow-up").textContent = data.clarifying_question || "";
-      byId("clarification").hidden = !data.clarifying_question;
-
+      if (data.clarifying_question) {
+        const ask = el("div");
+        ask.className = "ask";
+        ask.append(el("strong", "Cần bạn cho biết thêm"), el("p", data.clarifying_question));
+        bubble.append(ask);
+      }
       const applicable = data.applicable_versions || {};
-      const versions = byId("versions");
-      versions.hidden = !(applicable.procedure || applicable.authority);
-      versions.querySelector("dl").replaceChildren(
-        versionCell("Thủ tục", applicable.procedure), versionCell("Thẩm quyền", applicable.authority));
-
-      fillList("sources", data.citations || [], renderSource);
-      fillList("trace", data.trace || [], (row, step) => {
+      if (applicable.procedure || applicable.authority) {
+        const versions = el("details");
+        versions.className = "block versions";
+        const list = el("dl");
+        list.append(versionCell("Thủ tục", applicable.procedure), versionCell("Thẩm quyền", applicable.authority));
+        versions.append(el("summary", "Phiên bản áp dụng"), list);
+        bubble.append(versions);
+      }
+      if (citations.length) bubble.append(listBlock("sources", `Căn cứ pháp lý (${citations.length})`, citations, renderSource));
+      if (data.trace?.length) bubble.append(listBlock("trace", "Các bước suy diễn", data.trace, (row, step) => {
         row.textContent = step.result || step.step_id;
-      });
+      }));
     }
 
     function setBusy(busy) {
       submit.disabled = busy;
-      submit.textContent = busy ? "Đang xử lý…" : "Gửi câu hỏi";
-      for (const button of byId("scenarios").children) button.disabled = busy;
-      byId("result").setAttribute("aria-busy", String(busy));
+      newChat.disabled = busy;
+      submit.textContent = busy ? "Đang xử lý…" : "Gửi";
+      log.setAttribute("aria-busy", String(busy));
     }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      const text = message.value.trim();
+      if (!text || submit.disabled) return;
+      const usedMode = mode;
+      // Trả lời câu hỏi làm rõ thì giữ câu hỏi gốc và ghép dữ kiện mới vào tình huống.
+      const fact = pending ? `Hỏi: ${pending.asked} Trả lời: ${text}` : text;
+      const question = pending ? pending.question : text;
+      const situation = [...facts, fact].join("\n").slice(-12000);
+      addMessage("user", text);
+      const bubble = addMessage("bot", el("p", "Đang xử lý…"));
+      message.value = "";
+      bubble.scrollIntoView({block: "nearest"});
       setBusy(true);
-      clearResult("Đang xử lý câu hỏi…");
       try {
         const reply = await fetch("/api/answer", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({case_id: currentCase, situation: situation.value, question: question.value}),
+          body: JSON.stringify({mode: usedMode, situation, question}),
         });
         const data = await reply.json();
         if (!reply.ok) throw new Error(data.error);
-        renderResult(data);
-        if (matchMedia("(max-width: 860px)").matches) byId("result").scrollIntoView();
+        renderReply(bubble, data, usedMode);
+        facts = [...facts, fact].slice(-6);
+        pending = data.state === "need_clarification" && data.clarifying_question
+          ? {question, asked: data.clarifying_question} : null;
       } catch (error) {
-        setStatus(error.message || "Không thể đọc kết quả.", "bad", "!");
+        bubble.replaceChildren(badge("Lỗi", "bad", "!"), el("p", error.message || "Không thể đọc kết quả."));
+        message.value = text;
       } finally {
         setBusy(false);
+        log.scrollTop = bubble.offsetTop - log.offsetTop - 12;
+        message.focus({preventScroll: true});
       }
     });
 
-    form.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !submit.disabled) {
+    message.addEventListener("keydown", (event) => {
+      // isComposing: không gửi khi bộ gõ tiếng Việt còn đang ghép chữ.
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
         form.requestSubmit();
       }
     });
 
-    byId("edit").addEventListener("click", () => {
-      situation.focus();
-      situation.setSelectionRange(situation.value.length, situation.value.length);
+    const modes = document.querySelectorAll("[data-mode]");
+    for (const button of modes) {
+      button.addEventListener("click", () => {
+        mode = button.dataset.mode;
+        for (const other of modes) other.setAttribute("aria-pressed", String(other === button));
+      });
+    }
+    newChat.addEventListener("click", () => {
+      resetChat();
+      message.focus();
     });
 
-    async function loadScenarios() {
+    async function loadConfig() {
       const response = await fetch("/api/scenarios");
-      if (!response.ok) throw new Error("Không nạp được kịch bản demo.");
+      if (!response.ok) throw new Error("Không nạp được cấu hình.");
       const data = await response.json();
       byId("mode").textContent = `${data.live_requested ? "Gemini" : "Offline"} · truy xuất ${data.backend}`;
-      const list = byId("scenarios");
-      for (const item of data.scenarios) {
-        const button = el("button", item.label);
-        button.type = "button";
-        button.addEventListener("click", () => setScenario(item, button));
-        list.append(button);
-      }
-      if (data.scenarios.length) setScenario(data.scenarios[0], list.firstElementChild);
+      if (!data.live_requested) document.querySelector('[data-mode="R"]').disabled = true;
     }
 
     const theme = byId("theme");
@@ -439,9 +441,9 @@
       try { localStorage.setItem("theme", theme.value); } catch {}
     });
 
-    loadScenarios().catch((error) => {
+    resetChat();
+    loadConfig().catch(() => {
       byId("mode").textContent = "Không nạp được cấu hình";
-      setStatus(error.message, "bad", "!");
     });
   </script>
 </body>
