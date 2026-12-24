@@ -629,6 +629,29 @@ def _should_clear_promised_as_accepted(
     )
 
 
+# The chat page sends a follow-up as "Hỏi: <what the system asked> Trả lời: <what the user typed>".
+_FOLLOW_UP_RE = re.compile(r"Hỏi:\s*(?P<asked>[^\n]*?)\s*Trả lời:\s*(?P<reply>[^\n]*)")
+
+
+def _user_statements(situation: str) -> str:
+    """Stop the system's own question from being read as a fact the user stated."""
+    def rewrite(match):
+        asked, reply = match["asked"].lower(), match["reply"].strip()
+        word = reply.lower().strip(" .!,")
+        if re.search(r"bắt đầu sử dụng|sử dụng (?:đất )?ổn định", asked):
+            date = re.fullmatch(rf"(?:(?:từ|vào)\s+)?(?:ngày\s+)?({_DATE_TOKEN})", word)
+            return f"Bắt đầu sử dụng đất ổn định từ ngày {date[1]}" if date else reply
+        if "đề nghị" in asked and "2024" in asked:
+            lead = {"có": "Tôi có", "không": "Tôi không", "chưa": "Tôi không"}.get(word)
+            return f"{lead} đề nghị giải quyết theo Luật Đất đai 2024" if lead else reply
+        if "được cấp giấy chứng nhận chưa" in asked:
+            lead = {"có": "Đã", "rồi": "Đã", "đã": "Đã", "không": "Chưa", "chưa": "Chưa"}.get(word)
+            return f"{lead} được cấp Giấy chứng nhận" if lead else reply
+        return match[0]  # other replies, such as a bare sanction date, need the question to be read
+
+    return _FOLLOW_UP_RE.sub(rewrite, situation)
+
+
 def rule_based_route(
     situation: str,
     question: str,
@@ -636,6 +659,7 @@ def rule_based_route(
     case_id: str = "AD-HOC",
 ) -> Dict[str, Any]:
     """Deterministic Vietnamese rule-based classifier & fact extractor aligned with S04."""
+    situation = _user_statements(situation)
     full_text = f"{situation.strip()}\n{question.strip()}".strip()
     full_low = full_text.lower()
     q_low = question.lower()
@@ -907,6 +931,7 @@ def _normalize_routed_payload(
     normalization_notes: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Ensure the routed payload strictly satisfies S04 envelope requirements."""
+    situation = _user_statements(situation)
     intent = raw.get("intent")
     if intent not in VALID_INTENTS:
         intent = "out_of_scope"

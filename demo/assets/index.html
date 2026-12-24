@@ -376,7 +376,7 @@
       if (!text || submit.disabled) return;
       const usedMode = mode;
       // Trả lời câu hỏi làm rõ thì giữ câu hỏi gốc và ghép dữ kiện mới vào tình huống.
-      const fact = pending ? `Hỏi: ${pending.asked} Trả lời: ${text}` : text;
+      const fact = pending ? `Hỏi: ${pending.asked.replace(/\s+/g, " ")} Trả lời: ${text}` : text;
       const question = pending ? pending.question : text;
       const situation = [...facts, fact].join("\n").slice(-12000);
       addMessage("user", text);
