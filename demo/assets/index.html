@@ -206,7 +206,7 @@
       <ol class="cards">
         <li class="card"><span class="num">01</span><h3>Đọc dữ kiện</h3><p>Tách mốc thời gian và tình trạng thửa đất từ tình huống. Chế độ Gemini dùng mô hình, chế độ offline dùng quy tắc.</p></li>
         <li class="card"><span class="num">02</span><h3>Truy xuất điều khoản</h3><p>Kết hợp tìm theo nghĩa và theo từ khóa trên kho trích đoạn luật.</p></li>
-        <li class="card"><span class="num">03</span><h3>Suy diễn theo luật</h3><p>Bộ quy tắc kiểm điều kiện, chọn phiên bản và quyết định trả lời, hỏi thêm hay báo thiếu căn cứ.</p></li>
+        <li class="card"><span class="num">03</span><h3>Suy diễn theo luật</h3><p>Bộ quy tắc kiểm điều kiện và chọn phiên bản. Chế độ Gemini thẩm định lại theo điều khoản truy xuất rồi quyết định trả lời, hỏi thêm hay báo thiếu căn cứ.</p></li>
         <li class="card"><span class="num">04</span><h3>Viết câu trả lời</h3><p>Gắn điều khoản đã dùng. Nếu lời viết thiếu trích dẫn thì chuyển sang câu mẫu dự phòng.</p></li>
       </ol>
     </section>
@@ -355,7 +355,7 @@
       setStatus(label + (fallback ? " · chế độ dự phòng" : ""), tone, icon);
 
       const answer = byId("answer");
-      const written = trace.synthesis?.source === "llm";
+      const written = ["llm", "llm_judge", "llm_judge_repaired"].includes(trace.synthesis?.source);
       answer.replaceChildren(...answerParts(data, written).map((text, i) => {
         const p = paragraph(text);
         if (i === 0 && !written) p.className = "lead";

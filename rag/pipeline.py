@@ -12,7 +12,8 @@ from legal.service import resolve_case
 
 from .answer import NO_EVIDENCE_CONCLUSION, synthesize_answer
 from .corpus import DEFAULT_CONFIG_PATH, PROJECT_ROOT, load_config
-from .llm import BaseLLMClient, build_llm_client
+from .judge import gather_hits, judge
+from .llm import BaseLLMClient, LLMServiceError, build_llm_client
 from .retriever import ClauseRetriever
 from .router import classify_and_extract
 
@@ -54,6 +55,7 @@ class LegalRAGPipeline:
             self.use_llm_router = bool(pipe_cfg.get("use_llm_router", True))
             self.use_llm_synthesizer = bool(pipe_cfg.get("use_llm_synthesizer", True))
 
+        self.use_llm_judge = bool(pipe_cfg.get("use_llm_judge", False)) and self.use_llm_synthesizer
         self.fallback_to_rule_router = bool(pipe_cfg.get("fallback_to_rule_router", True))
         self.fallback_to_template_synthesizer = bool(
             pipe_cfg.get("fallback_to_template_synthesizer", True)
@@ -119,6 +121,39 @@ class LegalRAGPipeline:
                 or "runtime"
             )
         return output
+
+    def _run_judge(self, situation, question, legal_result, retrieval_info):
+        """Return (synthesis, error, legal_result, retrieval_info); synthesis None means use the S04 path."""
+        ids = gather_hits(self.retriever, situation, question, legal_result)
+        try:
+            synthesis = judge(
+                situation=situation, question=question, legal_result=legal_result,
+                ids=ids, corpus=self.corpus, llm_client=self.llm_client,
+            )
+        except LLMServiceError as exc:
+            if not self.fallback_to_template_synthesizer:
+                raise
+            return None, str(exc), legal_result, retrieval_info
+        state = synthesis["state"]
+        agrees = state == legal_result.get("state")
+        legal_result = {
+            **legal_result,
+            "state": state,
+            "conclusion": synthesis["conclusion"],
+            "reason": legal_result.get("reason") if agrees else None,
+            "evidence_ids": synthesis["cited_ids"],
+            "missing_facts": legal_result.get("missing_facts", []) if agrees else [],
+            "clarifying_question": synthesis["clarifying_question"],
+            "trace": legal_result.get("trace", []) if agrees else [],
+        }
+        if not agrees:
+            legal_result.pop("comparison_by_version", None)
+        hits = [
+            {"clause_id": cid, "citation": self.corpus.format_citation(cid),
+             "verbatim_text": self.corpus.format_citation(cid).get("verbatim_text")}
+            for cid in ids
+        ]
+        return synthesis, None, legal_result, {**retrieval_info, "hits": hits}
 
     def run_structured(
         self,
@@ -264,16 +299,25 @@ class LegalRAGPipeline:
             query_text, legal_result, top_k=top_k, extra_version_ids=extra_versions
         )
 
-        synthesis = synthesize_answer(
-            situation=situation,
-            question=question,
-            legal_result=legal_result,
-            retrieved_hits=retrieval_info.get("hits", []),
-            corpus=self.corpus,
-            llm_client=self.llm_client,
-            use_llm=self.use_llm_synthesizer,
-            fallback_to_template=self.fallback_to_template_synthesizer,
-        )
+        synthesis = judge_error = None
+        if self.use_llm_judge and self.llm_client is not None:
+            synthesis, judge_error, legal_result, retrieval_info = self._run_judge(
+                situation, question, legal_result, retrieval_info
+            )
+        if synthesis is None:
+            synthesis = synthesize_answer(
+                situation=situation,
+                question=question,
+                legal_result=legal_result,
+                retrieved_hits=retrieval_info.get("hits", []),
+                corpus=self.corpus,
+                llm_client=self.llm_client,
+                use_llm=self.use_llm_synthesizer,
+                fallback_to_template=self.fallback_to_template_synthesizer,
+            )
+            # keep a judge failure visible to the runner; an existing fallback label already is
+            if judge_error and not synthesis["synthesis_source"].startswith("template_fallback"):
+                synthesis.update(synthesis_source="template_fallback_judge_error", error=judge_error)
 
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         router_meta = {

@@ -33,6 +33,7 @@
   },
   "pipeline": {
     "use_llm_router": true,
+    "use_llm_judge": true,
     "use_llm_synthesizer": true,
     "fallback_to_rule_router": true,
     "fallback_to_template_synthesizer": true,

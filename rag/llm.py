@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
@@ -48,6 +49,8 @@ class BaseLLMClient(ABC):
 
 class GeminiLLMClient(BaseLLMClient):
     """Google Gemini client using the current google-genai Interactions API."""
+
+    hard_timeout_grace = 30.0
 
     def __init__(
         self,
@@ -114,6 +117,28 @@ class GeminiLLMClient(BaseLLMClient):
         self._client = genai.Client(api_key=self.api_key)
         return self._client
 
+    def _create(self, client, **kwargs):
+        # The SDK has hung on a CLOSE_WAIT socket despite `timeout`, so enforce a deadline from outside.
+        box = []
+
+        def work():
+            try:
+                box.append((client.interactions.create(**kwargs), None))
+            except Exception as exc:
+                box.append((None, exc))
+
+        thread = threading.Thread(target=work, daemon=True)
+        thread.start()
+        deadline = self.timeout_seconds + self.hard_timeout_grace
+        thread.join(deadline)
+        if not box:
+            self._client = None  # do not reuse the stuck connection pool
+            raise LLMServiceError(f"Gemini did not respond within {deadline:.0f}s.")
+        result, error = box[0]
+        if error is not None:
+            raise error
+        return result
+
     def generate_text(
         self,
         *,
@@ -124,7 +149,8 @@ class GeminiLLMClient(BaseLLMClient):
         client = self._get_client()
         temp = self.default_temperature if temperature is None else float(temperature)
         try:
-            interaction = client.interactions.create(
+            interaction = self._create(
+                client,
                 model=self.model,
                 system_instruction=system_instruction,
                 input=user_prompt,
@@ -155,7 +181,8 @@ class GeminiLLMClient(BaseLLMClient):
         client = self._get_client()
         temp = self.default_temperature if temperature is None else float(temperature)
         try:
-            interaction = client.interactions.create(
+            interaction = self._create(
+                client,
                 model=self.model,
                 system_instruction=system_instruction,
                 input=user_prompt,

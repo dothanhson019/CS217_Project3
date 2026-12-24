@@ -62,7 +62,7 @@ def scenario_checks(pipeline):
         if pipeline.use_llm_router:
             checks["live_router"] = (trace.get("router") or {}).get("source") == "llm"
         if pipeline.use_llm_synthesizer and case["case_id"] != "PILOT-12":
-            checks["live_synthesis"] = (trace.get("synthesis") or {}).get("source") == "llm"
+            checks["live_synthesis"] = (trace.get("synthesis") or {}).get("source") in ("llm", "llm_judge", "llm_judge_repaired")
         reports.append({
             "case_id": case["case_id"], "state": result["state"], "checks": checks,
             "passed": all(checks.values()), "output": result,
