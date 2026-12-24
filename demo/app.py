@@ -53,7 +53,8 @@ def scenario_checks(pipeline):
         elif case["case_id"] == "PILOT-04":
             checks["state"] = result["state"] == "need_clarification"
             checks["missing_fact"] = "stable_use_start_on" in result["missing_facts"]
-            checks["question"] = "18/12/1980" in (result["clarifying_question"] or "")
+            asked = result["clarifying_question"] or ""
+            checks["question"] = "18/12/1980" in asked or "18 tháng 12 năm 1980" in asked
         else:
             checks["state"] = result["state"] == "no_evidence"
             checks["index_excludes_required_clauses"] = not present

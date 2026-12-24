@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
@@ -51,6 +52,7 @@ class GeminiLLMClient(BaseLLMClient):
     """Google Gemini client using the current google-genai Interactions API."""
 
     hard_timeout_grace = 30.0
+    transient_retry_delay = 3.0
 
     def __init__(
         self,
@@ -86,12 +88,15 @@ class GeminiLLMClient(BaseLLMClient):
             raise LLMServiceError(
                 "google-genai SDK is not installed. Run: pip install -U google-genai"
             ) from exc
+        # One attempt only: the SDK otherwise sleeps for a 429 retry-after (hours on a spent daily quota).
+        retry = types.HttpRetryOptions(attempts=1)
         force_ipv4 = os.getenv("GEMINI_FORCE_IPV4", "1").strip().lower() not in ("0", "false", "no")
         if force_ipv4:
             try:
                 import httpx2
 
                 http_options = types.HttpOptions(
+                    retry_options=retry,
                     httpx_client=httpx2.Client(
                         transport=httpx2.HTTPTransport(local_address="0.0.0.0"),
                         timeout=self.timeout_seconds,
@@ -105,6 +110,7 @@ class GeminiLLMClient(BaseLLMClient):
                 import httpx
 
                 http_options = types.HttpOptions(
+                    retry_options=retry,
                     httpx_client=httpx.Client(
                         transport=httpx.HTTPTransport(local_address="0.0.0.0"),
                         timeout=self.timeout_seconds,
@@ -114,10 +120,21 @@ class GeminiLLMClient(BaseLLMClient):
                 return self._client
             except ImportError:
                 pass
-        self._client = genai.Client(api_key=self.api_key)
+        self._client = genai.Client(api_key=self.api_key, http_options=types.HttpOptions(retry_options=retry))
         return self._client
 
     def _create(self, client, **kwargs):
+        try:
+            return self._create_once(client, **kwargs)
+        except LLMServiceError:
+            raise
+        except Exception as exc:
+            if getattr(exc, "status_code", None) not in (500, 502, 503, 504):
+                raise
+            time.sleep(self.transient_retry_delay)  # "high demand" errors usually clear at once
+            return self._create_once(client, **kwargs)
+
+    def _create_once(self, client, **kwargs):
         # The SDK has hung on a CLOSE_WAIT socket despite `timeout`, so enforce a deadline from outside.
         box = []
 

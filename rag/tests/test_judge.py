@@ -49,6 +49,16 @@ class JudgeTests(unittest.TestCase):
         out = self.run_judge(reply("no_evidence", "Chưa đủ căn cứ [L24-D131-K1]."))
         self.assertEqual(out["citations"], [])
 
+    def test_agreeing_judge_keeps_rule_sources(self):
+        from rag.pipeline import LegalRAGPipeline
+
+        pipeline = LegalRAGPipeline(retriever=self.retriever, use_llm=False)
+        pipeline.llm_client = Fake(reply("answer", "Theo [L24-D256-K2]."))
+        rules = {"state": "answer", "evidence_ids": ["L43_2024-D1-K2", "L24-D256-K2"]}
+        synthesis, _, merged, _ = pipeline._run_judge("s", "q", rules, {})
+        self.assertEqual(merged["evidence_ids"], ["L43_2024-D1-K2", "L24-D256-K2"])
+        self.assertEqual(len(synthesis["citations"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

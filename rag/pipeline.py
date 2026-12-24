@@ -136,12 +136,17 @@ class LegalRAGPipeline:
             return None, str(exc), legal_result, retrieval_info
         state = synthesis["state"]
         agrees = state == legal_result.get("state")
+        evidence = synthesis["cited_ids"]
+        if agrees and state != "no_evidence":
+            # keep the S04 sources (e.g. the amending law) even when the wording does not cite them
+            evidence = [c for c in dict.fromkeys([*legal_result.get("evidence_ids", []), *evidence]) if c in ids]
+            synthesis = {**synthesis, "citations": [self.corpus.format_citation(c) for c in evidence]}
         legal_result = {
             **legal_result,
             "state": state,
             "conclusion": synthesis["conclusion"],
             "reason": legal_result.get("reason") if agrees else None,
-            "evidence_ids": synthesis["cited_ids"],
+            "evidence_ids": evidence,
             "missing_facts": legal_result.get("missing_facts", []) if agrees else [],
             "clarifying_question": synthesis["clarifying_question"],
             "trace": legal_result.get("trace", []) if agrees else [],
