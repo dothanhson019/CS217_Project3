@@ -187,26 +187,26 @@ Ghi chú môi trường: cần Python 3.12+ và các gói trong code (`google-ge
 - Kết quả live LLM phụ thuộc model/API key/network; cần ghi `config_version`, `index_version`, `corpus_sha256`, model, commit và lượt fallback trong log khi benchmark. Lượt `162838b` từng có `PILOT-04` bị LLM trích đồng thời `stable_use_start_on="1982-01-01"` và `stable_use_started_before_year=1982` dẫn tới S04 `invalid_input`; log cũ giữ nguyên 11/12. Lượt `44e5a9e` đã thêm chuẩn hóa facts và kiểm độ phủ căn cứ (RAG 44/44). Lượt `533c024` (gồm `532e9aa`) bổ sung gắn mốc theo mệnh đề sự kiện cho B01–B05 (`10/10`) và guard chặn chép ngày hẹn sang ngày tiếp nhận cho `PILOT-08`; kết quả legal 176/176, RAG 47/47, lexical 12/12 và hybrid + Gemini live 12/12 (đã được Sơn xác nhận).
 - **Giới hạn một hồ sơ mỗi tình huống:** phạm vi hiện tại xử lý **một hồ sơ trong mỗi tình huống**. Trường hợp một câu chứa nhiều hồ sơ hoặc nhiều ngày khác nhau thì router vẫn có thể gắn nhầm mốc; chưa mở rộng thêm nhánh nghiệp vụ này ở bản hiện tại.
 
-## 7. T08-B — Mẫu biên bản thử máy thứ hai (chờ gói V08 của Việt)
+## 7. T08-B — Biên bản thử máy thứ hai (`viet/b4b-dev30`)
 
-*Trạng thái:* chưa thực thi (blocked bởi V08 package). Điền mẫu này khi nhận gói.
+*Trạng thái:* **ĐÃ THỰC THI — PASS** (chạy độc lập trên bản clone `viet/b4b-dev30` @ `9d4037d`, ngày 2026-12-24).
 
 | Mục | Giá trị |
 |---|---|
-| Ngày thử |  |
+| Ngày thử | 2026-12-24 |
 | Người thử | Phan Vũ Quốc Thắng |
-| Máy/OS |  |
-| Python version |  |
-| Commit SHA / bản gói |  |
-| Nguồn gói (đường dẫn/PR/tag) |  |
-| Bước cài đặt (theo README) |  |
-| Lệnh build/load index |  |
-| Lệnh chạy ca mẫu |  |
-| Ca mẫu (case_id) |  |
-| Kết quả chạy | PASS / FAIL |
-| Nguồn/citation có mở được không |  |
-| Log/ảnh chụp |  |
-| Lỗi gặp phải |  |
-| Cách xử lý / owner |  |
+| Máy/OS | Windows (PowerShell 5.1) |
+| Python version | Python 3.12.5 (`python` CLI) |
+| Commit SHA / bản gói | `9d4037dfc48c81520480deaea50654c6af33a0f4` (2 commit sau `8d56762`; đã gồm `main` `bf1f0fd`) |
+| Nguồn gói (đường dẫn/PR/tag) | Nhánh `viet/b4b-dev30` (`evaluation/README_DEV30.md`, clone riêng ngoài repo gốc) |
+| Bước cài đặt (theo README) | Dùng môi trường Python 3.12 sẵn có; nạp `GEMINI_API_KEY` từ `.env` (không copy vào clone/Git); `GEMINI_MODEL=gemini-3.5-flash-lite` |
+| Lệnh build/load index | `python -B -X utf8 -m rag.index --config rag/configs/default.json --output-dir $hyb` (kho 55 đoạn `dd59a702…`, `idx-s05-v1.0`, `intfloat/multilingual-e5-small` dim=384; `embeddings.npy` khớp chính xác `0570CE1762C9C46B1FAA9FA98BB894EC82B11D51E50E42F614D01D462DCD160C`) |
+| Lệnh chạy ca mẫu | `python -B -X utf8 -m demo.app --index-dir $hyb --live --check --output $run/demo-hybrid.json` và `python -B -X utf8 -m evaluation.run_pilots --cases evaluation/dev30-input.jsonl --systems basic_rag full --index-dir $hyb --code-revision $sha --output $run/dev-r-h.jsonl` |
+| Ca mẫu (case_id) | Demo: `DEMO-CHUYEN-TIEP`, `PILOT-04`, `PILOT-12`; Dev30: `PILOT-01..12` + `VIET-DEV-01..18` (R và H, 60 lượt) |
+| Kết quả chạy | **PASS** — test: legal `176/176`, rag `47/47`, evaluation `5/5`; demo offline & live `3/3 PASS`; dev30 R/H: `60 lượt, 0 lỗi, 1 fallback` (`exit 0`, 85 lượt gọi mô hình); `full`: `answer=16`, `need_clarification=9`, `no_evidence=5`, `bad_cites=[]` |
+| Nguồn/citation có mở được không | Có — toàn bộ 30/30 ca `full` đạt `final_citation_check.all_valid=true`, `missing_required_ids=[]`; `PILOT-12` trả `citations=[]` |
+| Log/ảnh chụp | Thư mục tạm `CS217-V30-4ace090232224cbe8c1fdfc3d17ad432`: `hybrid/manifest.json` (`809B8C83…`), `demo-hybrid.json` (`9AEBE894…`), `dev-r-h.jsonl` (`27D210CA…`) |
+| Lỗi gặp phải | Không có lỗi thực thi. Ghi nhận T07: (1) router normalization tự chặn 2 lỗi Gemini live (`PILOT-08`: `cleared_promised_date_as_accepted`; `VIET-DEV-10`: `removed_unsourced_year_bound`); (2) `VIET-DEV-18` rơi `template_fallback_invalid_citation` do Gemini bọc tên trường thiếu trong ngoặc vuông (`[has_certificate]`, `[transfer_on]`, `[unregistered_through_on]`, `[sanction_decision_on]`) |
+| Cách xử lý / owner | Guard hiện tại đã chặn an toàn (`final_citation_check` hợp lệ 30/30); Thắng ghi nhận cho báo cáo T07, Việt đối chiếu log hai máy và khóa đánh giá V05 |
 
-**Tiêu chí đạt (theo plan T08):** chạy được ca mẫu từ gói và mở được nguồn.
+**Tiêu chí đạt (theo plan T08):** Đạt — chạy được demo và 30 ca dev từ nhánh đóng gói, index khớp `embeddings.npy`, citation hợp lệ 30/30.
