@@ -311,7 +311,9 @@
         if (data.citations?.length) text = text.replace(/\n+[*#\s]*Căn cứ pháp lý[\s\S]*$/i, "");
         return text ? [text] : [];
       }
-      const parts = [data.conclusion, data.reason].filter(Boolean);
+      // nhiều luật trả giải thích trùng hoặc mở đầu bằng chính kết luận
+      const repeats = data.conclusion && data.reason?.startsWith(data.conclusion);
+      const parts = [repeats ? null : data.conclusion, data.reason].filter(Boolean);
       return parts.length ? parts : [data.answer_text].filter(Boolean);
     }
 

@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from legal.land_rules import USE_CUTOFF
 from legal.service import resolve_case
 
 from .answer import NO_EVIDENCE_CONCLUSION, synthesize_answer
@@ -305,7 +306,14 @@ class LegalRAGPipeline:
         )
 
         synthesis = judge_error = None
-        if self.use_llm_judge and self.llm_client is not None:
+        # facts only the user has, which the judge sometimes assumes: whether they asked for Law 2024,
+        # and which side of 18/12/1980 a bound such as "trước năm 1982" falls on
+        missing = legal_result.get("missing_facts")
+        undecided = missing == ["requests_law_2024"] or (
+            missing == ["stable_use_start_on"]
+            and (facts.get("stable_use_started_before_year") or 0) > USE_CUTOFF.year
+        )
+        if self.use_llm_judge and self.llm_client is not None and not undecided:
             synthesis, judge_error, legal_result, retrieval_info = self._run_judge(
                 situation, question, legal_result, retrieval_info
             )

@@ -122,6 +122,9 @@ def judge(*, situation: str, question: str, legal_result: Dict[str, Any], ids: L
             problems.append("câu trả lời không trích mã nào")
         if bad_articles:
             problems.append(f"nêu Điều {bad_articles} không có trong trích đoạn")
+        # asked once only: an unaccented answer is still better than dropping to the rule template
+        if attempt == 1 and len(text) > 40 and text.isascii():
+            problems.append("answer_text phải viết tiếng Việt có dấu")
         if not problems:
             break
         problem = "; ".join(problems)

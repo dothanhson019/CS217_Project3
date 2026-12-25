@@ -732,6 +732,43 @@ class PipelineAndPilotTests(unittest.TestCase):
         self.assertEqual(out["state"], "answer")
         self.assertEqual(set(out["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"})
 
+    def test_judge_cannot_assume_the_applicant_did_not_ask_for_law_2024(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-08")
+        out = self._run_with_llm(
+            case["situation"],
+            case["question"],
+            json_reply={
+                "intent": "transition",
+                "facts": {"transition_topic": "pending_application", "application_type": "certificate_issuance",
+                          "accepted_before_transition": True, "issued_at_transition": False,
+                          "promised_result_on": "2024-07-03", "transition_date": "2024-08-01"},
+                "state": "answer",
+                "analysis": "",
+                "answer_text": "Hồ sơ tiếp tục giải quyết theo Luật Đất đai 2013 [L24-D256-K2].",
+            },
+            text_reply="Cần biết người sử dụng đất có đề nghị theo Luật 2024 không [L43_2024-D1-K2] [L24-D256-K2].",
+        )
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["missing_facts"], ["requests_law_2024"])
+
+    def test_judge_cannot_pick_a_period_from_a_bound_past_1980(self) -> None:
+        case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
+        out = self._run_with_llm(
+            case["situation"],
+            case["question"],
+            json_reply={
+                "intent": "certificate",
+                "legal_version_id": "V-L24-2024-08-01",
+                "facts": {"has_land_rights_documents": False, "stable_use_started_before_year": 1982},
+                "state": "answer",
+                "analysis": "",
+                "answer_text": "Thuộc nhóm trước 18/12/1980 [L24-D138-K1].",
+            },
+            text_reply="Cần biết mốc bắt đầu sử dụng [L24-D138-K1] [L24-D138-K2].",
+        )
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["missing_facts"], ["stable_use_start_on"])
+
     def test_pilot_04_llm_fact_normalization_replay_modes_and_trace(self) -> None:
         case = next(c for c in self.pilots if c["case_id"] == "PILOT-04")
         base_facts = {

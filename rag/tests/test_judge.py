@@ -49,6 +49,13 @@ class JudgeTests(unittest.TestCase):
         out = self.run_judge(reply("no_evidence", "Chưa đủ căn cứ [L24-D131-K1]."))
         self.assertEqual(out["citations"], [])
 
+    def test_unaccented_answer_is_rewritten_once(self):
+        bare = reply("answer", "Gia dinh phai dang ky bien dong dat dai [L24-D131-K1].")
+        full = reply("answer", "Gia đình phải đăng ký biến động đất đai [L24-D131-K1].")
+        self.assertEqual(self.run_judge(bare, full)["answer_text"], full["answer_text"])
+        # a second unaccented answer is kept rather than dropping to the rule template
+        self.assertEqual(self.run_judge(bare, bare)["answer_text"], bare["answer_text"])
+
     def test_agreeing_judge_keeps_rule_sources(self):
         from rag.pipeline import LegalRAGPipeline
 
