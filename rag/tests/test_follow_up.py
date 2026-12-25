@@ -38,6 +38,29 @@ class FollowUpReplyTests(unittest.TestCase):
             facts = rule_based_route(follow_up(FILE, asked, reply), FILE_QUESTION)["facts"]
             self.assertIs(facts[key], expected, reply)
 
+    def test_sending_an_application_is_not_intake(self):
+        claimed = {"intent": "transition", "facts": {
+            "accepted_before_transition": True, "issued_at_transition": False,
+            "application_type": "certificate_issuance"}}
+        sent = "Tôi đã nộp đơn xin cấp Giấy chứng nhận hồi tháng 6/2024 và đến nay chưa có kết quả."
+        question = "Hồ sơ của tôi có được làm theo thủ tục cũ không?"
+        asked = ("Cơ quan có thẩm quyền đã tiếp nhận chính hồ sơ xin cấp Giấy chứng nhận này "
+                 "trước ngày 01/08/2024 chưa?")
+
+        def intake(situation):
+            facts = _normalize_routed_payload(
+                claimed, case_id="c", question=question, situation=situation)["facts"]
+            return facts.get("accepted_before_transition")
+
+        self.assertIsNone(intake(sent))
+        for text in (FILE, "Quận nhận hồ sơ và xin ý kiến Sở từ năm 2018.",
+                     "Tôi nộp hồ sơ tháng 5/2023 và được hẹn tháng 7/2023.",
+                     follow_up(sent, asked, "Rồi")):
+            self.assertIs(intake(text), True, text)
+        for reply, expected in (("Rồi", True), ("Có, ngày 10/07/2024.", True), ("Chưa", False)):
+            facts = rule_based_route(follow_up(sent, asked, reply), FILE_QUESTION)["facts"]
+            self.assertIs(facts.get("accepted_before_transition"), expected, reply)
+
 
 if __name__ == "__main__":
     unittest.main()

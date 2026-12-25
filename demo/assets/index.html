@@ -87,6 +87,7 @@
     .msg.user { align-self: flex-end; background: var(--tint); border-color: var(--accent); white-space: pre-wrap; max-width: min(85%, 640px); }
     .msg.bot { align-self: flex-start; background: var(--subtle); }
     .msg p { white-space: pre-wrap; }
+    .msg.user small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
     .msg p + p { margin-top: 12px; }
     .msg .lead { font-weight: 500; }
     .hint { color: var(--muted); font-size: 13px; }
@@ -220,6 +221,16 @@
     let mode = "H";
     let facts = [];     // những gì người dùng đã kể trong cuộc trò chuyện này
     let pending = null; // câu hỏi H đang chờ bổ sung dữ kiện
+
+    // Một cuộc trò chuyện có thể chứa nhiều vụ. Tin nhắn tự kể tình huống rồi mới hỏi là vụ mới;
+    // câu hỏi một câu, câu mở đầu "vậy/còn…" hay câu trả lời không hỏi gì là nói tiếp vụ đang dở.
+    const BACK_REFERENCE = /^(vậy|thế(?! chấp)|còn(?! lại)|nếu vậy|nếu thế|như vậy|khi đó|lúc đó|trong trường hợp (đó|này))[\s,]/i;
+    function isNewCase(text) {
+      const asked = (text.match(/[^.!?]*\?/g) || []).pop();
+      if (!asked || !/[.!]\s+[^]*\?/.test(text)) return false;
+      // câu dài tự kể tình huống thì "trong trường hợp này" ở câu hỏi trỏ vào chính nó
+      return !BACK_REFERENCE.test(text.trim()) && !(text.length < 100 && BACK_REFERENCE.test(asked.trim()));
+    }
 
     function badge(text, tone, icon) {
       const node = el("p");
@@ -377,11 +388,15 @@
       const text = message.value.trim();
       if (!text || submit.disabled) return;
       const usedMode = mode;
+      const fresh = isNewCase(text);
+      const known = fresh ? [] : facts;
+      const answering = fresh ? null : pending;
       // Trả lời câu hỏi làm rõ thì giữ câu hỏi gốc và ghép dữ kiện mới vào tình huống.
-      const fact = pending ? `Hỏi: ${pending.asked.replace(/\s+/g, " ")} Trả lời: ${text}` : text;
-      const question = pending ? pending.question : text;
-      const situation = [...facts, fact].join("\n").slice(-12000);
-      addMessage("user", text);
+      const fact = answering ? `Hỏi: ${answering.asked.replace(/\s+/g, " ")} Trả lời: ${text}` : text;
+      const question = answering ? answering.question : text;
+      const situation = [...known, fact].join("\n").slice(-12000);
+      const sent = addMessage("user", text);
+      if (facts.length) sent.append(el("small", fresh ? "Hiểu là: vụ mới" : "Hiểu là: nói tiếp vụ trước"));
       const bubble = addMessage("bot", el("p", "Đang xử lý…"));
       message.value = "";
       bubble.scrollIntoView({block: "nearest"});
@@ -395,7 +410,7 @@
         const data = await reply.json();
         if (!reply.ok) throw new Error(data.error);
         renderReply(bubble, data, usedMode);
-        facts = [...facts, fact].slice(-6);
+        facts = [...known, fact].slice(-6);
         pending = data.state === "need_clarification" && data.clarifying_question
           ? {question, asked: data.clarifying_question} : null;
       } catch (error) {

@@ -629,6 +629,13 @@ def _should_clear_promised_as_accepted(
     )
 
 
+# "gửi đơn" is not intake: the text must say an office took the file in
+_INTAKE_EVIDENCE_RE = re.compile(
+    r"tiếp nhận|thụ lý|biên nhận|phiếu hẹn|giấy hẹn|hẹn trả|được hẹn|hồ sơ đã nhận|"
+    r"(?:quận|huyện|xã|phường|sở|cơ quan|văn phòng(?: đăng ký đất đai)?) (?:đã )?nhận(?! được)",
+    re.IGNORECASE)
+
+
 # The chat page sends a follow-up as "Hỏi: <what the system asked> Trả lời: <what the user typed>".
 _FOLLOW_UP_RE = re.compile(r"Hỏi:\s*(?P<asked>[^\n]*?)\s*Trả lời:\s*(?P<reply>[^\n]*)")
 
@@ -647,6 +654,13 @@ def _user_statements(situation: str) -> str:
         if "được cấp giấy chứng nhận chưa" in asked:
             lead = {"có": "Đã", "rồi": "Đã", "đã": "Đã", "không": "Chưa", "chưa": "Chưa"}.get(word)
             return f"{lead} được cấp Giấy chứng nhận" if lead else reply
+        if "tiếp nhận" in asked and "chưa" in asked:
+            date = re.fullmatch(rf"(?:(?:từ|vào)\s+)?(?:ngày\s+)?({_DATE_TOKEN})", word)
+            if date:
+                return f"Cơ quan tiếp nhận hồ sơ ngày {date[1]}"
+            first = re.split(r"[ ,.;]+", word)[0]
+            lead = {"có": "đã", "rồi": "đã", "đã": "đã", "không": "chưa", "chưa": "chưa"}.get(first)
+            return f"Cơ quan có thẩm quyền {lead} tiếp nhận hồ sơ trước mốc chuyển tiếp. {reply}" if lead else reply
         return match[0]  # other replies, such as a bare sanction date, need the question to be read
 
     return _FOLLOW_UP_RE.sub(rewrite, situation)
@@ -713,6 +727,9 @@ def rule_based_route(
             # on the same already-accepted application indicates intake before transition.
             if accepted_on is None and promised_on < "2024-08-01" and "đã được" in sit_low and "tiếp nhận" in sit_low:
                 facts["accepted_before_transition"] = True
+        stated = re.search(r"(đã|chưa) tiếp nhận hồ sơ trước mốc chuyển tiếp", full_low)
+        if stated:  # the user's yes/no to "đã tiếp nhận chưa?"
+            facts.update(accepted_by_competent_authority_on=None, accepted_before_transition=stated[1] == "đã")
         payload["facts"] = facts
         return payload
 
@@ -1008,6 +1025,17 @@ def _normalize_routed_payload(
         facts.setdefault("issued_at_transition", None)
         facts.setdefault("requests_law_2024", None)
         combined_text = f"{situation}\n{question}"
+        claimed = [k for k in ("accepted_before_transition", "accepted_by_competent_authority_on") if facts.get(k)]
+        if claimed and not _INTAKE_EVIDENCE_RE.search(combined_text):
+            for key in claimed:
+                facts[key] = None
+                if normalization_notes is not None:
+                    normalization_notes.append({
+                        "field": key,
+                        "action": "cleared_unsourced_intake",
+                        "source": "situation/question text",
+                        "reason": "Đề không nói cơ quan đã tiếp nhận hồ sơ; gửi đơn chưa phải là được tiếp nhận.",
+                    })
         if _should_clear_promised_as_accepted(facts, combined_text):
             promised_on = facts.get("promised_result_on")
             facts["accepted_by_competent_authority_on"] = None

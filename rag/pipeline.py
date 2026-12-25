@@ -306,10 +306,10 @@ class LegalRAGPipeline:
         )
 
         synthesis = judge_error = None
-        # facts only the user has, which the judge sometimes assumes: whether they asked for Law 2024,
-        # and which side of 18/12/1980 a bound such as "trước năm 1982" falls on
+        # facts only the user has, which the judge sometimes assumes: whether the file was taken in,
+        # whether they asked for Law 2024, which side of 18/12/1980 "trước năm 1982" falls on
         missing = legal_result.get("missing_facts")
-        undecided = missing == ["requests_law_2024"] or (
+        undecided = missing in (["accepted_before_transition"], ["requests_law_2024"]) or (
             missing == ["stable_use_start_on"]
             and (facts.get("stable_use_started_before_year") or 0) > USE_CUTOFF.year
         )

@@ -732,6 +732,23 @@ class PipelineAndPilotTests(unittest.TestCase):
         self.assertEqual(out["state"], "answer")
         self.assertEqual(set(out["evidence_ids"]), {"L13-D95-K4-a", "L24-D133-K1-a"})
 
+    def test_judge_cannot_assume_the_file_was_taken_in(self) -> None:
+        out = self._run_with_llm(
+            "Tôi đã nộp đơn xin cấp Giấy chứng nhận hồi tháng 6/2024. Ngày 01/08/2024 vẫn chưa được cấp.",
+            "Hồ sơ của tôi có được làm theo thủ tục cũ không?",
+            json_reply={
+                "intent": "transition",
+                "facts": {"accepted_before_transition": True, "issued_at_transition": False,
+                          "application_type": "certificate_issuance", "transition_date": "2024-08-01"},
+                "state": "answer",
+                "analysis": "",
+                "answer_text": "Hồ sơ tiếp tục giải quyết theo Luật Đất đai 2013 [L24-D256-K2].",
+            },
+            text_reply="Cần biết hồ sơ đã được tiếp nhận chưa [L43_2024-D1-K2] [L24-D256-K2].",
+        )
+        self.assertEqual(out["state"], "need_clarification")
+        self.assertEqual(out["missing_facts"], ["accepted_before_transition"])
+
     def test_judge_cannot_assume_the_applicant_did_not_ask_for_law_2024(self) -> None:
         case = next(c for c in self.pilots if c["case_id"] == "PILOT-08")
         out = self._run_with_llm(
