@@ -1,0 +1,2 @@
+# Offline demo (CPython 3.12, 64-bit)
+numpy==2.2.6
